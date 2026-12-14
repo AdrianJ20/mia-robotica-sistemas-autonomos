@@ -1,8 +1,10 @@
-# Manual: correr la fase 1 en MATLAB Online
+# Manual: correr el trabajo final en MATLAB Online
 
 Esta guía lleva paso a paso desde bajar los archivos hasta comprobar que MATLAB imprime lo que tiene que imprimir. Al final queda la salida guardada y las cinco figuras listas para el informe.
 
 Tiempo: unos 15 minutos la primera vez.
+
+Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2 y reusa la misma carpeta.
 
 ## 1. Qué hace falta
 
@@ -219,3 +221,69 @@ Para dejarlos en el repositorio, copia el PNG a `trabajo-final/matlab/figuras/` 
    - `D simetrica: max |D-D'| = 0`.
 
 Si el par en reposo sale `1.2`, `2.854`, `-2.22`, es la versión vieja del archivo, la que tenía el error de la rigidez `k`. Baja la versión corregida (PR #3).
+
+## 8. La fase 2: control
+
+`simular_fase2_control` corre la tarea de pick and place con los dos controladores (PD + gravedad y par calculado) y la carga de 0,04 kg. Tampoco necesita toolboxes.
+
+1. Deja en la carpeta `final` los nueve `.m` de la fase 1 (secciones 2 y 3). La fase 2 usa `parametros_final`, `modelo_dinamico`, `par_motor`, `aceleracion`, `quintica` y `punta_robot`.
+2. Sube a la misma carpeta los nueve `.m` de la fase 2, que también están en `trabajo-final/matlab/`:
+
+   | Archivo | Para qué sirve |
+   | --- | --- |
+   | `simular_fase2_control.m` | El script que se corre |
+   | `tarea_pick_and_place.m` | Puntos de paso, tiempos y obstáculo |
+   | `inversa_geometrica.m` | Inversa de cada punto de paso (codo abajo) |
+   | `referencia_tarea.m` | Quíntica por tramo de la tarea |
+   | `con_carga.m` | Suma la carga al eslabón 3 (Steiner) |
+   | `ley_pd_g.m` | Controlador PD + gravedad |
+   | `ley_par_calculado.m` | Controlador de par calculado |
+   | `simular_lazo.m` | Lazo digital a 1 kHz con saturación y Runge–Kutta 4 |
+   | `metricas_control.m` | Errores, par máximo, saturación y energía |
+
+3. Comprueba que están los dieciocho:
+
+   ```matlab
+   ls *.m
+   ```
+
+4. Ejecuta con registro:
+
+   ```matlab
+   diary salida_fase2.txt
+   simular_fase2_control
+   diary off
+   ```
+
+   Tarda de unos segundos a un par de minutos: son dos simulaciones de 8500 pasos.
+
+5. La tabla tiene que coincidir con esta en las cifras que se muestran (es la misma que imprime `python/fase2_control.py`):
+
+   ```text
+   Metrica                                    PD + G  Par calculado
+   RMSE error articular (deg)                 2.4546         0.3223
+   Max error articular (deg)                 10.0303         0.9850
+   RMSE error punta (mm)                     23.9851         2.5914
+   Max error punta (mm)                      64.4303         4.4061
+   Error punta al soltar (mm)                 7.2346         3.3231
+   Max |tau1| (N m)                           1.6497         1.8230
+   Max |tau2| (N m)                           3.3815         3.3924
+   Max |tau3| (N m)                           2.7480         2.9408
+   Tiempo saturado (%)                        0.0000         0.0000
+   Energia (J)                                5.6428         5.4847
+   ```
+
+   Diferencias en el cuarto decimal pueden aparecer por el redondeo de MATLAB. Si el par calculado da unos 30 mm de error máximo de la punta, el script es anterior al ajuste de ganancias: tiene que decir `ganancias_control(p, tarea, 40, 1)`.
+
+6. Se abren cuatro figuras, que quedan en `figuras/`:
+
+   | Figura | Qué muestra |
+   | --- | --- |
+   | `f2_01_error_articular.png` | Error de cada articulación con los dos controladores |
+   | `f2_02_punta_3d.png` | Camino de la punta, puntos de paso y caja del obstáculo |
+   | `f2_03_par.png` | Par de cada motor y el límite de ±5 N·m |
+   | `f2_04_error_punta.png` | Error de la punta; la carga actúa entre las líneas verticales |
+
+7. Baja `salida_fase2.txt` y los cuatro PNG como en la sección 6, y déjalos en `trabajo-final/matlab/salida-fase2.md` y `trabajo-final/matlab/figuras/`.
+
+Las dos redes neuronales (la inversa y la identificación de la dinámica) sólo están en Python: ver `LEEME.md`, sección «Correr la fase 2».
