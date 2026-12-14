@@ -138,7 +138,7 @@ xyz = punta_robot(qr, p);
 figs(end + 1) = figure('Name', 'Punta en el movimiento del paper');
 plot3(xyz(1, :), xyz(2, :), xyz(3, :), 'LineWidth', 1.5)
 hold on
-plot3(xyz(1, 1), xyz(2, 1), xyz(3, 1), 'ko', 'MarkerFaceColor', 'k')
+plot3(xyz(1, 1), xyz(2, 1), xyz(3, 1), 'ro', 'MarkerFaceColor', 'r')   % rojo: se ve con tema claro y oscuro
 plot3(xyz(1, end), xyz(2, end), xyz(3, end), 'gs', 'MarkerFaceColor', 'g')
 grid on
 axis equal
