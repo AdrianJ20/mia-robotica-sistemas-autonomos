@@ -1,0 +1,198 @@
+# Trabajo final — desarrollo
+
+Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales.
+
+## Fase 1: modelo dinámico
+
+\[
+\tau = D(q)\,\ddot q + C(q,\dot q)\,\dot q + G(q) + k\,q + c\,\dot q
+\]
+
+Es el modelo de Lagrange de `trabajo-clase/modelo-3gdl/modelar_3gdl.m`, simplificado a forma cerrada para poder simular rápido y generar datos para la IA sin Symbolic Math Toolbox:
+
+\[
+\begin{aligned}
+D_{11} &= I_{1yy} + m_1 Z_1^2 + I_{2xx} s_2^2 + I_{2yy} c_2^2 + m_2 X_2^2 c_2^2 + I_{3xx} s_{23}^2 + I_{3yy} c_{23}^2 + m_3 (l_2 c_2 + X_3 c_{23})^2 \\
+D_{22} &= I_{2zz} + m_2 X_2^2 + I_{3zz} + m_3 (l_2^2 + X_3^2 + 2 l_2 X_3 c_3) \\
+D_{23} &= I_{3zz} + m_3 (X_3^2 + l_2 X_3 c_3), \qquad D_{33} = I_{3zz} + m_3 X_3^2, \qquad D_{12} = D_{13} = 0 \\
+G &= g\,\big[\,0,\; m_2 X_2 c_2 + m_3 (l_2 c_2 + X_3 c_{23}),\; m_3 X_3 c_{23}\,\big]^T
+\end{aligned}
+\]
+
+\(C\) sale de los símbolos de Christoffel con las derivadas de \(D\). \(D\) no depende de \(q_1\), y \(G_1 = 0\) porque la primera articulación es vertical.
+
+### MATLAB
+
+La guía paso a paso, con la salida esperada número por número y qué hacer si algo no coincide, está en [`MANUAL-MATLAB.md`](MANUAL-MATLAB.md). En corto: en MATLAB Online, sube los `.m` de `matlab/` a una carpeta propia y, desde esa carpeta, ejecuta:
+
+```matlab
+simular_fase1
+```
+
+No hace falta ningún toolbox. El script imprime las comprobaciones y guarda cinco figuras en `matlab/figuras/`.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `parametros_final.m` | Tabla 2, supuestos y límites |
+| `modelo_dinamico.m` | \(D\), \(C\), \(G\) y \(\partial D/\partial q\) |
+| `par_motor.m` | Dinámica inversa |
+| `aceleracion.m` | Dinámica directa, para `ode45` |
+| `energia_total.m` | Cinética + gravitatoria + resortes |
+| `quintica.m`, `punta_robot.m` | Referencia articular y punta, ecuaciones (6)–(8) |
+| `modelo_paper.m` | \(M\) del Apéndice A y \(G\) de la ecuación (22), tal como las imprime el paper |
+| `simular_fase1.m` | Las seis comprobaciones y las figuras |
+
+Lo que tiene que imprimir, si el modelo está bien:
+
+1. \(D\), \(G\) y el par en reposo en \(q = (0{,}4;\ 0{,}7;\ -0{,}8)\) rad iguales al simbólico: \(D_{11} = 0{,}0248\), \(D_{22} = 0{,}0298\), \(D_{23} = 0{,}0068\), \(D_{33} = 0{,}0030\); \(G = (0;\ 0{,}754;\ 0{,}180)\) N·m; par en reposo \((0{,}664;\ 1{,}916;\ -1{,}148)\) N·m. Las diferencias son del orden de \(10^{-5}\), porque el simbólico imprime cuatro decimales.
+2. \(\dot D - 2C\) antisimétrica: del orden de \(10^{-16}\).
+3. Sin amortiguamiento ni par, la energía constante: deriva relativa muy por debajo de \(10^{-6}\).
+4. Con el amortiguador de la Tabla 2, la energía baja y nunca sube.
+5. Movimiento del ensayo del paper (\(q_1\) de 0° a −43°, \(q_2\) de 90° a 16°, \(q_3\) de 0° a −45°), con una quíntica de 2 s: par inicial \((0;\ 2{,}608;\ 0)\), par final \((-1{,}246;\ 1{,}344;\ -1{,}146)\), \(\max|\tau| = (1{,}707;\ 2{,}608;\ 1{,}600)\) N·m. El par inverso, metido en `ode45`, devuelve la referencia con un error muy pequeño.
+6. Contraste con el paper: la \(M\) impresa coincide con la forma cerrada usando el centro de masa en \(l + X\), y la \(G\) impresa coincide usando el centro de masa en \(l\). Las dos diferencias quedan en el redondeo de la máquina, por debajo de \(10^{-15}\). Los números de la comparación están en la sección siguiente.
+
+### Contraste con el modelo del paper
+
+El docente pide que el resultado coincida con lo que reporta el paper. El paper usa **dos centros de masa distintos para el mismo eslabón**:
+
+| Dónde | CoM del eslabón 2 | CoM del eslabón 3 |
+| --- | --- | --- |
+| \(M\), Apéndice A (A1), (A5), (A6), (A9) | \(l_2 + X_2 = 0{,}447\) m | \(l_3 + X_3 = 0{,}365\) m |
+| \(G\), ecuación (22), y potencial (15) | \(l_2 = 0{,}29\) m (punta) | \(l_3 = 0{,}24\) m (punta) |
+| Este modelo | \(X_2 = 0{,}157\) m | \(X_3 = 0{,}125\) m |
+
+Con los \(X\) de la Tabla 2, el centro de masa de \(M\) cae fuera de los eslabones, que miden 0,29 y 0,24 m. El de \(G\) cae en la punta, donde no hay masa concentrada: el paper da centros de masa y tensores, no cargas puntuales. Un mismo cuerpo no puede tener dos centros de masa. Por eso este modelo usa \(X\) medido desde la articulación anterior, el único que cae sobre el eslabón y que es el mismo en \(D\) y en \(G\).
+
+Las pruebas `TestContraElPaper` y la sección 6 de `simular_fase1` demuestran que el álgebra del paper es exactamente la de este modelo, con su centro de masa en lugar del nuestro. La diferencia no está en el método: está en dónde se pone la masa.
+
+Lo que cambia, en \(q = (0{,}4;\ 0{,}7;\ -0{,}8)\) rad:
+
+| | Este modelo | Modelo impreso |
+| --- | --- | --- |
+| diag \(D\), kg·m² | \((0{,}0248;\ 0{,}0298;\ 0{,}0030)\) | \((0{,}0796;\ 0{,}0991;\ 0{,}0204)\) |
+| \(G\), N·m | \((0;\ 0{,}754;\ 0{,}180)\) | \((0;\ 1{,}134;\ 0{,}346)\) |
+
+En el movimiento del ensayo, \(\max|\tau_{\text{propio}} - \tau_{\text{paper}}| = (0{,}077;\ 0{,}581;\ 0{,}220)\) N·m.
+
+Erratas del Apéndice A que se leen así:
+
+- (A1) empieza con \(I_{2yy}\), que ya aparece multiplicado por \(C_2^2\). Se lee \(I_{1yy}\), el momento del eslabón 1 respecto del eje vertical. Su término \(m_1 Z_3^2\) se lee \(m_1 Z_1^2\).
+- (A8): \(M_{32}\) no es dimensionalmente correcta (masa por largo, no por largo al cuadrado). Se usa \(M_{32} = M_{23}\), porque \(M\) es simétrica.
+- (A4): \(M_{21}\) imprime \(2Y_2C_2\) donde \(M_{12}\) dice \(2Y_2Z_2C_2\). Con \(Y_2 = Z_2 = 0\) no cambia nada.
+
+Con el ensayo dinámico no se puede comparar número a número: el paper reporta errores contra su banco (0,63°, 1,06° y 1,27° de error angular medio), pero no publica las curvas medidas.
+
+### Python
+
+```powershell
+python -m unittest discover -s trabajo-final/python -v
+```
+
+Necesita numpy, y matplotlib para las figuras (`python/requirements.txt`). `python/dinamica.py` es la misma forma cerrada, y la usan las fases de control e IA para generar datos. Las pruebas de `test_dinamica.py` comparan contra oráculos independientes de esa forma cerrada:
+
+- los números del simbólico de `modelar_3gdl.m`;
+- una cadena Denavit–Hartenberg con jacobianos por diferencias centrales;
+- la punta que imprime el parcial en `trabajo-parcial-desarrollo/matlab/salida.md`;
+- las propiedades físicas: \(D\) simétrica y definida positiva, \(\dot D - 2C\) antisimétrica, energía conservada sin amortiguamiento y decreciente con él;
+- el par inverso del movimiento del paper, integrado con Runge–Kutta 4, que vuelve a la referencia;
+- la \(M\) y la \(G\) transcritas del paper, que coinciden con la forma cerrada cuando se usa el centro de masa del paper.
+
+## Fase 2: control dinámico e IA
+
+### Tarea
+
+Pick and place con un obstáculo en el medio: home → sobre A → A (agarra 0,04 kg) → sobre A → sobre B → B (suelta) → sobre B → home. A = (0,32; 0,18; 0,06) m y B = (0,32; −0,18; 0,06) m. El traslado va a z = 0,22 m, por encima de la caja del obstáculo (x de 0,20 a 0,45 m, |y| < 0,05 m, z < 0,15 m). Cada tramo es una quíntica articular entre las inversas geométricas de los puntos (codo abajo), con velocidad y aceleración nulas en los extremos. Dura 8,5 s. La carga se modela como una masa puntual en la punta, fusionada al eslabón 3 con Steiner.
+
+El lazo es digital: el par se calcula cada 1 ms, se satura a ±5 N·m y queda constante durante el paso (retenedor de orden cero), mientras Runge–Kutta 4 integra la planta.
+
+### Controladores
+
+**PD + gravedad.** \(\tau = K_p e + K_d \dot e + G(q) + k\,q\), con \(e = q_d - q\). Con \(V = \tfrac12 \dot q^T D \dot q + \tfrac12 e^T K_p e\) y la antisimetría de \(\dot D - 2C\) se obtiene \(\dot V = -\dot q^T (K_d + c)\,\dot q \le 0\) para una referencia fija. Por LaSalle, el error converge a cero. Sólo garantiza regulación: en seguimiento no compensa la inercia ni Coriolis.
+
+**Par calculado.** \(\tau = D(q)\,(\ddot q_d + K_d \dot e + K_p e) + C\dot q + G + k\,q + c\,\dot q\). Con el modelo exacto, el error cumple \(\ddot e + K_d \dot e + K_p e = 0\): es lineal y desacoplado.
+
+**Ganancias.** \(K_p = \omega_n^2\) y \(K_d = 2\zeta\omega_n\), con \(\zeta = 1\) para amortiguamiento crítico, sin sobrepico. En PD + G se multiplican por \(\operatorname{diag} D(q_\text{home})\). El valor \(\omega_n = 40\) rad/s sale de un barrido de 15 a 80 rad/s sobre la tarea con carga: es el menor con el que el par calculado nominal, que no conoce la carga, deja la punta a menos de 5 mm de la referencia.
+
+| \(\omega_n\) (rad/s) | 15 | 25 | 40 | 60 | 80 |
+| --- | --- | --- | --- | --- | --- |
+| Par calculado, error máx. de la punta (mm) | 30,3 | 11,2 | 4,4 | 2,0 | 1,1 |
+| PD + G, error máx. de la punta (mm) | 210,7 | 130,0 | 64,4 | 30,9 | 17,7 |
+
+El par máximo casi no cambia, porque lo domina la prealimentación, y nunca satura. El muestreo de 1 kHz es 157 veces \(\omega_n/2\pi\).
+
+Resultados sobre la planta nominal con carga (`python/fase2_control.py` y `matlab/simular_fase2_control.m` imprimen la misma tabla):
+
+| Métrica | PD + G | Par calculado |
+| --- | --- | --- |
+| RMSE del error articular (°) | 2,45 | 0,32 |
+| Máx. error articular (°) | 10,03 | 0,99 |
+| RMSE del error de la punta (mm) | 23,99 | 2,59 |
+| Máx. error de la punta (mm) | 64,43 | 4,41 |
+| Error de la punta al soltar en B (mm) | 7,23 | 3,32 |
+| Máx. \|τ\| (N·m) | 1,65 / 3,38 / 2,75 | 1,82 / 3,39 / 2,94 |
+| Tiempo saturado | 0 % | 0 % |
+| Energía ∫\|τ·q̇\| dt (J) | 5,64 | 5,48 |
+
+### IA A: cinemática inversa con una red
+
+`python/ik_red.py` entrena una MLP 3-64-64-3, escrita en numpy (`python/mlp.py`), con 20 000 puntos de la rama codo abajo. Sobre 4000 puntos de prueba:
+
+| Métrica | Valor |
+| --- | --- |
+| Error de la punta: media / p95 / máx. (mm) | 3,96 / 7,39 / 17,05 |
+| Error articular medio (°) | 0,52 |
+| Tiempo por consulta: red / geométrica (µs) | 18,2 / 14,0 |
+| Iteraciones de DLS desde q_home / desde la red | 28,5 / 10,2 |
+| Fallas de DLS desde q_home / desde la red | 232 / 38 |
+
+La red sola no alcanza para agarrar: su error es de milímetros, y la inversa geométrica es más rápida. Su valor está en sembrar los mínimos cuadrados amortiguados (DLS): con la red como punto de partida, DLS converge en un tercio de las iteraciones y falla seis veces menos. En los cuatro puntos de la tarea, la red queda a 2,8–4,5 mm y el híbrido a menos de 1e-9 mm. Las 38 fallas del híbrido tienen todas el codo casi extendido (|q3| < 1,1°, en el borde del espacio de trabajo): ahí el jacobiano es casi singular (número de condición mediano ≈ 400, contra ≈ 4 en el resto) y DLS se detiene con un residuo de unos 0,15 µm, por encima de la tolerancia de 1 nm que cuenta como falla. Es lo que se espera de DLS cerca de una singularidad.
+
+### IA B: identificación del residuo de la dinámica
+
+La planta "real" difiere del modelo: \(k \times 0{,}7\), \(c \times 1{,}4\) y fricción de Coulomb \(0{,}05 \tanh(\dot q / 0{,}01)\) N·m, además de la carga. Con esta planta, el par calculado nominal pierde casi toda su ventaja (57 mm de error máximo).
+
+`python/identificacion.py` genera 60 trayectorias multiseno de 10 s a 50 Hz dentro de la región de operación (q1 ∈ [−90°, 90°], q2 ∈ [−30°, 90°], q3 ∈ [−120°, 30°]), la mitad con la carga. Una MLP 10-64-64-3 aprende el residuo \(\Delta\tau = \tau_\text{real} - \tau_\text{nominal}\) a partir de \((q, \dot q, \ddot q, \text{pinza})\), con ruido de medición de 0,01 N·m. En trayectorias nuevas, su RMSE es de 0,005–0,008 N·m, frente a una dispersión del residuo de 0,38–0,57 N·m. Después se suma como prealimentación en el par calculado, con \(\ddot q_d\) en lugar de \(\ddot q\) y la pinza activa entre el agarre y la suelta.
+
+Error de la punta sobre la planta real, en mm (`python/fase2_identificacion.py`):
+
+| Escenario | PD + G (máx.) | Par calculado (máx.) | Par calculado + MLP (máx.) | Par calculado + MLP (RMSE) |
+| --- | --- | --- | --- | --- |
+| Tarea, carga 0,04 kg (la del entrenamiento) | 100,1 | 56,6 | 0,95 | 0,38 |
+| Tarea, carga 0,06 kg | 101,3 | 58,2 | 2,23 | 1,23 |
+| Tarea, carga 0,02 kg | 98,9 | 55,0 | 2,82 | 1,49 |
+| Movimiento del paper, sin carga | 139,5 | 25,5 | 11,93 | 3,09 |
+
+La red generaliza a masas que no vio y a un movimiento que no es de la tarea. En el movimiento del paper el pico de 12 mm ocurre en t = 0,55 s, con q2 ≈ 78°, cerca del borde superior de la región de entrenamiento (q2 = 90°), donde el multiseno casi no muestrea. El error supera 3 mm sólo entre t = 0,31 s y t = 0,68 s; en el resto queda por debajo. Es la limitación esperable de un modelo aprendido: interpola bien y extrapola mal.
+
+### Correr la fase 2
+
+```powershell
+python trabajo-final/python/fase2_control.py
+```
+
+```powershell
+python trabajo-final/python/fase2_ik_red.py
+```
+
+```powershell
+python trabajo-final/python/fase2_identificacion.py
+```
+
+Las dos últimas entrenan las redes con semilla fija (1–4 min cada una) y regeneran `python/modelos/`, `python/resultados/` y `python/figuras/`. El control también corre en MATLAB: ver `MANUAL-MATLAB.md`.
+
+## Supuestos
+
+- \(k\) en N·m/rad y \(c\) en N·m·s/rad. El paper no imprime las unidades. La rigidez la midieron ellos; el amortiguamiento lo suponen.
+- \(g = 9{,}81\) m/s². La Tabla 2 no trae la gravedad.
+- \(l_2 = 0{,}29\) m, el valor publicado. El parcial mostró que la columna teórica de la Tabla 3 sale con unos 0,295 m.
+- Centro de masa del eslabón 1: \(Y_1\) es la altura y \(Z_1\) el desplazamiento al costado. El paper no nombra esos ejes.
+- El reposo de los resortes es \(q = 0\), como en la ecuación (15).
+- Duración del movimiento del paper: 2 s. El paper no la da.
+- Modelo rígido con un resorte y un amortiguador concentrados por articulación. No es el modelo flexible completo del paper.
+- Fase 2: par máximo de ±5 N·m por motor, 1,5 veces el máximo nominal de la tarea (3,39 N·m). El paper no da los motores.
+- Fase 2: se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1 kHz. Con sensores reales, \(\omega_n = 40\) rad/s amplificaría el ruido; la evaluación de robustez (fase 3) lo tiene que medir.
+- Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
+
+## Fases siguientes
+
+3. Evaluación de robustez, informe final, presentación y demo.

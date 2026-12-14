@@ -1,9 +1,12 @@
 function M = dhl(theta, d, a, alpha)
 % DHL  Misma convención que clase-02/DHL.mlx: Rz(theta) * Trans(a,0,d) * Rx(alpha).
-% theta y alpha en radianes. Rx va escrito para no pedir Robotics System Toolbox.
-ct = cos(theta);   % coseno de la rotación alrededor de z
+% theta: giro de la articulación, rad. d: desplazamiento en z, m.
+% a: largo en x, m. alpha: giro entre ejes z, rad.
+% M: matriz homogénea 4x4 de esa fila de Denavit-Hartenberg.
+% Rx va escrito para no pedir Robotics System Toolbox.
+ct = cos(theta);   % coseno y seno del ángulo articular
 st = sin(theta);
-ca = cos(alpha);   % coseno de la rotación alrededor de x
+ca = cos(alpha);   % coseno y seno del twist
 sa = sin(alpha);
 
 % rotación de theta alrededor de z
@@ -24,5 +27,5 @@ Mrot_x = [1,  0,   0, 0; ...
           0, sa,  ca, 0; ...
           0,  0,   0, 1];
 
-M = Mrot_z * transl * Mrot_x;   % matriz homogénea 4x4 del eslabón
+M = Mrot_z * transl * Mrot_x;   % Mrot_z, transl y Mrot_x son las tres partes de la fila
 end

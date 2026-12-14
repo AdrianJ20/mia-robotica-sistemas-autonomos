@@ -1,4 +1,9 @@
 /*
 !.gitignore
 !trabajo-parcial-desarrollo/
+!trabajo-clase/
+trabajo-clase/*
+!trabajo-clase/modelo-3gdl/
+!trabajo-final/
 .DS_Store
+__pycache__/
