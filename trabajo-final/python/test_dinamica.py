@@ -180,6 +180,32 @@ class TestContraElPaper(unittest.TestCase):
         self.assertGreater(self.p["l3"] + self.p["cm3"][0], self.p["l3"])
 
 
+class TestFriccionOpcional(unittest.TestCase):
+    """Friccion de Coulomb suave para la planta 'real' de la identificacion (S16)."""
+
+    def setUp(self):
+        self.p = dn.parametros()
+
+    def test_sin_la_clave_el_par_no_cambia(self):
+        q, qd, qdd = Q_PRUEBA, np.array([0.2, -0.1, 0.3]), np.array([0.5, -0.4, 0.2])
+        p0 = dict(self.p, friccion_coulomb=np.zeros(3))
+        np.testing.assert_allclose(dn.par(q, qd, qdd, self.p), dn.par(q, qd, qdd, p0), atol=0)
+
+    def test_par_suma_la_friccion_suave(self):
+        q, qd, qdd = Q_PRUEBA, np.array([0.2, -0.1, 0.0]), np.zeros(3)
+        pf = dict(self.p, friccion_coulomb=0.05 * np.ones(3), vel_friccion=0.01)
+        esperado = dn.par(q, qd, qdd, self.p) + 0.05 * np.tanh(qd / 0.01)
+        np.testing.assert_allclose(dn.par(q, qd, qdd, pf), esperado, atol=1e-15)
+
+    def test_aceleracion_sigue_invirtiendo_al_par_con_friccion(self):
+        pf = dict(self.p, friccion_coulomb=0.05 * np.ones(3), vel_friccion=0.01)
+        for q in Q_ALEATORIAS:
+            qd = RNG.uniform(-2, 2, 3)
+            tau = RNG.uniform(-1, 1, 3)
+            qdd = dn.aceleracion(q, qd, tau, pf)
+            np.testing.assert_allclose(dn.par(q, qd, qdd, pf), tau, atol=1e-12)
+
+
 class TestSimulacion(unittest.TestCase):
     def setUp(self):
         self.p = dn.parametros()

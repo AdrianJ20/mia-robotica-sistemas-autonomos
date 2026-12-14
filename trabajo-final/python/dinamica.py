@@ -122,14 +122,29 @@ def energia(q, qd, p):
     return 0.5 * qd @ masa(q, p) @ qd + potencial_gravedad(q, p) + 0.5 * np.sum(p["k"] * q**2)
 
 
+def friccion(qd, p):
+    """Friccion de Coulomb suave, opcional: fc tanh(qd / v), N m.
+
+    Solo existe si p trae 'friccion_coulomb' (3 valores, N m); 'vel_friccion' (rad/s,
+    por defecto 0.01) suaviza el signo. Sin la clave vale cero: el modelo nominal no la
+    tiene. La usa la planta 'real' de la identificacion.
+    """
+    fc = p.get("friccion_coulomb")
+    if fc is None:
+        return np.zeros(3)
+    return np.asarray(fc) * np.tanh(qd / p.get("vel_friccion", 0.01))
+
+
 def par(q, qd, qdd, p):
     """Dinamica inversa: par que tiene que hacer el motor, N m."""
-    return masa(q, p) @ qdd + coriolis(q, qd, p) @ qd + gravedad(q, p) + p["k"] * q + p["c"] * qd
+    return (masa(q, p) @ qdd + coriolis(q, qd, p) @ qd + gravedad(q, p)
+            + p["k"] * q + p["c"] * qd + friccion(qd, p))
 
 
 def aceleracion(q, qd, tau, p):
-    """Dinamica directa: qdd = D^-1 (tau - C qd - G - k q - c qd), rad/s^2."""
-    resto = tau - coriolis(q, qd, p) @ qd - gravedad(q, p) - p["k"] * q - p["c"] * qd
+    """Dinamica directa: qdd = D^-1 (tau - C qd - G - k q - c qd - friccion), rad/s^2."""
+    resto = (tau - coriolis(q, qd, p) @ qd - gravedad(q, p) - p["k"] * q - p["c"] * qd
+             - friccion(qd, p))
     return np.linalg.solve(masa(q, p), resto)
 
 
