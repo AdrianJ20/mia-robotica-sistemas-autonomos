@@ -23,7 +23,7 @@ G &= g\,\big[\,0,\; m_2 X_2 c_2 + m_3 (l_2 c_2 + X_3 c_{23}),\; m_3 X_3 c_{23}\,
 
 ### MATLAB
 
-En MATLAB Online, sube la carpeta `matlab/` y, desde esa carpeta, ejecuta:
+La guía paso a paso, con la salida esperada número por número y qué hacer si algo no coincide, está en [`MANUAL-MATLAB.md`](MANUAL-MATLAB.md). En corto: en MATLAB Online, sube los `.m` de `matlab/` a una carpeta propia y, desde esa carpeta, ejecuta:
 
 ```matlab
 simular_fase1
