@@ -55,6 +55,7 @@ n = size(T, 1);                      % 26 posturas
 
 % modelo: punta de la directa con los largos de la Tabla 2, mm.
 r.modelo = zeros(n, 3);
+% Directa de las 26 posturas con los largos de la Tabla 2 (mm).
 for k = 1:n
     r.modelo(k, :) = 1000 * cinematica_directa(q(k, :)', p)';
 end
@@ -73,6 +74,7 @@ pa.d1 = pa.l1;
 pa.a2 = pa.l2;
 pa.a3 = pa.l3;
 r.modelo_ajuste = zeros(n, 3);
+% Directa de las mismas posturas con los largos ajustados (mm).
 for k = 1:n
     r.modelo_ajuste(k, :) = 1000 * cinematica_directa(q(k, :)', pa)';
 end
@@ -95,6 +97,7 @@ function [M, b] = sistema_lineal(q, ref)
 % q: posturas en rad. ref: n x 3, mm, con NaN en lo que no se midió.
 M = [];
 b = [];
+% Arma filas de M y b con las posiciones teóricas de cada postura.
 for k = 1:size(q, 1)
     c1 = cos(q(k, 1));
     s1 = sin(q(k, 1));
@@ -105,6 +108,7 @@ for k = 1:size(q, 1)
     filas = [0, c1 * c2, c1 * c23; ...   % derivadas de [x;y;z] respecto de [l1;l2;l3]
              0, s1 * c2, s1 * c23; ...
              1, s2,      s23];
+    % Descarta las coordenadas que el artículo no reporta (NaN).
     for i = 1:3
         if ~isnan(ref(k, i))
             M = [M; filas(i, :)]; %#ok<AGROW>

@@ -33,6 +33,7 @@ if all(isnan(Q_sol(:)))
     error('La punta de q de prueba es alcanzable y la inversa no dio ninguna solución.');
 end
 fprintf('Cuatro soluciones de la inversa para la punta de q de prueba:\n');
+% Recorre las cuatro soluciones: error de la directa y si cumplen los límites.
 for k = 1:4
     if any(isnan(Q_sol(:, k)))
         fprintf('  %-18s sin solución\n', etiquetas(k));
@@ -107,7 +108,7 @@ end
 fprintf('Jacobiano analítico vs numérico: max |dif| = %.3e\n', ...
     max(abs(jacobiano_posicion(q_prueba, p) - J_num), [], 'all'));
 
-% 2) Velocidad de la punta sobre una trayectoria articular quíntica:
+% 2) Velocidad de la punta sobre una trayectoria articular quíntica (clase 6):
 %    v = J(q) qp contra la derivada numérica de la posición.
 t_dif = 0:0.01:3;     % tiempo de la quíntica de prueba, s
 [q_dif, qp_dif, ~] = interpolador_articular([0.2; 0.3; -0.4], [1.0; 0.9; -1.2], ...
@@ -180,6 +181,7 @@ for k = 1:N2
     hd(:, k) = centro + [0.03 * cos(0.3 * tk); ...
                          0.03 * sin(0.3 * tk); ...
                          0.02 * sin(0.5 * tk)];
+    % hdp: derivada de hd respecto del tiempo
     hdp(:, k) = [-0.03 * 0.3 * sin(0.3 * tk); ...
                   0.03 * 0.3 * cos(0.3 * tk); ...
                   0.02 * 0.5 * cos(0.5 * tk)];
@@ -259,6 +261,7 @@ ylabel('y (m)')
 zlabel('z (m)')
 title('Cadena en q de prueba')
 
+% Diapositiva 5 (02_espacio_de_trabajo.png).
 figs(end + 1) = figure('Name', 'Espacio de trabajo');
 subplot(1, 2, 1)
 plot3(P_ws(1, :), P_ws(2, :), P_ws(3, :), 'b.', 'MarkerSize', 2)
@@ -276,6 +279,7 @@ xlabel('y (m)')
 ylabel('z (m)')
 title('Corte x = 0')
 
+% Diapositiva 7 (03_singularidades.png).
 figs(end + 1) = figure('Name', 'Singularidades');
 subplot(1, 2, 1)
 contourf(rad2deg(Q2m), rad2deg(Q3m), detJm, 20, 'LineStyle', 'none')
@@ -292,6 +296,7 @@ xlabel('t (s)')
 ylabel('|det J|')
 title('Manipulabilidad')
 
+% Diapositiva 6 (04_cinematica_diferencial.png).
 figs(end + 1) = figure('Name', 'Cinemática diferencial');
 plot(t_dif, v_jac', 'LineWidth', 1.5)
 hold on
@@ -302,6 +307,7 @@ ylabel('v (m/s)')
 title('Velocidad: J·qp y derivada numérica')
 legend('v_x', 'v_y', 'v_z', 'Location', 'best')
 
+% Diapositiva 12 (05_validacion_tabla_3.png).
 figs(end + 1) = figure('Name', 'Validación Tabla 3');
 subplot(1, 2, 1)
 plot(val.experimental(:, 2), val.modelo(:, 2), 'bo', ...
@@ -324,6 +330,7 @@ ylabel('Error (mm)')
 legend('vs experimental', 'vs teórica del artículo', 'Location', 'best')
 title('Error por postura')
 
+% Diapositiva 11 (06_error_de_control.png).
 figs(end + 1) = figure('Name', 'Error de control');
 subplot(2, 1, 1)
 t_pos = (0:nfin - 1) * ts; % tiempo del control de posición, s
@@ -339,6 +346,7 @@ xlabel('t (s)')
 ylabel('||e|| (m)')
 title('Seguimiento: norma del error')
 
+% Diapositiva 9 (07_control_de_posicion.png).
 figs(end + 1) = figure('Name', 'Control de posición');
 plot3(historia(1, 1:nfin), historia(2, 1:nfin), historia(3, 1:nfin), 'b')
 hold on
@@ -355,6 +363,7 @@ zlabel('z (m)')
 title('Control de posición')
 legend('punta', 'inicio', 'final', 'objetivo', 'Location', 'best')
 
+% Diapositiva 10 (08_seguimiento.png).
 figs(end + 1) = figure('Name', 'Seguimiento');
 plot3(hd(1, :), hd(2, :), hd(3, :), 'k--')
 hold on
@@ -367,6 +376,7 @@ zlabel('z (m)')
 title('Seguimiento cartesiano')
 legend('referencia', 'punta', 'Location', 'best')
 
+% Diapositiva 8 (09_interpolador_cubico.png).
 figs(end + 1) = figure('Name', 'Interpolador cúbico');
 subplot(2, 1, 1)
 plot(t_pol, q_cub')
@@ -391,6 +401,7 @@ carpeta = 'figuras'; % carpeta de salida, relativa a matlab/
 if ~exist(carpeta, 'dir')
     mkdir(carpeta);
 end
+% Exporta cada figura con un nombre de archivo sin espacios ni acentos.
 for k = 1:numel(figs)
     nombre = lower(strrep(figs(k).Name, ' ', '_')); % título de la figura, en el nombre de archivo
     nombre = char(replace(nombre, ["á", "é", "í", "ó", "ú", "ñ"], ["a", "e", "i", "o", "u", "n"]));

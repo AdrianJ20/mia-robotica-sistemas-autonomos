@@ -26,7 +26,7 @@ elseif tipo == "quintica"
     a0 = qi;
     a1 = zeros(3, 1);
     a2 = zeros(3, 1);
-    a3 = 10 * Delta / tf^3;
+    a3 = 10 * Delta / tf^3;   % coeficientes del quíntico, reposo a reposo
     a4 = -15 * Delta / tf^4;
     a5 = 6 * Delta / tf^5;
     q = a0 + a1 .* tau + a2 .* tau.^2 + a3 .* tau.^3 + a4 .* tau.^4 + a5 .* tau.^5;

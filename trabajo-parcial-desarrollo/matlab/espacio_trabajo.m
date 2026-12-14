@@ -7,15 +7,16 @@ function [P, Pcorte] = espacio_trabajo(p, n)
 if nargin < 2
     n = 25;
 end
-q1 = linspace(p.qmin(1), p.qmax(1), n);
+q1 = linspace(p.qmin(1), p.qmax(1), n);   % n valores de cada articulación entre sus límites (rad)
 q2 = linspace(p.qmin(2), p.qmax(2), n);
 q3 = linspace(p.qmin(3), p.qmax(3), n);
-[Q1, Q2, Q3] = ndgrid(q1, q2, q3);
-P = posicion(Q1(:)', Q2(:)', Q3(:)', p);
+[Q1, Q2, Q3] = ndgrid(q1, q2, q3);   % todas las combinaciones de q1, q2 y q3
+P = posicion(Q1(:)', Q2(:)', Q3(:)', p);   % posiciones de la punta, 3 x n^3 (m)
 
 [Q2c, Q3c] = ndgrid(q2, q3);
 q2c = Q2c(:)';
 q3c = Q3c(:)';
+% corte x = 0: plano y-z con q1 = +pi/2 y -pi/2
 Pcorte = [posicion( pi / 2 * ones(size(q2c)), q2c, q3c, p), ...
           posicion(-pi / 2 * ones(size(q2c)), q2c, q3c, p)];
 end
