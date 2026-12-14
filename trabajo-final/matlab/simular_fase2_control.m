@@ -34,7 +34,7 @@ fprintf('%-34s %14.4f %14.4f\n', 'Energia (J)', m_pd.energia_J, m_ct.energia_J);
 t = res_pd.t;
 col_pd = [0.85 0.33 0.10];
 col_ct = [0.00 0.45 0.74];
-figs = [];
+figs = gobjects(0, 1);   % objetos figura (con [] quedarian como double)
 nombres = {};
 
 figs(end + 1) = figure('Name', 'Error articular');
