@@ -102,14 +102,16 @@ D = simplify(D);
 
 %% 5. Coriolis, simbolos de Christoffel
 % C(k,j) = sum_i 1/2 * (dDkj/dqi + dDki/dqj - dDij/dqk) * qdi
+% El indice k de la formula se llama kk en el lazo: si se usara k, MATLAB
+% dejaria k = 3 al salir y pisaria la rigidez k de la seccion 1.
 C = sym(zeros(3));
-for k = 1:3
+for kk = 1:3
     for j = 1:3
         s = sym(0);
         for i = 1:3
-            s = s + 0.5 * (diff(D(k, j), q(i)) + diff(D(k, i), q(j)) - diff(D(i, j), q(k))) * qd(i);
+            s = s + 0.5 * (diff(D(kk, j), q(i)) + diff(D(kk, i), q(j)) - diff(D(i, j), q(kk))) * qd(i);
         end
-        C(k, j) = s;
+        C(kk, j) = s;
     end
 end
 
