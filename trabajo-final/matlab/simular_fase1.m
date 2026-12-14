@@ -200,6 +200,12 @@ if ~exist('figuras', 'dir')
     mkdir('figuras')
 end
 for n = 1:numel(figs)
+    % Fondo claro para el informe aunque MATLAB use el tema oscuro.
+    % theme existe desde R2025a; en versiones anteriores las figuras ya son claras.
+    try
+        theme(figs(n), 'light');
+    catch
+    end
     exportgraphics(figs(n), fullfile('figuras', [nombres{n}, '.png']), 'Resolution', 150)
 end
 fprintf('\nFiguras guardadas en figuras/\n')

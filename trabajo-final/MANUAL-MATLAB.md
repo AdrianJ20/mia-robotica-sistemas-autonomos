@@ -166,6 +166,8 @@ Las dos líneas con `...` tienen que ser menores que `1e-15`. Eso prueba que el 
 | Sección 1 con diferencias mayores que `1e-3` | Se editó `parametros_final.m` | Volver a bajar el archivo del repositorio |
 | Sección 2, 3 o 6 con números grandes | Se editó `modelo_dinamico.m` o `modelo_paper.m` | Volver a bajar los archivos |
 | Error en `exportgraphics` | Versión de MATLAB anterior a R2020a | MATLAB Online siempre está actualizado; en una instalación vieja, cambiar `exportgraphics` por `saveas` |
+| Algún PNG pesa 0 bytes en tu computadora | Se cortó la descarga | Bajar ese PNG otra vez, de a uno. Antes de subirlo, revisar que pese decenas de KB |
+| Las figuras salen con fondo negro | Tema oscuro de MATLAB y un script anterior a este manual | Bajar el `simular_fase1.m` actual, que exporta con tema claro, y volver a correr |
 
 Si después de eso algo sigue sin coincidir, avisa al grupo con el número de la sección y pega `salida_fase1.txt`.
 
@@ -184,7 +186,7 @@ En **Current Folder**, dentro de `final`, ahora hay:
 | `f1_04_punta_paper.png` | Camino 3D de la punta en ese ensayo |
 | `f1_05_contraste_paper.png` | Par con nuestro modelo y con el modelo impreso |
 
-Para bajarlos: clic derecho sobre el archivo o la carpeta → **Download**.
+Para bajarlos: clic derecho sobre el archivo o la carpeta → **Download**. Después revisa en tu computadora que cada PNG pese decenas de KB; si alguno pesa 0 bytes, bájalo otra vez.
 
 Para dejarlos en el repositorio, copia el PNG a `trabajo-final/matlab/figuras/` y el texto de `salida_fase1.txt` a `trabajo-final/matlab/salida.md`, como se hizo en el parcial.
 
