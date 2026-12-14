@@ -1,0 +1,60 @@
+{
+  "semilla": 0,
+  "epocas": 400,
+  "metricas": {
+    "error_punta_media_mm": 3.9598586970590812,
+    "error_punta_p95_mm": 7.391043798437663,
+    "error_punta_max_mm": 17.04894615624651,
+    "error_articular_medio_deg": 0.524488824685541,
+    "error_articular_max_deg": 7.650212161463873,
+    "tiempo_red_us": 18.226975000288803,
+    "tiempo_geometrica_us": 13.96687500164262,
+    "iter_dls_home_media": 28.453,
+    "iter_hibrida_media": 10.246,
+    "fallas_dls_home": 232,
+    "fallas_hibrida": 38
+  },
+  "puntos_s9": {
+    "sobreA": {
+      "xyz": [
+        0.32,
+        0.18,
+        0.22
+      ],
+      "error_red_mm": 3.5558628951166846,
+      "error_hibrida_mm": 5.9867817953426746e-12,
+      "iteraciones_hibrida": 5
+    },
+    "A": {
+      "xyz": [
+        0.32,
+        0.18,
+        0.06
+      ],
+      "error_red_mm": 2.8652192439018225,
+      "error_hibrida_mm": 3.6970535908457247e-10,
+      "iteraciones_hibrida": 4
+    },
+    "sobreB": {
+      "xyz": [
+        0.32,
+        -0.18,
+        0.22
+      ],
+      "error_red_mm": 2.758976447340729,
+      "error_hibrida_mm": 6.147202206652307e-10,
+      "iteraciones_hibrida": 4
+    },
+    "B": {
+      "xyz": [
+        0.32,
+        -0.18,
+        0.06
+      ],
+      "error_red_mm": 4.468910333548171,
+      "error_hibrida_mm": 3.920223282446088e-12,
+      "iteraciones_hibrida": 5
+    }
+  },
+  "perdida_val_final": 0.0005572280605647303
+}
