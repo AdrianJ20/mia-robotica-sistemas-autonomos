@@ -6,6 +6,7 @@
 % 3. Conservacion de la energia con ode45 (c = 0, tau = 0).
 % 4. Respuesta libre amortiguada: la energia no puede crecer.
 % 5. Movimiento del ensayo dinamico del paper: par inverso y vuelta por ode45.
+% 6. Contraste con el modelo que imprime el paper (Apendice A y ec. (22)).
 %
 % Correr desde esta carpeta. No hace falta ningun toolbox.
 
@@ -148,6 +149,51 @@ legend('punta', 'inicio', 'final', 'Location', 'best')
 title('Camino de la punta en el ensayo del paper')
 view(135, 25)
 nombres{end + 1} = 'f1_04_punta_paper';
+
+%% 6. Contraste con el modelo que imprime el paper
+% El paper usa dos centros de masa para el mismo eslabon: l + X en M
+% (Apendice A) y la punta, l, en G (ec. (22)). Con X de la Tabla 2, l + X
+% cae fuera del eslabon. Aqui se comprueba que su algebra es la nuestra
+% con esos centros de masa, y cuanto cambia el par.
+p_m = p;                                   % centro de masa de la M del paper
+p_m.cm2 = [p.l2 + p.cm2(1); 0; 0];
+p_m.cm3 = [p.l3 + p.cm3(1); 0; 0];
+p_g = p;                                   % centro de masa de la G del paper
+p_g.cm2 = [p.l2; 0; 0];
+p_g.cm3 = [p.l3; 0; 0];
+
+[Mp0, Gp0] = modelo_paper(q0, p);
+[Dm0, ~, ~] = modelo_dinamico(q0, zeros(3, 1), p_m);
+[~, ~, Gg0] = modelo_dinamico(q0, zeros(3, 1), p_g);
+fprintf('\n6. Contraste con el paper en q = (0.4, 0.7, -0.8) rad\n')
+fprintf('   CoM en M del paper: %.3f y %.3f m (eslabones de %.2f y %.2f m)\n', ...
+    p_m.cm2(1), p_m.cm3(1), p.l2, p.l3)
+fprintf('   max |M paper - forma cerrada con CoM en l + X| = %.1e\n', max(abs(Mp0 - Dm0), [], 'all'))
+fprintf('   max |G paper - forma cerrada con CoM en l|     = %.1e\n', max(abs(Gp0 - Gg0)))
+fprintf('   diag D: nuestra = [%.4f %.4f %.4f], paper = [%.4f %.4f %.4f] kg m^2\n', diag(D0), diag(Mp0))
+fprintf('   G:      nuestra = [%.3f %.3f %.3f], paper = [%.3f %.3f %.3f] N m\n', G0, Gp0)
+
+tau_p = zeros(3, numel(t5));
+for n = 1:numel(t5)
+    [Mp, Gp] = modelo_paper(qr(:, n), p);
+    [~, Cp] = modelo_dinamico(qr(:, n), qdr(:, n), p_m);   % Christoffel sobre la M del paper
+    tau_p(:, n) = Mp * qddr(:, n) + Cp * qdr(:, n) + Gp + p.k .* qr(:, n) + p.c .* qdr(:, n);
+end
+fprintf('   movimiento del paper: max |tau nuestro - tau paper| = [%.3f %.3f %.3f] N m\n', ...
+    max(abs(tau5 - tau_p), [], 2))
+
+figs(end + 1) = figure('Name', 'Contraste con el paper');
+plot(t5, tau5, 'LineWidth', 1.2)
+hold on
+set(gca, 'ColorOrderIndex', 1)
+plot(t5, tau_p, '--', 'LineWidth', 1.2)
+grid on
+xlabel('t (s)')
+ylabel('\tau (N m)')
+legend('\tau_1', '\tau_2', '\tau_3', '\tau_1 paper', '\tau_2 paper', '\tau_3 paper', ...
+    'Location', 'eastoutside')
+title('Par en el ensayo del paper: modelo propio y modelo impreso')
+nombres{end + 1} = 'f1_05_contraste_paper';
 
 %% Exportar figuras
 if ~exist('figuras', 'dir')

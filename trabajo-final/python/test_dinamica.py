@@ -147,6 +147,39 @@ class TestPropiedadesDelModelo(unittest.TestCase):
             np.testing.assert_allclose(dn.par(q, qd, qdd, self.p), tau, atol=1e-12)
 
 
+class TestContraElPaper(unittest.TestCase):
+    """El modelo tal como lo imprime el paper es la misma algebra con otro centro de masa."""
+
+    def setUp(self):
+        self.p = dn.parametros()
+
+    def test_masa_del_paper_es_la_forma_cerrada_con_cm_en_l_mas_x(self):
+        # Apendice A: la M del paper ubica el centro de masa a l + X de la articulacion.
+        p_m = dict(self.p, cm2=np.array([self.p["l2"] + self.p["cm2"][0], 0.0, 0.0]),
+                   cm3=np.array([self.p["l3"] + self.p["cm3"][0], 0.0, 0.0]))
+        for q in Q_ALEATORIAS:
+            np.testing.assert_allclose(dn.masa_paper(q, self.p), dn.masa(q, p_m), atol=1e-15)
+
+    def test_gravedad_del_paper_es_la_forma_cerrada_con_cm_en_la_punta(self):
+        # Ecuacion (22): la G del paper ubica el centro de masa en la punta del eslabon.
+        p_g = dict(self.p, cm2=np.array([self.p["l2"], 0.0, 0.0]),
+                   cm3=np.array([self.p["l3"], 0.0, 0.0]))
+        for q in Q_ALEATORIAS:
+            np.testing.assert_allclose(dn.gravedad_paper(q, self.p), dn.gravedad(q, p_g), atol=1e-15)
+
+    def test_par_del_paper_usa_su_m_su_g_y_los_mismos_resortes(self):
+        q, qd, qdd = Q_PRUEBA, np.array([0.2, -0.1, 0.3]), np.array([0.5, -0.4, 0.2])
+        p_m = dict(self.p, cm2=np.array([self.p["l2"] + self.p["cm2"][0], 0.0, 0.0]),
+                   cm3=np.array([self.p["l3"] + self.p["cm3"][0], 0.0, 0.0]))
+        esperado = (dn.masa_paper(q, self.p) @ qdd + dn.coriolis(q, qd, p_m) @ qd
+                    + dn.gravedad_paper(q, self.p) + self.p["k"] * q + self.p["c"] * qd)
+        np.testing.assert_allclose(dn.par_paper(q, qd, qdd, self.p), esperado, atol=1e-15)
+
+    def test_el_paper_ubica_el_cm_de_m_fuera_del_eslabon(self):
+        self.assertGreater(self.p["l2"] + self.p["cm2"][0], self.p["l2"])
+        self.assertGreater(self.p["l3"] + self.p["cm3"][0], self.p["l3"])
+
+
 class TestSimulacion(unittest.TestCase):
     def setUp(self):
         self.p = dn.parametros()

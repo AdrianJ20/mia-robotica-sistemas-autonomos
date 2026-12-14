@@ -133,6 +133,51 @@ def aceleracion(q, qd, tau, p):
     return np.linalg.solve(masa(q, p), resto)
 
 
+# ---------------------------------------------------------------------------
+# Modelo tal como lo imprime el paper, para contrastar. No es el que se usa.
+# ---------------------------------------------------------------------------
+def masa_paper(q, p):
+    """M del Apendice A, (A1), (A5), (A6) y (A9), con Y2 = Y3 = Z2 = Z3 = 0 (Tabla 2).
+
+    Transcripcion directa, no reutiliza masa(). Lecturas de erratas:
+    - (A1) empieza con I2yy, que ya aparece con C2^2: se lee I1yy, el momento del
+      eslabon 1 respecto del eje vertical. Su termino m1 Z3^2 se lee m1 Z1^2.
+    - (A8) M32 no es dimensionalmente correcta (masa por largo): se usa M32 = M23.
+    En M el paper ubica el centro de masa a l + X de la articulacion anterior.
+    """
+    s2, c2, s3, c3, s23, c23 = _trig(q)
+    l2, l3 = p["l2"], p["l3"]
+    x1, z1, x2, x3 = p["cm1"][0], p["cm1"][2], p["cm2"][0], p["cm3"][0]
+    m1, m2, m3 = p["m1"], p["m2"], p["m3"]
+    i1, i2, i3 = np.diag(p["I1"]), np.diag(p["I2"]), np.diag(p["I3"])
+
+    m11 = (i1[1] + m2 * (l2 * c2 + x2 * c2) ** 2 + m1 * x1**2 + m1 * z1**2
+           + i3[1] * c23**2 + i3[0] * s23**2 + i2[1] * c2**2 + i2[0] * s2**2
+           + m3 * (l3 * c23 + x3 * c23 + l2 * c2) ** 2)                      # (A1)
+    m22 = i2[2] + i3[2] + m3 * ((l3 + x3 + l2 * c3) ** 2 + (l2 * s3) ** 2) + m2 * (l2 + x2) ** 2  # (A5)
+    m23 = i3[2] + m3 * (l3 + x3) * (l3 + x3 + l2 * c3)                     # (A6)
+    m33 = i3[2] + m3 * (l3 + x3) ** 2                                       # (A9)
+    return np.array([[m11, 0.0, 0.0], [0.0, m22, m23], [0.0, m23, m33]])
+
+
+def gravedad_paper(q, p):
+    """G de la ecuacion (22): el paper ubica el centro de masa en la punta del eslabon."""
+    s2, c2, s3, c3, s23, c23 = _trig(q)
+    l2, l3, g = p["l2"], p["l3"], p["g"]
+    return np.array([0.0,
+                     g * p["m3"] * (l3 * c23 + l2 * c2) + g * l2 * p["m2"] * c2,
+                     g * l3 * p["m3"] * c23])
+
+
+def par_paper(q, qd, qdd, p):
+    """Par con la M y la G del paper. C sale de Christoffel sobre esa M (el (A10)-(A12)
+    impreso sale partido en el PDF); resortes y amortiguadores iguales."""
+    p_m = dict(p, cm2=np.array([p["l2"] + p["cm2"][0], 0.0, 0.0]),
+               cm3=np.array([p["l3"] + p["cm3"][0], 0.0, 0.0]))
+    return (masa_paper(q, p) @ qdd + coriolis(q, qd, p_m) @ qd + gravedad_paper(q, p)
+            + p["k"] * q + p["c"] * qd)
+
+
 def simular(x0, t, ley_par, p):
     """Integra x = [q; qd] con Runge-Kutta 4 sobre la grilla t.
 
