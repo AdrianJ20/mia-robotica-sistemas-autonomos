@@ -37,7 +37,7 @@ col_ct = [0.00 0.45 0.74];
 figs = gobjects(0, 1);   % objetos figura (con [] quedarian como double)
 nombres = {};
 
-figs(end + 1) = figure('Name', 'Error articular');
+figs(end + 1) = figura_clara('Name', 'Error articular');
 for i = 1:3
     subplot(3, 1, i)
     plot(t, rad2deg(res_pd.q(i, :) - res_pd.q_ref(i, :)), 'Color', col_pd, 'LineWidth', 1.2)
@@ -64,7 +64,7 @@ xyz_pd = punta_robot(res_pd.q, p);
 xyz_ct = punta_robot(res_ct.q, p);
 wp = punta_robot(tarea.puntos, p);
 
-figs(end + 1) = figure('Name', 'Trayectoria de la punta');
+figs(end + 1) = figura_clara('Name', 'Trayectoria de la punta');
 patch('Vertices', [vx(:), vy(:), vz(:)], 'Faces', caras, 'FaceColor', [0.5 0.5 0.5], ...
     'FaceAlpha', 0.3, 'EdgeColor', [0.3 0.3 0.3]);
 hold on
@@ -81,7 +81,7 @@ legend('Obstaculo', 'Referencia', 'PD + G', 'Par calculado', 'Puntos de paso', '
 title('Trayectoria de la punta en el pick and place')
 nombres{end + 1} = 'f2_02_punta_3d';
 
-figs(end + 1) = figure('Name', 'Par');
+figs(end + 1) = figura_clara('Name', 'Par');
 for i = 1:3
     subplot(3, 1, i)
     plot(t, res_pd.tau(i, :), 'Color', col_pd, 'LineWidth', 1.2)
@@ -99,7 +99,7 @@ end
 xlabel('t (s)')
 nombres{end + 1} = 'f2_03_par';
 
-figs(end + 1) = figure('Name', 'Error de la punta');
+figs(end + 1) = figura_clara('Name', 'Error de la punta');
 ep_pd = 1e3 * sqrt(sum((xyz_pd - xyz_ref).^2, 1));
 ep_ct = 1e3 * sqrt(sum((xyz_ct - xyz_ref).^2, 1));
 plot(t, ep_pd, 'Color', col_pd, 'LineWidth', 1.2)
@@ -141,4 +141,15 @@ g.kp_pd = wn^2 * d;
 g.kd_pd = 2 * zeta * wn * d;
 g.kp_ct = wn^2 * ones(3, 1);
 g.kd_ct = 2 * zeta * wn * ones(3, 1);
+end
+
+function fig = figura_clara(varargin)
+% Crea la figura con tema claro (R2025a o posterior) para que se vea igual
+% en pantalla y en el PNG, aunque MATLAB Online use el tema oscuro.
+% En versiones anteriores theme no existe y las figuras ya son claras.
+fig = figure(varargin{:});
+try
+    theme(fig, 'light');
+catch
+end
 end

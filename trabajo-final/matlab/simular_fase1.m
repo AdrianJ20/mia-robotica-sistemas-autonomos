@@ -60,7 +60,7 @@ end
 deriva = max(abs(E3 - E3(1))) / abs(E3(1));
 fprintf('\n3. Conservacion: E inicial = %.6f J, deriva relativa maxima = %.2e\n', E3(1), deriva)
 
-figs(end + 1) = figure('Name', 'Energia sin amortiguamiento');
+figs(end + 1) = figura_clara('Name', 'Energia sin amortiguamiento');
 plot(t3, (E3 - E3(1)) / abs(E3(1)), 'LineWidth', 1.2)
 grid on
 xlabel('t (s)')
@@ -78,7 +78,7 @@ end
 fprintf('\n4. Amortiguado: E de %.4f J a %.4f J, max aumento entre pasos = %.1e J\n', ...
     E4(1), E4(end), max(diff(E4)))
 
-figs(end + 1) = figure('Name', 'Respuesta libre amortiguada');
+figs(end + 1) = figura_clara('Name', 'Respuesta libre amortiguada');
 subplot(2, 1, 1)
 plot(t4, rad2deg(x4(:, 1:3)), 'LineWidth', 1.2)
 grid on
@@ -116,7 +116,7 @@ fprintf('   par final   = [% .3f % .3f % .3f] N m\n', tau5(:, end))
 fprintf('   max |tau|   = [% .3f % .3f % .3f] N m\n', max(abs(tau5), [], 2))
 fprintf('   par inverso y vuelta por ode45: max |q - q ref| = %.1e rad\n', err5)
 
-figs(end + 1) = figure('Name', 'Movimiento del paper');
+figs(end + 1) = figura_clara('Name', 'Movimiento del paper');
 subplot(2, 1, 1)
 plot(t5, rad2deg(qr), '--', 'LineWidth', 1.2)
 hold on
@@ -135,7 +135,7 @@ legend('\tau_1', '\tau_2', '\tau_3', 'Location', 'eastoutside')
 nombres{end + 1} = 'f1_03_movimiento_paper';
 
 xyz = punta_robot(qr, p);
-figs(end + 1) = figure('Name', 'Punta en el movimiento del paper');
+figs(end + 1) = figura_clara('Name', 'Punta en el movimiento del paper');
 plot3(xyz(1, :), xyz(2, :), xyz(3, :), 'LineWidth', 1.5)
 hold on
 plot3(xyz(1, 1), xyz(2, 1), xyz(3, 1), 'ro', 'MarkerFaceColor', 'r')   % rojo: se ve con tema claro y oscuro
@@ -182,7 +182,7 @@ end
 fprintf('   movimiento del paper: max |tau nuestro - tau paper| = [%.3f %.3f %.3f] N m\n', ...
     max(abs(tau5 - tau_p), [], 2))
 
-figs(end + 1) = figure('Name', 'Contraste con el paper');
+figs(end + 1) = figura_clara('Name', 'Contraste con el paper');
 plot(t5, tau5, 'LineWidth', 1.2)
 hold on
 set(gca, 'ColorOrderIndex', 1)
@@ -214,4 +214,15 @@ fprintf('\nFiguras guardadas en figuras/\n')
 function tau = par_ref(t, qi, qf, tf, p)
 [q, qd, qdd] = quintica(qi, qf, tf, t);
 tau = par_motor(q, qd, qdd, p);
+end
+
+function fig = figura_clara(varargin)
+% Crea la figura con tema claro (R2025a o posterior) para que se vea igual
+% en pantalla y en el PNG, aunque MATLAB Online use el tema oscuro.
+% En versiones anteriores theme no existe y las figuras ya son claras.
+fig = figure(varargin{:});
+try
+    theme(fig, 'light');
+catch
+end
 end

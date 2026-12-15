@@ -169,7 +169,7 @@ Las dos líneas con `...` tienen que ser menores que `1e-15`. Eso prueba que el 
 | Sección 2, 3 o 6 con números grandes | Se editó `modelo_dinamico.m` o `modelo_paper.m` | Volver a bajar los archivos |
 | Error en `exportgraphics` | Versión de MATLAB anterior a R2020a | MATLAB Online siempre está actualizado; en una instalación vieja, cambiar `exportgraphics` por `saveas` |
 | Algún PNG pesa 0 bytes en tu computadora | Se cortó la descarga | Bajar ese PNG otra vez, de a uno. Antes de subirlo, revisar que pese decenas de KB |
-| Las figuras salen con fondo negro | Tema oscuro de MATLAB y un script anterior a este manual | Bajar el `simular_fase1.m` actual, que exporta con tema claro, y volver a correr |
+| Las figuras salen con fondo negro, en pantalla o en el PNG | Tema oscuro de MATLAB y una copia vieja del script en MATLAB Online | Bajar del repositorio el `simular_fase1.m` y el `simular_fase2_control.m` actuales, reemplazar los de MATLAB Online y volver a correr. Los actuales crean cada figura con tema claro (función `figura_clara` al final del script); en la línea de la primera figura tiene que decir `figura_clara('Name', ...)` |
 
 Si después de eso algo sigue sin coincidir, avisa al grupo con el número de la sección y pega `salida_fase1.txt`.
 
