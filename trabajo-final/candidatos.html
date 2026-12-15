@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Papers candidatos — robot de 3 grados de libertad</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --paper: #fbf8f2;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #ddd4c4;
+      --accent: #1e4d3a;
+      --accent-soft: #e7f0eb;
+      --mark: #f3e2b8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); }
+    .layout {
+      display: grid;
+      grid-template-columns: 16.5rem minmax(0, 42rem);
+      gap: 2.5rem;
+      justify-content: center;
+      padding: 2rem 1.5rem 4rem;
+    }
+    nav {
+      position: sticky;
+      top: 1.25rem;
+      align-self: start;
+      max-height: calc(100vh - 2.5rem);
+      overflow: auto;
+      padding-right: 0.5rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    nav p {
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+    nav ol { list-style: none; margin: 0; padding: 0; }
+    nav a { display: block; padding: 0.28rem 0; color: var(--ink); text-decoration: none; }
+    nav a:hover { color: var(--accent); }
+    main {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 2.4rem 2.6rem 3rem;
+    }
+    header.hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .meta {
+      margin: 0;
+      color: var(--muted);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.92rem;
+    }
+    .meta span { display: block; }
+    .lede { margin-top: 1.4rem; }
+    h2 {
+      margin: 2.4rem 0 0.7rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--line);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    p { margin: 0.7rem 0; }
+    ul, ol { margin: 0.5rem 0 0.8rem; padding-left: 1.25rem; }
+    li { margin: 0.28rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.96rem;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    td:first-child {
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.86rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .pick {
+      margin: 1rem 0;
+      padding: 0.9rem 1rem;
+      background: var(--accent-soft);
+    }
+    .katex-display { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+    code {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--mark);
+      padding: 0.05em 0.3em;
+    }
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; }
+      nav {
+        position: static;
+        max-height: none;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        padding: 0.9rem 1rem;
+      }
+      main { padding: 1.4rem 1.1rem 2rem; }
+      table { font-size: 0.88rem; }
+    }
+    @media print {
+      body { background: white; }
+      .layout { display: block; padding: 0; }
+      nav { display: none; }
+      main { border: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav aria-label="Contenido">
+      <p>Trabajo final</p>
+      <ol>
+        <li><a href="#llevar">Cuál llevar</a></li>
+        <li><a href="#mohammed">Mohammed y Abdissa</a></li>
+        <li><a href="#naveen">Naveen, Shah y Misra</a></li>
+        <li><a href="#kostic">Kostić y colaboradores</a></li>
+        <li><a href="#no">Qué no conviene</a></li>
+        <li><a href="#clase">Para la clase</a></li>
+      </ol>
+    </nav>
+    <main>
+      <header class="hero">
+        <h1>Papers candidatos — robot de 3 grados de libertad</h1>
+        <p class="meta">
+          <span>Robótica y sistemas autónomos · Trabajo final</span>
+          <span>Pedido de la clase 1</span>
+        </p>
+      </header>
+      <p class="lede">Pedido de la clase 1: un paper de un robot de exactamente 3 grados de libertad, con longitudes y, de ser posible, centros de masa y tensores de inercia. El trabajo final es simulación. La cinemática directa define el entorno; la inversa y el control los elige el grupo. Visión y lenguaje natural entran en la aplicación, no tienen que estar en el paper.</p>
+      <p>Los tres PDF están en <a href="pdf/">pdf/</a>.</p>
+
+      <h2 id="llevar">Cuál llevar a la siguiente clase</h2>
+      <div class="pick">
+        <p><strong>Mohammed y Abdissa (2026).</strong> Es un manipulador plano de tres rotaciones, y la Tabla 4 trae longitud, masa, centro de masa y momento de inercia de cada eslabón. Con eso se puede armar la dinámica de Lagrange sin inventar datos.</p>
+      </div>
+      <p>El momento es un escalar, no una matriz 3×3. En un robot plano solo interviene la inercia alrededor del eje perpendicular al plano, así que ese escalar es el término útil del tensor. Los números son nominales (1 m, 2 kg, 2 kg·m²), no medidos en un robot físico.</p>
+      <p>Si el profesor pide un tensor 3×3 escrito componente por componente, el que lo trae es Naveen, Shah y Misra (2018), con la salvedad de que el sistema completo es un robot espacial de 12 grados de libertad y aquí se usaría un solo brazo de tres eslabones. Si pide un robot industrial real, el candidato es Kostić y colaboradores (2001): tres rotaciones (cintura, hombro y codo), pero los parámetros dinámicos salen como un conjunto base identificado, no como masa, centro de masa y tensor por separado.</p>
+
+      <h2 id="mohammed">1. Mohammed y Abdissa, 2026 — el que conviene proponer</h2>
+      <p>Tofik Kemal Mohammed y Chala Merga Abdissa. <em>Robust model reference adaptive controller for 3-DOF planar manipulator</em>. Scientific Reports, 2026. DOI: <a href="https://doi.org/10.1038/s41598-026-35309-8">10.1038/s41598-026-35309-8</a>. Acceso abierto. Copia en <a href="pdf/mohammed-2026-3dof-planar.pdf">pdf/mohammed-2026-3dof-planar.pdf</a>. Es el artículo publicado: Scientific Reports (2026) 16:4889, 29 páginas.</p>
+      <p>Robot: tres eslabones rígidos, tres articulaciones rotativas, movimiento en el plano. La cinemática directa es la composición de la clase:</p>
+      \[
+      x = l_1\cos\theta_1 + l_2\cos(\theta_1+\theta_2) + l_3\cos(\theta_1+\theta_2+\theta_3)
+      \]
+      \[
+      y = l_1\sin\theta_1 + l_2\sin(\theta_1+\theta_2) + l_3\sin(\theta_1+\theta_2+\theta_3)
+      \]
+      <p>Tabla 4 del paper, parámetros físicos:</p>
+      <table>
+        <thead>
+          <tr><th>Parámetro</th><th>Eslabón 1</th><th>Eslabón 2</th><th>Eslabón 3</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Longitud \(l\)</td><td>1 m</td><td>1 m</td><td>1 m</td></tr>
+          <tr><td>Masa \(m\)</td><td>2 kg</td><td>2 kg</td><td>2 kg</td></tr>
+          <tr><td>Centro de masa \(l_c\)</td><td>0,5 m</td><td>0,5 m</td><td>0,5 m</td></tr>
+          <tr><td>Inercia \(I\)</td><td>2 kg·m²</td><td>2 kg·m²</td><td>2 kg·m²</td></tr>
+        </tbody>
+      </table>
+      <p>\(g = 9{,}81\,\mathrm{m/s^2}\). El centro de masa está a la mitad del eslabón. El paper escribe la matriz de inercia \(M(\theta)\) y los términos de Coriolis con esas variables, por Lagrange. El control del paper es MRAC robusto; el curso permite otro método (geométrico, mínimos cuadrados amortiguados, redes, control moderno o lógica difusa) siempre que el resultado se compare con lo que reporta el paper: seguimiento de trayectoria.</p>
+      <p>Dos cuidados antes de defenderlo:</p>
+      <ul>
+        <li>La cinemática inversa impresa tiene expresiones que no cierran (en una de ellas aparece \(y - \theta_1\sin\theta_1\), mezclando un ángulo con una longitud). Conviene rederivarla. Es parte del trabajo, no un dato para copiar.</li>
+        <li>La introducción mezcla robots paralelos y, en un párrafo, métodos de UAV. El artículo publicado sigue desprolijo en esos pasajes. El modelo del brazo plano y la Tabla 4 sí sirven.</li>
+      </ul>
+
+      <h2 id="naveen">2. Naveen, Shah y Misra, 2018 — el que trae el tensor completo</h2>
+      <p>B. Naveen, Suril V. Shah y Arun K. Misra. <em>Momentum model-based minimal parameter identification of a space robot</em>. arXiv:1809.00367, 2018. PDF: <a href="https://arxiv.org/pdf/1809.00367">arxiv.org/pdf/1809.00367</a>, copia en <a href="pdf/naveen-2018-space-robot.pdf">pdf/naveen-2018-space-robot.pdf</a>.</p>
+      <p>El sistema del paper es un robot espacial de dos brazos y base libre: 12 grados de libertad. Cada brazo tiene tres articulaciones rotativas. La Tabla 2 publica, para cada eslabón, masa, centro de masa en \(x,y,z\) y las seis componentes del tensor. Abajo, el brazo de los eslabones L1, L2 y L3, columna «T» (valores verdaderos de la simulación). L4–L6 es el otro brazo. L0 es la base.</p>
+      <table>
+        <thead>
+          <tr><th>Parámetro</th><th>L1</th><th>L2</th><th>L3</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Masa (kg)</td><td>50</td><td>40</td><td>30</td></tr>
+          <tr><td>Centro de masa \(x\) (m)</td><td>0,6</td><td>0,4</td><td>0,7</td></tr>
+          <tr><td>Centro de masa \(y\) (m)</td><td>0,05</td><td>−0,45</td><td>0,4</td></tr>
+          <tr><td>Centro de masa \(z\) (m)</td><td>−0,07</td><td>−0,05</td><td>0,3</td></tr>
+          <tr><td>\(I_{xx}\) (kg·m²)</td><td>3,1</td><td>1,15</td><td>24,45</td></tr>
+          <tr><td>\(I_{yy}\)</td><td>1,89</td><td>1,68</td><td>28,56</td></tr>
+          <tr><td>\(I_{zz}\)</td><td>20,51</td><td>18,67</td><td>35,53</td></tr>
+          <tr><td>\(I_{xy}\)</td><td>1,9</td><td>0,61</td><td>9,78</td></tr>
+          <tr><td>\(I_{yz}\)</td><td>3,65</td><td>1,75</td><td>9,1</td></tr>
+          <tr><td>\(I_{zx}\)</td><td>3,9</td><td>1,5</td><td>10,23</td></tr>
+        </tbody>
+      </table>
+      <p>El tensor de cada eslabón, en su centro de masa, es</p>
+      \[
+      I = \begin{bmatrix} I_{xx} & I_{xy} & I_{zx} \\ I_{xy} & I_{yy} & I_{yz} \\ I_{zx} & I_{yz} & I_{zz} \end{bmatrix}.
+      \]
+      <p>Por qué no es la primera opción: el paper no es de un robot de 3 grados de libertad. Habría que fijar la base y quedarse con un brazo, y decirlo. En el espacio no hay gravedad; el curso va a usar energía potencial, así que \(g\) hay que incorporarla al pasar el modelo a un brazo fijo en tierra. Las longitudes de Denavit–Hartenberg no están en una tabla propia: entran dentro de los parámetros mínimos del apéndice.</p>
+
+      <h2 id="kostic">3. Kostić, Hensen, de Jager y Steinbuch, 2001 — el robot industrial real</h2>
+      <p>Dragan Kostić, R. H. A. Hensen, Bram de Jager y Maarten Steinbuch. <em>Modeling and identification of an RRR-robot</em>. 40th IEEE Conference on Decision and Control, Orlando, 2001, pp. 1144–1149. DOI: <a href="https://doi.org/10.1109/CDC.2001.981039">10.1109/CDC.2001.981039</a>. Copia de los autores en la TU/e: <a href="https://pure.tue.nl/ws/files/3356185/Metis252384.pdf">pure.tue.nl</a>, guardada en <a href="pdf/kostic-2001-rrr.pdf">pdf/kostic-2001-rrr.pdf</a>.</p>
+      <p>El seguimiento, con la cinemática y la dinámica en forma cerrada y una tarea de escritura, es: Kostić et al., <em>Closed-form kinematic and dynamic models of an industrial-like RRR robot</em>, IEEE ICRA 2002. DOI: <a href="https://doi.org/10.1109/robot.2002.1014724">10.1109/ROBOT.2002.1014724</a>.</p>
+      <p>Arquitectura: tres rotaciones, cintura, hombro y codo, la de un industrial antropomorfo. Actuación directa, sin reductores. Dinámica por Lagrange–Euler. La cinemática directa e inversa están en forma cerrada. Los parámetros inerciales se identifican por mínimos cuadrados a partir de trayectorias de excitación. Hay fricción (LuGre en este paper; una red neuronal en el de 2002).</p>
+      <p>Lo que no cumple del pedido: no publican una tabla con masa, centro de masa y tensor de cada eslabón. Publican el conjunto base, 15 o 16 combinaciones identificables. En la sección 4.3 dan, entre otros,</p>
+      \[
+      p_1 = 0{,}3654,\; p_2 = -0{,}0235,\; p_3 = 0{,}2007,\; p_4 = 0.
+      \]
+      <p>Esas \(p_i\) no son las masas ni los \(I_{xx}\). La Tabla 1 de parámetros de Denavit–Hartenberg está en el PDF como tabla gráfica; el texto no la recupera. Las longitudes hay que leerlas de esa tabla en el PDF, no de esta nota.</p>
+      <p>Sirve si el profesor acepta un robot real de 3 grados de libertad cuyo modelo dinámico ya está identificado, aunque no en la forma «un tensor por eslabón».</p>
+
+      <h2 id="no">Qué no conviene</h2>
+      <ul>
+        <li>El PUMA 560 (Armstrong, Khatib y Burdick, 1986) tiene masas, centros de masa y tensores medidos, pero el robot es de 6 grados de libertad. El pedido dice tres.</li>
+        <li>Un paralelo 3RRR también tiene 3 grados de libertad y a veces publica masas e inercias, pero el curso está armado sobre una cadena serial: matriz homogénea, algoritmo de Denavit–Hartenberg y cinemática inversa geométrica de un manipulador.</li>
+        <li>Papers que ponen \(l = 1\), \(m = 1\) sin decir de dónde salen dejan el mismo hueco que el profesor quiere evitar. El de Mohammed y Abdissa usa números redondos, pero están declarados en una tabla y entran en las ecuaciones.</li>
+      </ul>
+
+      <h2 id="clase">Para la clase que viene</h2>
+      <p>Llevar el de Mohammed y Abdissa y preguntar dos cosas: si el momento de inercia escalar del plano le alcanza, y si prefiere en cambio el brazo con tensor completo (Naveen) o el RRR industrial identificado (Kostić).</p>
+      <footer>Misma nota que <code>candidatos.md</code>. Las fórmulas se dibujan con KaTeX y piden conexión la primera vez que abres la página.</footer>
+    </main>
+  </div>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    });
+  </script>
+</body>
+</html>

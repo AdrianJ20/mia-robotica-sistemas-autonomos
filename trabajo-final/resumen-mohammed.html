@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen — Mohammed y Abdissa, 2026</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --paper: #fbf8f2;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #ddd4c4;
+      --accent: #1e4d3a;
+      --accent-soft: #e7f0eb;
+      --mark: #f3e2b8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); }
+    .layout {
+      display: grid;
+      grid-template-columns: 16.5rem minmax(0, 42rem);
+      gap: 2.5rem;
+      justify-content: center;
+      padding: 2rem 1.5rem 4rem;
+    }
+    nav {
+      position: sticky;
+      top: 1.25rem;
+      align-self: start;
+      max-height: calc(100vh - 2.5rem);
+      overflow: auto;
+      padding-right: 0.5rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    nav p {
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+    nav ol { list-style: none; margin: 0; padding: 0; }
+    nav a { display: block; padding: 0.28rem 0; color: var(--ink); text-decoration: none; }
+    nav a:hover { color: var(--accent); }
+    main {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 2.4rem 2.6rem 3rem;
+    }
+    header.hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .meta { margin: 0; color: var(--muted); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.92rem; }
+    .meta span { display: block; }
+    .lede { margin-top: 1.4rem; }
+    main h2:first-of-type { margin-top: 1.6rem; padding-top: 0; border-top: 0; }
+    h2 {
+      margin: 2.4rem 0 0.7rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--line);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    p { margin: 0.7rem 0; }
+    ul, ol { margin: 0.5rem 0 0.8rem; padding-left: 1.25rem; }
+    li { margin: 0.28rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: 0.96rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--line); }
+    th {
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    td:first-child { font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.86rem; color: var(--accent); font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pick { margin: 1rem 0; padding: 0.9rem 1rem; background: var(--accent-soft); }
+    .katex-display { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+    code { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--mark); padding: 0.05em 0.3em; }
+    figure { margin: 1rem 0 1.25rem; }
+    figure svg { width: 100%; height: auto; display: block; background: #f7f3ea; border: 1px solid var(--line); }
+    figcaption { margin-top: 0.4rem; color: var(--muted); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.86rem; }
+    footer { margin-top: 2rem; color: var(--muted); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.82rem; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; }
+      nav { position: static; max-height: none; background: var(--paper); border: 1px solid var(--line); padding: 0.9rem 1rem; }
+      main { padding: 1.4rem 1.1rem 2rem; }
+      table { font-size: 0.88rem; }
+    }
+    @media print {
+      body { background: white; }
+      .layout { display: block; padding: 0; }
+      nav { display: none; }
+      main { border: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav aria-label="Contenido">
+      <p>Trabajo final</p>
+      <ol>
+        <li><a href="#problema">El problema</a></li>
+        <li><a href="#robot">El robot</a></li>
+        <li><a href="#desacople">El desacople</a></li>
+        <li><a href="#control">El controlador</a></li>
+        <li><a href="#simulacion">Qué simulan</a></li>
+        <li><a href="#numeros">Los números</a></li>
+        <li><a href="#curso">Para el curso</a></li>
+      </ol>
+    </nav>
+    <main>
+      <header class="hero">
+        <h1>Resumen — Mohammed y Abdissa, 2026</h1>
+        <p class="meta">
+          <span>Robótica y sistemas autónomos · Trabajo final</span>
+          <span>Scientific Reports (2026) 16:4889</span>
+        </p>
+      </header>
+      <p class="lede">Tofik Kemal Mohammed y Chala Merga Abdissa. <em>Robust model reference adaptive controller for 3-DOF planar manipulator</em>. DOI: <a href="https://doi.org/10.1038/s41598-026-35309-8">10.1038/s41598-026-35309-8</a>. Copia en <a href="pdf/mohammed-2026-3dof-planar.pdf">pdf/mohammed-2026-3dof-planar.pdf</a>.</p>
+      <p>El paper estudia un brazo plano de tres rotaciones. La dinámica está acoplada, y un controlador adaptativo clásico se inestabiliza en cuanto aparece una perturbación. La propuesta es desacoplar el modelo, tratar el acoplamiento como incertidumbre, y controlar cada articulación con un MRAC robusto. Todo el resultado es simulación.</p>
+
+      <h2 id="problema">Qué problema atacan</h2>
+      <p>Un manipulador de tres eslabones pide un torque en cada articulación. Esos torques no actúan por separado: la inercia de un eslabón depende de los ángulos de los otros, y la gravedad empuja a los tres a la vez. El modelo completo se escribe, por Lagrange,</p>
+      \[
+      M(\theta)\ddot\theta + C(\theta,\dot\theta)\dot\theta + G(\theta) = \tau.
+      \]
+      <p>\(M\) es la matriz de inercia, \(C\dot\theta\) junta Coriolis y centrífuga, \(G\) es la gravedad y \(\tau\) son los tres torques.</p>
+      <p>Un MRAC convencional puede seguir una trayectoria si el modelo está bien y la incertidumbre entra por el mismo canal que el torque. Si la perturbación no entra por ese canal, las ganancias adaptativas siguen integrando el error, crecen sin cota y el lazo se inestabiliza. A eso le llaman deriva paramétrica. El paper quiere un controlador que siga la trayectoria y que no deje escapar las ganancias.</p>
+
+      <h2 id="robot">El robot</h2>
+      <p>Tres cuerpos rígidos, tres articulaciones de revolución, movimiento en el plano. No hay prismática. La posición del extremo sale de ir sumando cada eslabón con su ángulo absoluto. \(\theta_1\) se mide desde el eje \(x\). \(\theta_2\) se mide desde el primer eslabón, así que el segundo queda a \(\theta_1+\theta_2\) de \(x\). El tercero queda a \(\theta_1+\theta_2+\theta_3\).</p>
+      <figure>
+        <svg viewBox="0 0 420 340" role="img" aria-label="Brazo plano de tres eslabones con centros de masa a la mitad">
+          <line x1="80" y1="290" x2="360" y2="290" stroke="#5c564c" stroke-width="1.3"/>
+          <polygon points="360,290 350,285.5 350,294.5" fill="#5c564c"/>
+          <line x1="80" y1="290" x2="80" y2="28" stroke="#5c564c" stroke-width="1.3"/>
+          <polygon points="80,28 75.5,38 84.5,38" fill="#5c564c"/>
+          <text x="366" y="294" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">x</text>
+          <text x="88" y="24" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">y</text>
+          <line x1="80" y1="290" x2="207.2" y2="210.5" stroke="#1e4d3a" stroke-width="8" stroke-linecap="round"/>
+          <line x1="207.2" y1="210.5" x2="246.5" y2="102.4" stroke="#8c4a32" stroke-width="8" stroke-linecap="round"/>
+          <line x1="246.5" y1="102.4" x2="234.7" y2="18.3" stroke="#3d6b8c" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="80" cy="290" r="6" fill="#fbf8f2" stroke="#1c1915" stroke-width="1.6"/>
+          <circle cx="207.2" cy="210.5" r="6" fill="#fbf8f2" stroke="#1c1915" stroke-width="1.6"/>
+          <circle cx="246.5" cy="102.4" r="6" fill="#fbf8f2" stroke="#1c1915" stroke-width="1.6"/>
+          <circle cx="234.7" cy="18.3" r="6" fill="#fbf8f2" stroke="#1c1915" stroke-width="1.6"/>
+          <circle cx="143.6" cy="250.2" r="5.5" fill="#fbf8f2" stroke="#1e4d3a" stroke-width="2.4"/>
+          <circle cx="226.8" cy="156.5" r="5.5" fill="#fbf8f2" stroke="#8c4a32" stroke-width="2.4"/>
+          <circle cx="240.6" cy="60.4" r="5.5" fill="#fbf8f2" stroke="#3d6b8c" stroke-width="2.4"/>
+          <text x="96" y="236" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1e4d3a">L₁, θ₁</text>
+          <text x="168" y="188" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#8c4a32">L₂, θ₂</text>
+          <text x="258" y="92" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#3d6b8c">L₃, θ₃</text>
+          <text x="248" y="16" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1c1915">(x, y)</text>
+        </svg>
+        <figcaption>Cada punto sobre el eslabón es el centro de masa, a la mitad del largo. En la Tabla 4 los tres eslabones miden 1 m, pesan 2 kg y tienen inercia 2 kg·m². El dibujo solo muestra la forma del brazo, no esa escala.</figcaption>
+      </figure>
+      \[
+      \begin{aligned}
+      x &= l_1\cos\theta_1 + l_2\cos(\theta_1+\theta_2) + l_3\cos(\theta_1+\theta_2+\theta_3), \\
+      y &= l_1\sin\theta_1 + l_2\sin(\theta_1+\theta_2) + l_3\sin(\theta_1+\theta_2+\theta_3), \\
+      z &= 0.
+      \end{aligned}
+      \]
+      <p>La energía cinética de cada eslabón tiene dos partes, traslación del centro de masa y rotación. La potencial es \(mgy\), con \(y\) hacia arriba. El lagrangiano es \(L = K - P\), y Euler–Lagrange da \(M\ddot\theta + C\dot\theta + G = \tau\).</p>
+      <table>
+        <thead>
+          <tr><th>Parámetro</th><th>Eslabón 1</th><th>Eslabón 2</th><th>Eslabón 3</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Longitud \(l\)</td><td>1 m</td><td>1 m</td><td>1 m</td></tr>
+          <tr><td>Masa \(m\)</td><td>2 kg</td><td>2 kg</td><td>2 kg</td></tr>
+          <tr><td>Centro de masa \(l_c\)</td><td>0,5 m</td><td>0,5 m</td><td>0,5 m</td></tr>
+          <tr><td>Inercia \(I\)</td><td>2 kg·m²</td><td>2 kg·m²</td><td>2 kg·m²</td></tr>
+        </tbody>
+      </table>
+      <p>\(g = 9{,}81\,\mathrm{m/s^2}\). La inercia es un escalar: en un robot plano solo entra el giro alrededor del eje perpendicular al plano. Los números son nominales, no medidos en un robot.</p>
+
+      <h2 id="desacople">Qué hacen con el acoplamiento</h2>
+      <p>Despejan la aceleración, \(\ddot\theta = M^{-1}\tau - M^{-1}C\dot\theta - M^{-1}G\). Cada \(\ddot\theta_i\) depende de los tres torques y de las tres velocidades. Ellos se quedan con el término propio y meten el resto en una incertidumbre: torques cruzados, Coriolis, centrífuga y gravedad.</p>
+      <figure>
+        <svg viewBox="0 0 640 250" role="img" aria-label="Tres articulaciones desacopladas y el resto agrupado como incertidumbre">
+          <rect x="36" y="28" width="150" height="54" fill="#e7f0eb" stroke="#1e4d3a"/>
+          <text x="111" y="52" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">torque 1</text>
+          <text x="111" y="70" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">solo el término propio</text>
+          <rect x="250" y="28" width="150" height="54" fill="#fbf8f2" stroke="#1e4d3a"/>
+          <text x="325" y="60" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">articulación 1</text>
+          <polygon points="196,55 214,49 214,61" fill="#1e4d3a"/>
+          <line x1="186" y1="55" x2="214" y2="55" stroke="#1e4d3a" stroke-width="1.6"/>
+          <rect x="36" y="98" width="150" height="54" fill="#e7f0eb" stroke="#1e4d3a"/>
+          <text x="111" y="122" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">torque 2</text>
+          <text x="111" y="140" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">solo el término propio</text>
+          <rect x="250" y="98" width="150" height="54" fill="#fbf8f2" stroke="#1e4d3a"/>
+          <text x="325" y="130" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">articulación 2</text>
+          <polygon points="196,125 214,119 214,131" fill="#1e4d3a"/>
+          <line x1="186" y1="125" x2="214" y2="125" stroke="#1e4d3a" stroke-width="1.6"/>
+          <rect x="36" y="168" width="150" height="54" fill="#e7f0eb" stroke="#1e4d3a"/>
+          <text x="111" y="192" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">torque 3</text>
+          <text x="111" y="210" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">solo el término propio</text>
+          <rect x="250" y="168" width="150" height="54" fill="#fbf8f2" stroke="#1e4d3a"/>
+          <text x="325" y="200" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">articulación 3</text>
+          <polygon points="196,195 214,189 214,201" fill="#1e4d3a"/>
+          <line x1="186" y1="195" x2="214" y2="195" stroke="#1e4d3a" stroke-width="1.6"/>
+          <rect x="450" y="78" width="160" height="94" fill="#f3e2b8" stroke="#8c4a32"/>
+          <text x="530" y="112" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c1915">incertidumbre</text>
+          <text x="530" y="132" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">acople, gravedad,</text>
+          <text x="530" y="150" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">Coriolis</text>
+          <path d="M430 55 H450 V110" fill="none" stroke="#8c4a32" stroke-width="1.4"/>
+          <path d="M400 125 H450" fill="none" stroke="#8c4a32" stroke-width="1.4"/>
+          <path d="M430 195 H450 V140" fill="none" stroke="#8c4a32" stroke-width="1.4"/>
+        </svg>
+        <figcaption>Cada controlador ve una articulación. Lo que el modelo completo mezclaba entre eslabones queda fuera, como incertidumbre. Parte de esa incertidumbre no entra por el canal del torque, y eso es lo que el MRAC clásico no sabe frenar.</figcaption>
+      </figure>
+
+      <h2 id="control">El controlador</h2>
+      <p>MRAC es control adaptativo por modelo de referencia. No se calcula un torque fijo. Se declara cómo debería comportarse la articulación, y las ganancias se corrigen en cada instante según el error.</p>
+      <p>El modelo de referencia es de segundo orden. Piden respuesta rápida y sin sobreimpulso: tiempo de asentamiento menor que 2 s y sobreimpulso nulo. De ahí salen \(\omega_n = 2\) y \(\zeta = 1\),</p>
+      \[
+      A_m = \begin{bmatrix} 0 & 1 \\ -4 & -4 \end{bmatrix}, \qquad \dot x_m = A_m x_m + B_m r.
+      \]
+      <p>\(r\) es la trayectoria pedida. \(x_m\) es cómo debería ir el ángulo. \(x\) es el ángulo real y su velocidad. El error es \(e = x_m - x\).</p>
+      <figure>
+        <svg viewBox="0 0 640 230" role="img" aria-label="Lazo MRAC: modelo de referencia, error, ley adaptativa y planta">
+          <rect x="24" y="28" width="110" height="48" fill="#e7f0eb" stroke="#1e4d3a"/>
+          <text x="79" y="56" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1c1915">referencia r</text>
+          <rect x="190" y="24" width="150" height="56" fill="#fbf8f2" stroke="#1e4d3a"/>
+          <text x="265" y="48" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1c1915">modelo</text>
+          <text x="265" y="66" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">ẋₘ = Aₘ xₘ + Bₘ r</text>
+          <polygon points="144,52 162,46 162,58" fill="#1e4d3a"/>
+          <line x1="134" y1="52" x2="162" y2="52" stroke="#1e4d3a" stroke-width="1.5"/>
+          <text x="400" y="48" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1c1915">xₘ</text>
+          <polygon points="430,52 448,46 448,58" fill="#1e4d3a"/>
+          <line x1="340" y1="52" x2="448" y2="52" stroke="#1e4d3a" stroke-width="1.5"/>
+          <circle cx="470" cy="52" r="16" fill="#fbf8f2" stroke="#1c1915"/>
+          <text x="470" y="57" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="16" fill="#1c1915">+</text>
+          <text x="512" y="48" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#8c4a32">e</text>
+          <rect x="470" y="110" width="150" height="56" fill="#f3e2b8" stroke="#8c4a32"/>
+          <text x="545" y="134" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1c1915">ley adaptativa</text>
+          <text x="545" y="152" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">ajusta kₓ, kᵣ, Θ</text>
+          <line x1="500" y1="68" x2="500" y2="110" stroke="#8c4a32" stroke-width="1.5"/>
+          <polygon points="500,110 494,96 506,96" fill="#8c4a32"/>
+          <rect x="180" y="150" width="140" height="52" fill="#e7f0eb" stroke="#1e4d3a"/>
+          <text x="250" y="172" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1c1915">torque u</text>
+          <text x="250" y="190" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">kₓx + kᵣr − Θᵀφ</text>
+          <line x1="470" y1="138" x2="330" y2="176" stroke="#8c4a32" stroke-width="1.4"/>
+          <polygon points="324,180 338,168 342,184" fill="#8c4a32"/>
+          <rect x="24" y="150" width="110" height="52" fill="#fbf8f2" stroke="#1e4d3a"/>
+          <text x="79" y="172" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1c1915">articulación</text>
+          <text x="79" y="190" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">ángulo real x</text>
+          <polygon points="44,150 38,136 50,136" fill="#1e4d3a"/>
+          <line x1="180" y1="176" x2="134" y2="176" stroke="#1e4d3a" stroke-width="1.5"/>
+          <line x1="79" y1="150" x2="79" y2="136" stroke="#1e4d3a" stroke-width="1.5"/>
+          <path d="M79 136 H486 V68" fill="none" stroke="#5c564c" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="454" y="78" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#5c564c">−x</text>
+        </svg>
+        <figcaption>El modelo de referencia dice a dónde debería ir el ángulo. La ley adaptativa mira el error y reescribe el torque. La línea punteada devuelve el ángulo medido.</figcaption>
+      </figure>
+      <p>Sin perturbación, una función de Lyapunov deja \(\dot V\) negativa y el error de seguimiento tiende a cero. Las ganancias no tienen que llegar al valor ideal. Basta que se queden acotadas. Con una perturbación acotada, aunque sea chica, esa cuenta ya no cierra y nada impide que las ganancias deriven.</p>
+      <p>Comparan tres formas de frenarlas. Las cuatro variantes, convencional incluida, usan \(\Gamma = 1000\). El parámetro de modificación, cuando existe, es 0,003.</p>
+      <table>
+        <thead>
+          <tr><th>Variante</th><th>Qué le agrega a la ley de adaptación</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MRAC convencional</td><td>Nada. Integra el error tal cual.</td></tr>
+          <tr><td>Modificación \(\sigma\)</td><td>Resta un término proporcional a la propia ganancia. El freno no se apaga aunque el error ya sea chico.</td></tr>
+          <tr><td>Modificación \(e\)</td><td>El freno es proporcional a la ganancia y al tamaño del error. Si el error baja, el freno también.</td></tr>
+          <tr><td>Modificación óptima</td><td>El ajuste minimiza a la vez el error de seguimiento y el esfuerzo de adaptar. Es la que el paper defiende.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="simulacion">Qué simulan</h2>
+      <p>No hay experimento en un robot real. Hay cuatro escenarios.</p>
+      <p><strong>Trayectoria rápida.</strong> Le piden a cada ángulo \(\theta_m(t) = 0{,}6 - \cos(\pi t)\). En 2 s el ángulo va de \(-0{,}4\) a \(1{,}6\) rad y vuelve.</p>
+      <figure>
+        <svg viewBox="0 0 620 210" role="img" aria-label="Un periodo de la trayectoria 0,6 menos coseno de pi t">
+          <line x1="56" y1="168" x2="570" y2="168" stroke="#5c564c" stroke-width="1.2"/>
+          <line x1="56" y1="168" x2="56" y2="22" stroke="#5c564c" stroke-width="1.2"/>
+          <line x1="52" y1="142" x2="570" y2="142" stroke="#ddd4c4" stroke-width="1"/>
+          <line x1="306" y1="22" x2="306" y2="168" stroke="#ddd4c4" stroke-width="1"/>
+          <path d="M 56.0,168.0 L 68.5,167.2 L 81.0,164.8 L 93.5,160.9 L 106.0,155.6 L 118.5,149.0 L 131.0,141.2 L 143.5,132.5 L 156.0,123.1 L 168.5,113.2 L 181.0,103.0 L 193.5,92.8 L 206.0,82.9 L 218.5,73.5 L 231.0,64.8 L 243.5,57.0 L 256.0,50.4 L 268.5,45.1 L 281.0,41.2 L 293.5,38.8 L 306.0,38.0 L 318.5,38.8 L 331.0,41.2 L 343.5,45.1 L 356.0,50.4 L 368.5,57.0 L 381.0,64.8 L 393.5,73.5 L 406.0,82.9 L 418.5,92.8 L 431.0,103.0 L 443.5,113.2 L 456.0,123.1 L 468.5,132.5 L 481.0,141.2 L 493.5,149.0 L 506.0,155.6 L 518.5,160.9 L 531.0,164.8 L 543.5,167.2 L 556.0,168.0" fill="none" stroke="#1e4d3a" stroke-width="2.2"/>
+          <text x="8" y="172" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">−0,4</text>
+          <text x="20" y="146" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">0</text>
+          <text x="16" y="42" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">1,6</text>
+          <text x="48" y="188" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">0</text>
+          <text x="298" y="188" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">1 s</text>
+          <text x="540" y="188" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">2 s</text>
+          <text x="400" y="36" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#1e4d3a">θₘ = 0,6 − cos(πt)</text>
+        </svg>
+        <figcaption>Un periodo de la trayectoria rápida. El pico está en 1,6 rad, al segundo. La línea horizontal es el cero.</figcaption>
+      </figure>
+      <p>Sin la parte que habían llamado incertidumbre, los cuatro controladores siguen. Con ella, el convencional deja crecer el error y las ganancias. \(\sigma\) y \(e\) estabilizan. La modificación óptima es la que mejor sigue.</p>
+      <p><strong>Pick and place.</strong> Otra trayectoria del extremo. Sin incertidumbre, todos andan. Con incertidumbre, \(\sigma\) se queda con error que no se va y con un par lleno de chattering. La óptima se pega a la referencia y el par sale suave.</p>
+      <p><strong>Perturbación externa.</strong> Inyectan \(d(t) = 60\sin(20\pi t)\) en la dinámica que el torque no cancela directo: 10 Hz y amplitud 60. El controlador solo ve posición y velocidad. El MRAC robusto mantiene el error acotado. En el convencional, en 12 s las ganancias \(k_{x1}\), \(k_{x2}\) y \(k_r\) crecen sin límite.</p>
+      <p><strong>Masas y carga.</strong> Suben cada masa 50 % respecto de la Tabla 4 y, en \(t = 6\,\mathrm{s}\), agregan una carga de 2 kg. El error del controlador robusto sigue acotado. La modificación óptima es la que más cerca se queda de la referencia en el instante del cambio.</p>
+
+      <h2 id="numeros">Los números que publican</h2>
+      <p>El ITAE integra el valor absoluto del error multiplicado por el tiempo. Más bajo es mejor seguimiento. \(\lVert U\rVert_2\) mide el esfuerzo de control. Más bajo es menos demanda al actuador.</p>
+      <figure>
+        <svg viewBox="0 0 640 280" role="img" aria-label="Barras de ITAE para convencional, sigma, e y óptima en tres condiciones">
+          <line x1="54" y1="210" x2="610" y2="210" stroke="#5c564c" stroke-width="1.2"/>
+          <line x1="54" y1="210" x2="54" y2="36" stroke="#5c564c" stroke-width="1.2"/>
+          <line x1="54" y1="156.7" x2="610" y2="156.7" stroke="#ddd4c4"/>
+          <line x1="54" y1="103.3" x2="610" y2="103.3" stroke="#ddd4c4"/>
+          <line x1="54" y1="50" x2="610" y2="50" stroke="#ddd4c4"/>
+          <text x="8" y="214" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">0</text>
+          <text x="4" y="160" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">15</text>
+          <text x="4" y="107" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">30</text>
+          <text x="4" y="54" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#5c564c">45</text>
+          <rect x="78" y="201.6" width="16" height="8.4" fill="#8c4a32"/>
+          <rect x="99" y="172.6" width="16" height="37.4" fill="#5c564c"/>
+          <rect x="120" y="201.9" width="16" height="8.1" fill="#c4a15a"/>
+          <rect x="141" y="201.9" width="16" height="8.1" fill="#1e4d3a"/>
+          <rect x="250" y="150.7" width="16" height="59.3" fill="#8c4a32"/>
+          <rect x="271" y="98.4" width="16" height="111.6" fill="#5c564c"/>
+          <rect x="292" y="142.1" width="16" height="67.9" fill="#c4a15a"/>
+          <rect x="313" y="171.9" width="16" height="38.1" fill="#1e4d3a"/>
+          <rect x="430" y="127.7" width="16" height="82.3" fill="#8c4a32"/>
+          <rect x="451" y="55.3" width="16" height="154.7" fill="#5c564c"/>
+          <rect x="472" y="129.5" width="16" height="80.5" fill="#c4a15a"/>
+          <rect x="493" y="132.6" width="16" height="77.4" fill="#1e4d3a"/>
+          <text x="92" y="232" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#1c1915">Nominal</text>
+          <text x="248" y="232" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#1c1915">Perturbación</text>
+          <text x="428" y="232" font-family="Avenir Next, Segoe UI, sans-serif" font-size="13" fill="#1c1915">Incertidumbre</text>
+          <rect x="78" y="252" width="12" height="12" fill="#8c4a32"/>
+          <text x="94" y="263" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#1c1915">convencional</text>
+          <rect x="190" y="252" width="12" height="12" fill="#5c564c"/>
+          <text x="206" y="263" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#1c1915">σ</text>
+          <rect x="240" y="252" width="12" height="12" fill="#c4a15a"/>
+          <text x="256" y="263" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#1c1915">e</text>
+          <rect x="290" y="252" width="12" height="12" fill="#1e4d3a"/>
+          <text x="306" y="263" font-family="Avenir Next, Segoe UI, sans-serif" font-size="12" fill="#1c1915">óptima</text>
+        </svg>
+        <figcaption>ITAE de la Tabla 6. En nominal las barras verdes, ocres y marrones casi no se ven porque el error es chico; la gris, \(\sigma\), ya es más alta. Con perturbación y con incertidumbre, \(\sigma\) es la peor y la óptima es la más baja.</figcaption>
+      </figure>
+      <table>
+        <thead>
+          <tr><th>Condición</th><th class="num">Convencional</th><th class="num">\(\sigma\)</th><th class="num">\(e\)</th><th class="num">Óptima</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Nominal</td><td class="num">2,358</td><td class="num">10,506</td><td class="num">2,266</td><td class="num">2,291</td></tr>
+          <tr><td>Perturbación</td><td class="num">16,677</td><td class="num">31,398</td><td class="num">19,084</td><td class="num">10,724</td></tr>
+          <tr><td>Incertidumbre</td><td class="num">23,15</td><td class="num">43,5</td><td class="num">22,65</td><td class="num">21,77</td></tr>
+        </tbody>
+      </table>
+      <p>Norma del esfuerzo, Tabla 7. En nominal las cuatro piden casi lo mismo, cerca de 9,9. Con perturbación el convencional sube a 69 y las robustas se quedan cerca de 64. Con incertidumbre el convencional pide 17,76 y la óptima 11,76, la más baja.</p>
+      <p>En el caso nominal el ITAE más bajo es el de la modificación \(e\), no el de la óptima. La ventaja de la óptima está en perturbación e incertidumbre, que es el caso para el que armaron el controlador.</p>
+      <div class="pick">
+        <p>El modelo en espacio de estados sale de quedarse con el término dominante de cada articulación. El MRAC convencional sigue la referencia cuando la incertidumbre no estorba, y deriva cuando estorba. Entre \(\sigma\), \(e\) y la modificación óptima, la óptima es la que mejor junta seguimiento y esfuerzo. El paso a hardware queda para después.</p>
+      </div>
+
+      <h2 id="curso">Para este curso</h2>
+      <p>El robot cumple el pedido de la clase 1: exactamente 3 grados de libertad, con longitudes, masas, centros de masa e inercias en una tabla. La cinemática directa es la composición del plano. La dinámica de Lagrange ya está armada con esos datos.</p>
+      <ul>
+        <li>La cinemática inversa impresa no cierra. En la expresión de \(\theta_3\) aparece \(y - \theta_1\sin\theta_1\): un ángulo restado de una longitud. Hay que rederivarla.</li>
+        <li>La introducción mezcla robots paralelos y, en un párrafo, control de UAV. El modelo del brazo plano y la Tabla 4 son la parte que sirve.</li>
+      </ul>
+      <footer>Misma nota que <code>resumen-mohammed.md</code>. Las fórmulas se dibujan con KaTeX y piden conexión la primera vez que abres la página.</footer>
+    </main>
+  </div>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    });
+  </script>
+</body>
+</html>
