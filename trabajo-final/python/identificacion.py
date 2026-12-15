@@ -93,6 +93,16 @@ def compensacion_red(modelo, tarea):
     return comp
 
 
+def compensacion_deseada(modelo, tarea):
+    """Como compensacion_red pero la red recibe la referencia (q_d, qd_d, qdd_d), no la
+    medicion: el ruido del sensor no entra en la prealimentacion (fase 3)."""
+    def comp(t, q, qd, qdd_ref):
+        qr, qdr, qddr = ct.referencia(t, tarea)
+        pinza = 1.0 if tarea["t_agarre"] <= t < tarea["t_suelta"] else 0.0
+        return modelo.predecir(np.concatenate([qr, qdr, qddr, [pinza]]))
+    return comp
+
+
 def tarea_paper():
     """Movimiento del paper (S6) como tarea de un tramo de 2 s mas 1 s quieto, sin carga."""
     q0, qf = dn.MOVIMIENTO_PAPER

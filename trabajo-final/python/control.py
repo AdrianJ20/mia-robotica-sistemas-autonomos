@@ -79,7 +79,9 @@ def ganancias(p, tarea, wn=40.0, zeta=1.0):
     uno = np.ones(3)
     return {"wn": wn, "zeta": zeta,
             "kp_pd": wn**2 * d, "kd_pd": 2 * zeta * wn * d,
-            "kp_ct": wn**2 * uno, "kd_ct": 2 * zeta * wn * uno}
+            "kp_ct": wn**2 * uno, "kd_ct": 2 * zeta * wn * uno,
+            # Par calculado con integral: polos triples en -wn, (s + wn)^3.
+            "kp_pid": 3 * wn**2 * uno, "ki_pid": wn**3 * uno, "kd_pid": 3 * wn * uno}
 
 
 def ley_pd_g(t, x, tarea, p_modelo, g):
@@ -101,6 +103,32 @@ def ley_par_calculado(t, x, tarea, p_modelo, g, compensacion=None):
     if compensacion is not None:
         tau = tau + compensacion(t, q, qd, qddr)
     return tau
+
+
+def ley_par_calculado_pid(tarea, p_modelo, g, compensacion=None, dt=1e-3, tau_max=TAU_MAX):
+    """Par calculado con accion integral (fase 3): devuelve una ley(t, x) con estado.
+
+    a = qdd_d + Kd ed + Kp e + Ki int(e); con el modelo exacto el error cumple
+    e''' + Kd e'' + Kp e' + Ki e = 0, polos triples en -wn. La integral anula el error
+    permanente de un desajuste lento (resorte mal conocido, carga, friccion). Anti-windup por
+    integracion condicional: no integra en los pasos en que el par satura. La integral queda
+    en ley.integral. Una instancia por simulacion; simular_lazo la llama una vez por paso."""
+    integral = np.zeros(3)
+
+    def ley(t, x):
+        q, qd = x[:3], x[3:]
+        qr, qdr, qddr = referencia(t, tarea)
+        e = qr - q
+        a = qddr + g["kd_pid"] * (qdr - qd) + g["kp_pid"] * e + g["ki_pid"] * integral
+        tau = dn.par(q, qd, a, p_modelo)
+        if compensacion is not None:
+            tau = tau + compensacion(t, q, qd, qddr)
+        if np.all(np.abs(tau) < tau_max):
+            integral[:] += e * dt
+        return tau
+
+    ley.integral = integral
+    return ley
 
 
 def saturar(tau, tau_max=TAU_MAX):

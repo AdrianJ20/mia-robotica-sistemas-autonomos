@@ -168,5 +168,44 @@ class TestLazo(unittest.TestCase):
         self.assertLessEqual(m["rmse_punta_mm"], m["max_punta_mm"] + 1e-12)
 
 
+class TestParCalculadoIntegral(unittest.TestCase):
+    def test_polos_triples_en_menos_wn(self):
+        g = ct.ganancias(P, TAREA, wn=10.0)
+        # (s + wn)^3 = s^3 + 3 wn s^2 + 3 wn^2 s + wn^3
+        np.testing.assert_allclose(g["kd_pid"], 30.0)
+        np.testing.assert_allclose(g["kp_pid"], 300.0)
+        np.testing.assert_allclose(g["ki_pid"], 1000.0)
+
+    def test_anula_el_error_de_un_resorte_mal_conocido(self):
+        # Planta con k x 0.7: el par calculado deja un error permanente; con la integral se anula.
+        q_d = np.array([0.3, 0.6, -0.9])
+        fija = _tarea_constante(q_d, 3.0)
+        g = ct.ganancias(P, fija)
+        pk = dict(P, k=0.7 * P["k"])
+        x0 = np.concatenate([q_d, np.zeros(3)])
+        sin = ct.simular_lazo(lambda t, x: ct.ley_par_calculado(t, x, fija, P, g), fija, P,
+                              p_planta=lambda t: pk, x0=x0)
+        con = ct.simular_lazo(ct.ley_par_calculado_pid(fija, P, g), fija, P,
+                              p_planta=lambda t: pk, x0=x0)
+        self.assertGreater(np.max(np.abs(sin["q"][-1] - q_d)), 1e-2)
+        self.assertLess(np.max(np.abs(con["q"][-1] - q_d)), 1e-5)
+
+    def test_no_integra_mientras_satura(self):
+        fija = _tarea_constante(np.array([0.3, 0.6, -0.9]), 1.0)
+        ley = ct.ley_par_calculado_pid(fija, P, ct.ganancias(P, fija), tau_max=0.01)
+        ley(0.0, np.zeros(6))  # error grande: el par satura
+        np.testing.assert_array_equal(ley.integral, np.zeros(3))
+        ley2 = ct.ley_par_calculado_pid(fija, P, ct.ganancias(P, fija))
+        ley2(0.0, np.concatenate([[0.29, 0.6, -0.9], np.zeros(3)]))
+        np.testing.assert_allclose(ley2.integral, [0.01 * 1e-3, 0, 0], atol=1e-15)
+
+    def test_compensacion_se_suma(self):
+        ley = ct.ley_par_calculado_pid(TAREA, P, ct.ganancias(P, TAREA),
+                                       compensacion=lambda t, q, qd, qdd: np.array([1.0, 2.0, 3.0]))
+        base = ct.ley_par_calculado_pid(TAREA, P, ct.ganancias(P, TAREA))
+        x = np.concatenate([TAREA["puntos"][0], np.zeros(3)])
+        np.testing.assert_allclose(ley(0.0, x) - base(0.0, x), [1.0, 2.0, 3.0])
+
+
 if __name__ == "__main__":
     unittest.main()
