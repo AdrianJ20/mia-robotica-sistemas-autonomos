@@ -304,14 +304,18 @@ Las dos redes neuronales (la inversa y la identificación de la dinámica) sólo
 4. Al terminar, la ventana de comandos tiene que mostrar:
 
    ```text
+   Figura guardada en figuras/f3_demo_matlab.png
    PD + G         pieza a 5.8 mm de B
    Par calculado  pieza a 1.9 mm de B
    ```
 
+   Si usaste `guardar = true`, antes aparece también `Video guardado en demo_pick_and_place.avi`.
+5. `figuras/f3_demo_matlab.png` es el último cuadro de la animación, con la pieza ya soltada. Bájalo como en la sección 6 y súbelo a `trabajo-final/matlab/figuras/`.
+
 **Opciones**, al principio del archivo:
 
 - `velocidad = 0.5` la pasa en cámara lenta.
-- `guardar = true` escribe `demo_pick_and_place.avi` en vez de mostrarla en tiempo real. Usa Motion JPEG, que sí funciona en MATLAB Online. Bájalo como en la sección 6.
+- `guardar = true` escribe además `demo_pick_and_place.avi` en `final`, en vez de mostrar la animación en tiempo real. Usa Motion JPEG, que sí funciona en MATLAB Online. Bájalo como en la sección 6.
 
 Si la animación se ve a saltos en el navegador, es MATLAB Online dibujando. Usa `guardar = true` y muestra el video.
 

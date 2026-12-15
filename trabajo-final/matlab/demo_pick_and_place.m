@@ -3,7 +3,8 @@
 % Planta nominal con la carga de 0.04 kg (la misma de simular_fase2_control). La pieza reposa
 % en A, viaja con la pinza entre t_agarre y t_suelta, y queda donde la pinza la solto.
 % Espejo de python/demo.py (que ademas muestra el controlador PID con la red, solo en Python).
-% guardar = true escribe demo_pick_and_place.avi (Motion JPEG, funciona en MATLAB Online).
+% Al final siempre guarda el ultimo cuadro en figuras/f3_demo_matlab.png.
+% guardar = true escribe ademas demo_pick_and_place.avi (Motion JPEG, funciona en MATLAB Online).
 clear; clc; close all
 
 guardar = false;
@@ -93,6 +94,13 @@ if guardar
     close(video)
     fprintf('Video guardado en demo_pick_and_place.avi\n')
 end
+
+% El ultimo cuadro (pieza ya soltada) se guarda siempre, como las figuras de las fases 1 y 2.
+if ~exist('figuras', 'dir')
+    mkdir('figuras')
+end
+exportgraphics(fig, fullfile('figuras', 'f3_demo_matlab.png'), 'Resolution', 150)
+fprintf('Figura guardada en figuras/f3_demo_matlab.png\n')
 for k = 1:2
     fprintf('%-14s pieza a %.1f mm de B\n', titulos{k}, 1e3 * norm(soltada{k}(1:2) - tarea.xyz.B(1:2)));
 end
