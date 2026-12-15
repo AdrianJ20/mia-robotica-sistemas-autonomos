@@ -1,0 +1,177 @@
+# Libreto de la exposición final
+
+Sigue `presentacion.pdf`. Quince láminas. Tiempo hablado: 12 min 40 s (760 s) más la demostración de unos 2 min (la lámina 14 incluye el video), unos 15 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
+
+La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo.
+
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (demostración, 120 s), 15 (50 s). Suma: 760 s hablados más 120 s de demostración.
+
+## 1. Portada
+
+Voz: Koc. Unos 20 segundos.
+
+Buenas noches. Somos el grupo del trabajo final de Robótica y sistemas autónomos. Seguimos con el mismo robot del parcial, el brazo de tres grados de libertad de Ramzy, Hammad y Maged, 2024. Esta vez le sumamos la dinámica, el control y redes neuronales, y lo evaluamos en una tarea de pick and place.
+
+## 2. Planteamiento del problema
+
+Voz: Meléndez. Unos 55 segundos.
+
+La tarea es tomar una pieza en el punto A, pasar por encima de un obstáculo y soltarla en el punto B. El robot es un brazo de rigidez variable: cada articulación tiene un resorte y un amortiguador.
+
+El docente pide tres cosas. Que el resultado coincida con el artículo, que el robot siga la trayectoria y que llegue al objetivo sin pasarse. Además, los datos del modelo dinámico alimentan redes neuronales.
+
+El objetivo concreto es soltar la pieza a menos de 5 milímetros de B, sin tocar el obstáculo. Y no solo con el robot que modelamos, sino también con un robot un poco distinto, que es lo que pasa en la realidad.
+
+## 3. Modelado dinámico en forma cerrada
+
+Voz: Mancilla. Unos 55 segundos.
+
+El modelo es el de Lagrange: inercia por aceleración, más Coriolis, más gravedad, más el resorte y el amortiguador de cada articulación. Lo simplificamos a forma cerrada. Así simula rápido y no necesitamos el toolbox simbólico para generar los datos de la red.
+
+Lo comprobamos de varias maneras. La derivada de la inercia menos dos veces Coriolis es antisimétrica, con una diferencia del orden de 10 a la menos 16. Sin amortiguamiento y sin par, la energía se conserva. Y el modelo está en MATLAB y en Python, con los mismos números.
+
+Los parámetros son los de la Tabla 2 del artículo.
+
+## 4. Verificación contra el artículo
+
+Voz: Paitan. Unos 60 segundos. Señalar la tabla y después el número 2.
+
+El docente pidió verificar contra el artículo, y al hacerlo encontramos una inconsistencia. El artículo usa dos centros de masa distintos para el mismo eslabón. En la matriz de inercia, del Apéndice A, el centro de masa del eslabón 2 está a 0,447 metros. En la gravedad, ecuación 22, está a 0,29. Y con los valores de la Tabla 2, el primero cae fuera del eslabón, que mide 0,29.
+
+Un cuerpo no puede tener dos centros de masa. Nuestro modelo usa uno solo, medido desde la articulación anterior: 0,157 y 0,125 metros.
+
+Demostramos que el álgebra del artículo es exactamente la nuestra con su centro de masa: la diferencia es menor que 10 a la menos 15. Es decir, el método coincide y lo que cambia es dónde se pone la masa. También corregimos tres erratas del Apéndice A.
+
+## 5. Tarea y planificación de la trayectoria
+
+Voz: Gutierrez. Unos 50 segundos. Señalar el obstáculo gris y los puntos de paso.
+
+Aquí está la trayectoria de la punta. Sale de home, sube sobre A, baja a A y agarra la pieza de 0,04 kilos, sube, cruza hasta B y la suelta.
+
+Cada tramo es una quíntica articular entre las inversas geométricas de los puntos, con velocidad y aceleración nulas en los extremos. Así no hay saltos de par.
+
+El traslado se hace a 0,22 metros de altura. El obstáculo llega a 0,15, así que pasa por encima con holgura. Todo dura 8,5 segundos.
+
+## 6. Dos controladores sobre el mismo modelo
+
+Voz: Dávila. Unos 60 segundos. Señalar las dos ecuaciones.
+
+Probamos dos controladores. El primero es PD más gravedad. Con la energía como función de Lyapunov y la antisimetría, la derivada es menor o igual que cero, y por LaSalle el error converge. Pero esto solo garantiza regulación a un punto fijo. Cuando el robot sigue una trayectoria, no compensa la inercia ni Coriolis.
+
+El segundo es el par calculado. Cancela la dinámica con el modelo y deja un error lineal y desacoplado, con el amortiguamiento crítico que elegimos. Por eso sí sigue trayectorias.
+
+El lazo es digital a 1 kilohercio, con el par saturado a más o menos 5 newton metro.
+
+## 7. Criterio de ganancias: wn igual a 40
+
+Voz: Koc. Unos 55 segundos. Señalar la columna del 40.
+
+Las ganancias salen de una sola frecuencia, wn. El Kp es wn al cuadrado y el Kd es dos zeta wn, con zeta igual a 1, sin sobrepico.
+
+Para elegir wn barrimos de 15 a 80 radianes por segundo. Con 40, el par calculado deja la punta a 4,4 milímetros como máximo. Es el menor valor que baja de 5 milímetros. Con más ganancia mejora, pero no hace falta. El par máximo casi no cambia y nunca satura. Y el muestreo de 1 kilohercio es 157 veces wn sobre 2 pi, así que el lazo digital no limita.
+
+El PD más gravedad, en cambio, sigue lejos con 64 milímetros.
+
+## 8. Resultados con la planta nominal
+
+Voz: Meléndez. Unos 50 segundos. Señalar las filas de la punta.
+
+Sobre la planta nominal, con la carga, el par calculado sigue la trayectoria: error articular medio de 0,32 grados, contra 2,45 del PD. En la punta, el máximo es 4,41 milímetros, contra 64,43.
+
+Al soltar en B el error es de 3,32 milímetros con el par calculado. Con el PD es de 7,23, pero en el recorrido el error de la punta llega a 64 milímetros. Ninguno satura. Las tablas de MATLAB y de Python coinciden.
+
+## 9. IA A: una red que siembra la cinemática inversa
+
+Voz: Mancilla. Unos 60 segundos. Señalar los tres números.
+
+La primera aplicación es cinemática inversa con una red 3-64-64-3, entrenada con 20 000 puntos de la rama codo abajo. Sola, tiene un error medio de 3,96 milímetros en la punta. No alcanza para agarrar, y la inversa geométrica es más rápida.
+
+Su valor está en sembrar el método de mínimos cuadrados amortiguados, DLS. Con la red como punto de partida, DLS converge en 10,2 iteraciones, contra 28,5 desde home. Y falla 38 veces, contra 232.
+
+Esas 38 fallas tienen el codo casi extendido, cerca de una singularidad. Ahí el jacobiano es casi singular y DLS se detiene con un residuo de unos 0,15 micrómetros, por encima de la tolerancia de 1 nanómetro. Es lo esperable.
+
+## 10. IA B: la red aprende lo que el modelo no sabe
+
+Voz: Paitan. Unos 65 segundos. Señalar la curva verde del gráfico.
+
+La planta real difiere del modelo: rigidez por 0,7, amortiguamiento por 1,4 y fricción de Coulomb, además de la carga. Con esa planta el par calculado nominal pierde casi toda su ventaja: 56,6 milímetros de error máximo.
+
+Entrenamos una red 10-64-64-3 con 60 trayectorias generadas con el modelo dinámico. Aprende el residuo, la diferencia entre el par real y el nominal, y lo sumamos como prealimentación. Con la red, el error máximo baja de 56,6 a 0,95 milímetros. Es la curva verde.
+
+La red generaliza a cargas que no vio: 2,23 milímetros con 0,06 kilos. En el movimiento del artículo, que no es de la tarea, el pico es de 11,93 milímetros, cerca del borde de la región de entrenamiento. Interpola bien y extrapola peor.
+
+## 11. Estudio de robustez: 100 robots distintos
+
+Voz: Gutierrez. Unos 55 segundos.
+
+La red mejora un robot: el que identificamos. Pero un robot real tiene tolerancias, la fricción cambia y la carga varía. Por eso sorteamos 100 robots: masas e inercias más o menos 10 por ciento, rigidez y amortiguamiento más o menos 20, fricción de 0,02 a 0,08, carga hasta 0,08 kilos. Además, el encoder es de 12 bits, la velocidad se filtra y hay 1 milisegundo de retardo.
+
+Un agarre es exitoso si la pieza cae a menos de 5 milímetros de B, no toca el obstáculo y el par no satura más del 5 por ciento del tiempo.
+
+Agregamos dos controladores: el par calculado PID, con acción integral, y el PID con la red alimentada por la referencia, para que el ruido del sensor no entre por la red.
+
+## 12. Resultados de robustez
+
+Voz: Dávila. Unos 65 segundos. Señalar la línea roja de 5 milímetros y las barras verdes.
+
+Este es el resultado. A la izquierda, el error al soltar, y la línea roja son los 5 milímetros. A la derecha, el porcentaje de éxito.
+
+PD más gravedad: 0 por ciento. Par calculado: 0. Par calculado con la red de la fase 2: 24 por ciento. Par calculado PID: 100. Y PID con la red deseada: 100, con una mediana de 0,27 milímetros al soltar.
+
+La diferencia está en la acción integral. Los controladores sin integral no pasan del 24 por ciento. Con integral llegan al 100, y la red añade precisión.
+
+## 13. Hallazgos principales
+
+Voz: Koc. Unos 60 segundos. Señalar las tres tarjetas, de izquierda a derecha.
+
+Tres hallazgos. Uno: lo que limita la precisión es el modelo, no el sensor. El ruido del encoder casi no mueve el error al soltar, porque la planta filtra. Lo que hace es sacudir el par que llega al motor.
+
+Dos: la acción integral da la robustez. Sin ella, 24 por ciento como máximo. Con ella, 100.
+
+Tres: una red identificada pertenece a su robot. Aplicada a otro, el par calculado con red llega a 160 milímetros de error, contra 4,4 sin red. La integral limita el daño, pero la red hay que volver a identificarla si el robot cambia, por ejemplo al cambiar la rigidez.
+
+Y una observación honesta: con wn igual a 25, el PID con red deseada da la misma precisión con la mitad de sacudida en el par. Lo medimos solo sobre la planta real, no en el Monte Carlo.
+
+## 14. Demostración en simulación
+
+Voz: Meléndez. Unos 2 minutos, que incluyen el video.
+
+Mostramos dos brazos lado a lado, sobre la planta real, con la carga y el encoder de 12 bits. A la izquierda, PD más gravedad. A la derecha, el par calculado PID con la red deseada.
+
+Ahora cambiamos al video `trabajo-final/demo/pick_and_place.mp4` y lo reproducimos. Dura 8,5 segundos; lo pasamos dos veces. Que el cursor señale la pieza roja, el punto B y el error de la punta que muestra el cuadro. En el cuadro de t igual a 4 segundos, el PD lleva un error de 70,4 milímetros y el PID, 0,0.
+
+Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red, cae a 0,06 milímetros de B.
+
+Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red y el PID solo están en Python; hay que decirlo.
+
+## 15. Conclusiones
+
+Voz: Mancilla. Unos 50 segundos.
+
+Cuatro ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Y con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento.
+
+El límite: una red identificada es de su robot y hay que reentrenarla si el robot cambia. Gracias. Quedamos atentos a las preguntas.
+
+## Si preguntan
+
+Cualquiera del grupo.
+
+**¿Por qué ese centro de masa y no el del artículo?** Porque el artículo usa dos para el mismo eslabón: 0,447 metros en la inercia y 0,29 en la gravedad. Con los valores de la Tabla 2, el primero cae fuera del eslabón. Usamos uno medido desde la articulación anterior, el único que cae sobre el eslabón y es el mismo en la inercia y en la gravedad. Demostramos que el álgebra es la misma, con diferencia menor que 10 a la menos 15.
+
+**¿Por qué wn igual a 40?** Salió de un barrido de 15 a 80 radianes por segundo sobre la tarea con carga. Es el menor con el que el par calculado nominal deja la punta a menos de 5 milímetros: 4,4. Con wn de 25, la observación es que el PID con red deseada da la misma precisión con menos sacudida, pero solo la medimos sobre la planta real.
+
+**¿Por qué el residuo y no el modelo completo?** El modelo físico ya está y es correcto en lo que sabe. Lo que falta es pequeño y difícil de modelar: fricción, desajuste de resorte y amortiguador, y la carga. Una red pequeña aprende esa diferencia con muy poco error, de 0,005 a 0,008 newton metro en trayectorias nuevas, y conserva la estructura física.
+
+**¿Qué pasa si cambia la rigidez?** La red no lo tolera. Un más o menos 20 por ciento en k son unos 0,3 newton metro que nadie compensa, y el error sube de 0,2 a 13 milímetros. Es serio porque el robot del artículo es de rigidez variable. La integral lo absorbe; la red hay que reidentificarla.
+
+**¿Por qué la acción integral?** Anula el error permanente de un desajuste lento, como el de rigidez o fricción. Con los polos en menos wn no hay sobrepico, y deja de integrar cuando el motor satura, para evitar el windup. Es lo que lleva el éxito de 24 a 100 por ciento.
+
+**¿Cuál es el argumento de Lyapunov?** Para el PD más gravedad, la función es la energía cinética más la energía del resorte virtual. Con la antisimetría de la derivada de D menos 2C, la derivada es menos qdot transpuesta por (Kd más c) por qdot, menor o igual que cero. Por LaSalle, el error converge para una referencia fija. No garantiza seguimiento.
+
+**¿Y el ruido del sensor?** Casi no mueve el error al soltar, porque la planta lo filtra. Lo que hace es sacudir el par, y esa sacudida crece con wn y con Kd. Por eso alimentamos la red con la referencia y no con la medición.
+
+**¿Qué son las fallas de DLS?** Son 38 de 4000 puntos desde la red, contra 232 desde home. Todas tienen el codo casi extendido, cerca de una singularidad: el jacobiano está casi singular y DLS se detiene con un residuo de unos 0,15 micrómetros, por encima de la tolerancia de 1 nanómetro.
+
+**¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos y da la misma tabla. La red y el PID están solo en Python, y la demostración de MATLAB no los incluye.
+
+**¿Qué supuestos hicieron?** El paper no da la gravedad, los motores, el reposo de los resortes ni las unidades de k y c. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables, no datos del artículo. La planta real de la IA B es un escenario elegido, no una medición.
