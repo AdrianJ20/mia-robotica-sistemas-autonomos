@@ -1,0 +1,410 @@
+{
+  "n": 100,
+  "semilla": 0,
+  "wn": {
+    "PD + G": {
+      "25.0": {
+        "error_suelta_mm": 90.96238791829653,
+        "max_punta_mm": 208.35436827347058,
+        "variacion_par": 0.0736655269612983,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": true
+      },
+      "40.0": {
+        "error_suelta_mm": 24.568401694703912,
+        "max_punta_mm": 100.0433033561294,
+        "variacion_par": 0.12466816844076171,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "60.0": {
+        "error_suelta_mm": 12.429863043775013,
+        "max_punta_mm": 47.43593362955456,
+        "variacion_par": 0.20022642428415935,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      }
+    },
+    "Par calculado": {
+      "25.0": {
+        "error_suelta_mm": 113.16849307638898,
+        "max_punta_mm": 152.48387718414293,
+        "variacion_par": 0.07175216460481942,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": true
+      },
+      "40.0": {
+        "error_suelta_mm": 41.53014387067437,
+        "max_punta_mm": 56.97122154798228,
+        "variacion_par": 0.06587677042668806,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "60.0": {
+        "error_suelta_mm": 18.565310008854755,
+        "max_punta_mm": 25.16097152392522,
+        "variacion_par": 0.12518007214016907,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      }
+    },
+    "Par calculado + MLP": {
+      "25.0": {
+        "error_suelta_mm": 2.1954541207227556,
+        "max_punta_mm": 4.6670992844631884,
+        "variacion_par": 0.12461524283236325,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "40.0": {
+        "error_suelta_mm": 0.43804220966357243,
+        "max_punta_mm": 2.1425797274921523,
+        "variacion_par": 0.11971324198653079,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "60.0": {
+        "error_suelta_mm": 0.10660217994250744,
+        "max_punta_mm": 0.7873465930618542,
+        "variacion_par": 0.11159173736379385,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    },
+    "Par calculado PID": {
+      "25.0": {
+        "error_suelta_mm": 4.580152969791827,
+        "max_punta_mm": 20.473735550522008,
+        "variacion_par": 0.0677740968155361,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "40.0": {
+        "error_suelta_mm": 0.7711822826184498,
+        "max_punta_mm": 8.743688637295067,
+        "variacion_par": 0.14808999708174025,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "60.0": {
+        "error_suelta_mm": 0.16777626885900382,
+        "max_punta_mm": 4.147026681026096,
+        "variacion_par": 0.30135067516384423,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    },
+    "Par calculado PID + MLP deseada": {
+      "25.0": {
+        "error_suelta_mm": 0.04778717726636879,
+        "max_punta_mm": 0.5171187855881493,
+        "variacion_par": 0.06791369193995743,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "40.0": {
+        "error_suelta_mm": 0.047355569036398454,
+        "max_punta_mm": 0.2121638352451347,
+        "variacion_par": 0.1482820681281011,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "60.0": {
+        "error_suelta_mm": 0.06743324452099772,
+        "max_punta_mm": 0.302070688891396,
+        "variacion_par": 0.3014528537481041,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    }
+  },
+  "tolerancias": {
+    "masa": 0.1,
+    "k": 0.2,
+    "c": 0.2,
+    "coulomb": [
+      0.02,
+      0.08
+    ],
+    "carga": [
+      0.0,
+      0.08
+    ]
+  },
+  "sigma_q_deg": 0.025,
+  "fc_velocidad_hz": 20.0,
+  "exito": "error al soltar < 5 mm, punta fuera del obstaculo, saturacion <= 5 %",
+  "montecarlo": {
+    "pd_g": {
+      "exito_pct": 0.0,
+      "suelta_mediana_mm": 25.166616452319353,
+      "suelta_p95_mm": 45.95352831163054,
+      "max_punta_mediana_mm": 99.79979931794048,
+      "max_punta_p95_mm": 111.67804280902297,
+      "variacion_par_mediana_Nm": 0.1269750083061496,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct": {
+      "exito_pct": 0.0,
+      "suelta_mediana_mm": 41.61541600119366,
+      "suelta_p95_mm": 62.89803981031976,
+      "max_punta_mediana_mm": 57.329896989799565,
+      "max_punta_p95_mm": 76.64986636700868,
+      "variacion_par_mediana_Nm": 0.0651602777372225,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_mlp": {
+      "exito_pct": 24.0,
+      "suelta_mediana_mm": 10.546501215976402,
+      "suelta_p95_mm": 24.082425716347494,
+      "max_punta_mediana_mm": 17.46876179451953,
+      "max_punta_p95_mm": 60.5644889499826,
+      "variacion_par_mediana_Nm": 0.11584984580595625,
+      "saturacion_max_pct": 25.12645571109281,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_pid": {
+      "exito_pct": 100.0,
+      "suelta_mediana_mm": 0.7355698077291313,
+      "suelta_p95_mm": 1.2993692489163278,
+      "max_punta_mediana_mm": 8.91563179271909,
+      "max_punta_p95_mm": 14.179046592019525,
+      "variacion_par_mediana_Nm": 0.15073985269275852,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_pid_mlp": {
+      "exito_pct": 100.0,
+      "suelta_mediana_mm": 0.2711434015197161,
+      "suelta_p95_mm": 0.5026015095761442,
+      "max_punta_mediana_mm": 1.742561204577258,
+      "max_punta_p95_mm": 3.773217796150969,
+      "variacion_par_mediana_Nm": 0.15091145241313186,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    }
+  },
+  "sensor": {
+    "PD + G": {
+      "0.0": {
+        "error_suelta_mm": 24.58519866600004,
+        "max_punta_mm": 100.04720497401235,
+        "variacion_par": 0.0015911044267006695,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "0.01": {
+        "error_suelta_mm": 24.579867761011975,
+        "max_punta_mm": 100.04639212649542,
+        "variacion_par": 0.04989755911346081,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "0.025": {
+        "error_suelta_mm": 24.568401694703912,
+        "max_punta_mm": 100.0433033561294,
+        "variacion_par": 0.12466816844076171,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "0.05": {
+        "error_suelta_mm": 24.542670046781314,
+        "max_punta_mm": 100.03685689510786,
+        "variacion_par": 0.24930405587495064,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      }
+    },
+    "Par calculado": {
+      "0.0": {
+        "error_suelta_mm": 41.528963868500114,
+        "max_punta_mm": 56.962144774860604,
+        "variacion_par": 0.0016776229632333834,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "0.01": {
+        "error_suelta_mm": 41.52915080946602,
+        "max_punta_mm": 56.96570344127714,
+        "variacion_par": 0.026405907881518916,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "0.025": {
+        "error_suelta_mm": 41.53014387067437,
+        "max_punta_mm": 56.97122154798228,
+        "variacion_par": 0.06587677042668806,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      },
+      "0.05": {
+        "error_suelta_mm": 41.534701853145876,
+        "max_punta_mm": 56.98363201663308,
+        "variacion_par": 0.13172565070464196,
+        "frac_saturacion": 0.0,
+        "exito": false,
+        "obstaculo": false
+      }
+    },
+    "Par calculado + MLP": {
+      "0.0": {
+        "error_suelta_mm": 0.6109540710322136,
+        "max_punta_mm": 1.7000750635461346,
+        "variacion_par": 0.0016288686555109367,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.01": {
+        "error_suelta_mm": 0.5358626828005395,
+        "max_punta_mm": 1.5168904573421376,
+        "variacion_par": 0.05485834638504191,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.025": {
+        "error_suelta_mm": 0.43804220966357243,
+        "max_punta_mm": 2.1425797274921523,
+        "variacion_par": 0.11971324198653079,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.05": {
+        "error_suelta_mm": 0.24622863092743402,
+        "max_punta_mm": 2.2450997223103606,
+        "variacion_par": 0.22455997519708568,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    },
+    "Par calculado PID": {
+      "0.0": {
+        "error_suelta_mm": 0.7442662021227087,
+        "max_punta_mm": 8.680295730096974,
+        "variacion_par": 0.001709002612396075,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.01": {
+        "error_suelta_mm": 0.7501821659738079,
+        "max_punta_mm": 8.703210208808002,
+        "variacion_par": 0.05926056451558779,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.025": {
+        "error_suelta_mm": 0.7711822826184498,
+        "max_punta_mm": 8.743688637295067,
+        "variacion_par": 0.14808999708174025,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.05": {
+        "error_suelta_mm": 0.8018687858344132,
+        "max_punta_mm": 8.815703187421938,
+        "variacion_par": 0.29616569866445597,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    },
+    "Par calculado PID + MLP deseada": {
+      "0.0": {
+        "error_suelta_mm": 0.05578985192344292,
+        "max_punta_mm": 0.13066119858937017,
+        "variacion_par": 0.0016310917940382612,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.01": {
+        "error_suelta_mm": 0.05214646836015763,
+        "max_punta_mm": 0.15206329774767413,
+        "variacion_par": 0.05934820944859169,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.025": {
+        "error_suelta_mm": 0.047355569036398454,
+        "max_punta_mm": 0.2121638352451347,
+        "variacion_par": 0.1482820681281011,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      },
+      "0.05": {
+        "error_suelta_mm": 0.04881462130743325,
+        "max_punta_mm": 0.3540309470200636,
+        "variacion_par": 0.2965267031479092,
+        "frac_saturacion": 0.0,
+        "exito": true,
+        "obstaculo": false
+      }
+    }
+  },
+  "red_en_planta_nominal": {
+    "Par calculado": {
+      "error_suelta_mm": 3.323122249831132,
+      "max_punta_mm": 4.406076403407534,
+      "variacion_par": 0.0011360559607877416,
+      "frac_saturacion": 0.0,
+      "exito": true,
+      "obstaculo": false
+    },
+    "Par calculado + MLP": {
+      "error_suelta_mm": 41.70473124809108,
+      "max_punta_mm": 159.83940411205438,
+      "variacion_par": 0.03649608836361965,
+      "frac_saturacion": 0.7934360663451359,
+      "exito": false,
+      "obstaculo": false
+    },
+    "Par calculado PID": {
+      "error_suelta_mm": 0.066340799989481,
+      "max_punta_mm": 0.9807840335069479,
+      "variacion_par": 0.0011458583691494586,
+      "frac_saturacion": 0.0,
+      "exito": true,
+      "obstaculo": false
+    },
+    "Par calculado PID + MLP deseada": {
+      "error_suelta_mm": 0.9654036862336307,
+      "max_punta_mm": 11.837779423922674,
+      "variacion_par": 0.0015466654647424657,
+      "frac_saturacion": 0.0,
+      "exito": true,
+      "obstaculo": false
+    }
+  }
+}
