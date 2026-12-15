@@ -73,6 +73,17 @@ class TestCompensacion(unittest.TestCase):
         self.assertEqual(comp(5.9, z, z, z)[0], 1.0)
         self.assertEqual(comp(6.0, z, z, z)[0], 0.0)
 
+    def test_compensacion_deseada_usa_la_referencia(self):
+        # La red recibe (q_d, qd_d, qdd_d, pinza), no la medicion con ruido.
+        class Copia:
+            def predecir(self, x):
+                return x[:3].copy()
+        tarea = ct.tarea_pick_and_place(P)
+        comp = idn.compensacion_deseada(Copia(), tarea)
+        t = 1.0
+        medida = np.array([9.0, 9.0, 9.0])
+        np.testing.assert_allclose(comp(t, medida, medida, medida), ct.referencia(t, tarea)[0])
+
 
 class TestAprendizaje(unittest.TestCase):
     def test_la_red_aprende_el_residuo(self):

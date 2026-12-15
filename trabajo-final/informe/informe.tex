@@ -1,0 +1,590 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{setspace}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  citecolor=black
+}
+\setstretch{1.08}
+\setlist[enumerate]{itemsep=0.25em,topsep=0.4em}
+\setlist[itemize]{itemsep=0.25em,topsep=0.4em}
+\graphicspath{{figuras/}{../python/figuras/}{../matlab/figuras/}{./}}
+
+% Figura centrada: archivo, ancho relativo, pie y etiqueta.
+\newcommand{\fig}[4]{%
+  \begin{figure}[htbp]
+  \centering
+  \includegraphics[width=#2\linewidth]{#1}
+  \caption{#3}
+  \label{#4}
+  \end{figure}}
+
+\begin{document}
+
+\begin{titlepage}
+\hypersetup{pageanchor=false}
+\centering
+\vspace*{0.8cm}
+\includegraphics[height=3.2cm]{escudo-uni.png}\\[0.6cm]
+{\large Universidad Nacional de Ingeniería}\\[0.4cm]
+{\large Maestría en Inteligencia Artificial}\\[1.6cm]
+{\LARGE Trabajo Final}\\[0.8cm]
+{\Large Robot antropomórfico de 3 grados de libertad de rigidez variable:\\[0.2cm]
+modelado dinámico, control e inteligencia artificial}\\[2.0cm]
+\begin{tabular}{@{}ll@{}}
+Autores & Koc Góngora, Luis Enrique \\
+        & Meléndez García, Herbert Antonio \\
+        & Mancilla Antay, Alex Felipe \\
+        & Paitan Cano, Dennis Jack \\
+        & Gutierrez Vilca, Adrian Jesus \\
+        & Dávila Anaya, Nicolás Sebastián \\[0.35cm]
+Curso & Robótica y Sistemas Autónomos \\[0.35cm]
+Docente & Ing.\ Wilson Dennis Reyes Vásquez \\[0.35cm]
+Semestre & 2026-2 \\
+\end{tabular}
+\vfill
+\hypersetup{pageanchor=true}
+\end{titlepage}
+\setcounter{page}{2}
+
+\tableofcontents
+\newpage
+
+\section{Introducción}
+
+\subsection{Planteamiento del problema}
+
+Un brazo antropomórfico de tres articulaciones posiciona la punta en un volumen amplio con una estructura compacta, y es la base de las muñecas que orientan la herramienta (Siciliano et al., 2009). En el parcial resolvimos su cinemática. Para el trabajo final nos faltaba la parte que en la práctica decide si el brazo sirve: mover masas, con motores de par limitado, sin pasarse de la referencia y sin chocar.
+
+Tomamos el mismo robot del parcial, el manipulador de tres grados de libertad con eslabones de rigidez variable de Ramzy et al.\ (2024). Los autores construyeron el banco, publicaron sus parámetros y reportaron errores de su modelo dinámico contra el experimento. El docente pidió verificar el resultado contra lo que reporta el artículo, llegar a las referencias sin tanto sobrepico y seguir la trayectoria, todo en simulación.
+
+La tarea elegida es un pick and place con un obstáculo en el medio: el brazo toma una pieza de 0,04~kg en un punto A, la lleva por encima de una caja y la suelta en un punto B. Es el ejemplo que el docente puso para el curso. El problema tiene tres dificultades:
+\begin{enumerate}
+\item El modelo del artículo no es consistente consigo mismo (sección~\ref{sec:contraste}), así que hay que decidir cuál usar y justificarlo.
+\item El modelo nunca es exacto. La pieza cambia la inercia, los resortes y la fricción se desvían de lo medido, y los sensores miden con ruido.
+\item Un controlador que funciona sobre un robot ideal puede fallar sobre uno real, y eso solo se ve si se mide sobre muchos robots.
+\end{enumerate}
+
+\subsection{Objetivos}
+
+\begin{enumerate}
+\item Obtener el modelo dinámico del robot, simularlo y contrastarlo con el artículo.
+\item Diseñar la planificación y un control que lleve la pieza de A a B sin sobrepico y sin tocar el obstáculo, con ganancias justificadas por un criterio.
+\item Aplicar redes neuronales en dos puntos del problema: la cinemática inversa y la identificación de lo que el modelo no sabe.
+\item Evaluar cada controlador sobre 100 robots con tolerancias, ruido de sensor y retardo.
+\item Mostrar la tarea en una simulación animada.
+\end{enumerate}
+
+\subsection{Alcance}
+
+El modelo es rígido, con un resorte y un amortiguador concentrados por articulación. No es el modelo flexible completo del artículo. Todo es simulación: no hubo acceso al banco. Los supuestos están en el anexo~\ref{sec:supuestos}, y las limitaciones, en las conclusiones.
+
+\section{Desarrollo}
+
+\subsection{Estado del arte}
+
+\paragraph{El robot de referencia.} Ramzy et al.\ (2024) modelan un antropomórfico de tres rotativas con eslabones de rigidez variable. Obtienen la cinemática con Denavit--Hartenberg (Denavit y Hartenberg, 1955), la dinámica con Lagrange y la validan con un banco de pruebas instrumentado. Su error angular medio es de 0,63°, 1,06° y 1,27° en las tres articulaciones. No publican las curvas medidas, y por eso no se puede comparar número a número.
+
+\paragraph{Control de manipuladores.} Para un brazo rígido, el control de regulación clásico es PD con compensación de gravedad, cuya estabilidad se prueba con una función de Lyapunov (Kelly y Santibáñez, 2003). Para seguir trayectorias se usa el par calculado, que cancela la dinámica con el modelo y deja un error lineal (Spong et al., 2006; Siciliano et al., 2009). Cuando el modelo falla, la acción integral del PID no lineal corrige el desajuste lento (Kelly y Santibáñez, 2003).
+
+\paragraph{Redes neuronales en robótica.} Duka (2014) resuelve la cinemática inversa de un brazo con una red neuronal y mide su error de seguimiento. La inversa también puede resolverse con mínimos cuadrados amortiguados (DLS), que se mantienen acotados cerca de las singularidades (Nakamura y Hanafusa, 1986; Wampler, 1986). Para la dinámica, aprender el modelo completo exige muchos datos y no entrega garantías. Optamos por aprender solo lo que el modelo no explica, es decir, el residuo del par. Su uso como prealimentación sigue la idea de la compensación deseada, en la que el regresor se evalúa sobre la trayectoria deseada y no sobre la medida (Sadegh y Horowitz, 1990).
+
+\subsection{Modelado cinemático y dinámico}
+
+\subsubsection{Cinemática}
+
+Resolvimos la cinemática en el parcial. Aquí usamos sus resultados. Con \(l_1=0{,}04\)~m, \(l_2=0{,}29\)~m y \(l_3=0{,}240\)~m, la posición de la punta es
+\begin{equation}
+\begin{aligned}
+p_x &= \cos q_1\,(l_2\cos q_2+l_3\cos(q_2+q_3)),\\
+p_y &= \sin q_1\,(l_2\cos q_2+l_3\cos(q_2+q_3)),\\
+p_z &= l_1+l_2\sin q_2+l_3\sin(q_2+q_3),
+\end{aligned}
+\label{eq:directa}
+\end{equation}
+que coincide con las ecuaciones (6)--(8) del artículo (Denavit y Hartenberg, 1955; Craig, 2006; Barrientos et al., 2007). Con las longitudes de la Tabla~2, el modelo reproduce la medición con cámara de las 26 posturas con errores medios de 1 a 3,5~mm, del mismo orden que los del propio artículo. La inversa es geométrica, con hasta cuatro soluciones, y el jacobiano de posición y las singularidades siguen el desarrollo del parcial (Siciliano et al., 2009; Yoshikawa, 1985). Para la tarea fijamos la rama codo abajo y la cintura hacia adelante. Esa inversa es la referencia con la que se mide la red de la sección~\ref{sec:iaa}.
+
+\subsubsection{Dinámica}
+
+Partimos del modelo de Lagrange de la clase, con los parámetros de la Tabla~2 del artículo:
+\begin{equation}
+\tau = D(q)\,\ddot q + C(q,\dot q)\,\dot q + G(q) + k\,q + c\,\dot q .
+\label{eq:dinamica}
+\end{equation}
+Lo simplificamos a forma cerrada para poder simular rápido y generar datos para la IA sin cálculo simbólico:
+\begin{equation}
+\begin{aligned}
+D_{11} &= I_{1yy} + m_1 Z_1^2 + I_{2xx} s_2^2 + I_{2yy} c_2^2 + m_2 X_2^2 c_2^2 + I_{3xx} s_{23}^2 + I_{3yy} c_{23}^2 + m_3 (l_2 c_2 + X_3 c_{23})^2 \\
+D_{22} &= I_{2zz} + m_2 X_2^2 + I_{3zz} + m_3 (l_2^2 + X_3^2 + 2 l_2 X_3 c_3) \\
+D_{23} &= I_{3zz} + m_3 (X_3^2 + l_2 X_3 c_3), \qquad D_{33} = I_{3zz} + m_3 X_3^2, \qquad D_{12} = D_{13} = 0 \\
+G &= g\,\big[\,0,\; m_2 X_2 c_2 + m_3 (l_2 c_2 + X_3 c_{23}),\; m_3 X_3 c_{23}\,\big]^T
+\end{aligned}
+\label{eq:cerrada}
+\end{equation}
+\(C\) sale de los símbolos de Christoffel con las derivadas de \(D\). \(D\) no depende de \(q_1\), y \(G_1=0\) porque la primera articulación es vertical. Usamos \(g=9{,}81\)~m/s\(^2\), porque la Tabla~2 no trae la gravedad.
+
+El modelo se programó en MATLAB, sin toolboxes, y en Python con numpy. Se comprobó con oráculos independientes:
+\begin{itemize}
+\item Los números del modelo simbólico en \(q=(0{,}4;\,0{,}7;\,-0{,}8)\)~rad: \(D_{11}=0{,}0248\), \(D_{22}=0{,}0298\), \(D_{23}=0{,}0068\), \(D_{33}=0{,}0030\)~kg\,m\(^2\); \(G=(0;\,0{,}754;\,0{,}180)\)~N\,m; par en reposo \((0{,}664;\,1{,}916;\,-1{,}148)\)~N\,m.
+\item \(\dot D-2C\) antisimétrica, del orden de \(10^{-16}\) en MATLAB.
+\item Conservación de la energía: sin amortiguamiento ni par, la deriva relativa en MATLAB fue de \(4{,}21\times 10^{-10}\). Con el amortiguador de la Tabla~2, la energía bajó de 2,7406 a 0,1987~J y nunca subió (figura~\ref{fig:energia}).
+\item El par inverso del movimiento del paper, integrado con \texttt{ode45}, devuelve la referencia con un error de \(9{,}5\times 10^{-15}\)~rad.
+\end{itemize}
+El movimiento del ensayo del paper es \(q_1\) de 0° a \(-43^\circ\), \(q_2\) de 90° a 16° y \(q_3\) de 0° a \(-45^\circ\). El artículo no da la duración y supusimos 2~s con una quíntica. El par inicial es \((0;\,2{,}608;\,0)\)~N\,m, el final \((-1{,}246;\,1{,}344;\,-1{,}146)\)~N\,m y \(\max|\tau|=(1{,}707;\,2{,}608;\,1{,}600)\)~N\,m. Las corridas de MATLAB Online y de Python coinciden.
+
+\fig{f1_01_energia_conservada}{0.72}{Conservación de la energía total del modelo, sin amortiguamiento ni par (MATLAB Online, \texttt{simular\_fase1}).}{fig:energia}
+
+\subsubsection{Contraste con el modelo del artículo}
+\label{sec:contraste}
+
+Al contrastar el modelo con el artículo encontramos que este usa dos centros de masa distintos para el mismo eslabón (cuadro~\ref{tab:com}).
+
+\begin{table}[ht]
+\centering
+\caption{Centro de masa de los eslabones 2 y 3 según dónde se use.}
+\label{tab:com}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Dónde & Eslabón 2 & Eslabón 3 \\
+\midrule
+\(M\), Apéndice A (A1), (A5), (A6), (A9) & \(l_2+X_2=0{,}447\)~m & \(l_3+X_3=0{,}365\)~m \\
+\(G\), ecuación (22), y potencial (15) & \(l_2=0{,}29\)~m (punta) & \(l_3=0{,}24\)~m (punta) \\
+Este modelo & \(X_2=0{,}157\)~m & \(X_3=0{,}125\)~m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con los \(X\) de la Tabla~2, el centro de masa de \(M\) cae fuera de los eslabones, que miden 0,29 y 0,24~m. El de \(G\) cae en la punta, donde no hay masa concentrada. Un mismo cuerpo no puede tener dos centros de masa. Por eso nuestro modelo mide \(X\) desde la articulación anterior, el único valor que cae sobre el eslabón y que es el mismo en \(D\) y en \(G\).
+
+Las pruebas contra el artículo muestran que su álgebra es exactamente la de nuestro modelo, con su centro de masa en lugar del nuestro. La \(M\) impresa coincide con la forma cerrada usando el centro de masa en \(l+X\), y la \(G\) impresa coincide usando el centro de masa en \(l\). Las dos diferencias quedan por debajo de \(10^{-15}\), en el redondeo de la máquina. La diferencia no está en el método: está en dónde se pone la masa. En \(q=(0{,}4;\,0{,}7;\,-0{,}8)\)~rad cambian los números del cuadro~\ref{tab:contraste}. En el movimiento del ensayo, \(\max|\tau_{\text{propio}}-\tau_{\text{paper}}|=(0{,}077;\,0{,}581;\,0{,}220)\)~N\,m (figura~\ref{fig:contraste}).
+
+\begin{table}[ht]
+\centering
+\caption{Efecto del centro de masa en \(D\) y \(G\), en \(q=(0{,}4;\,0{,}7;\,-0{,}8)\)~rad.}
+\label{tab:contraste}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Este modelo & Modelo impreso \\
+\midrule
+diag \(D\), kg\,m\(^2\) & \((0{,}0248;\,0{,}0298;\,0{,}0030)\) & \((0{,}0796;\,0{,}0991;\,0{,}0204)\) \\
+\(G\), N\,m & \((0;\,0{,}754;\,0{,}180)\) & \((0;\,1{,}134;\,0{,}346)\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{f1_05_contraste_paper}{0.72}{Par del movimiento del ensayo con nuestro modelo y con el modelo impreso del artículo.}{fig:contraste}
+
+Del Apéndice A corregimos tres erratas:
+\begin{itemize}
+\item (A1) empieza con \(I_{2yy}\), que ya aparece multiplicado por \(C_2^2\). Se lee \(I_{1yy}\), el momento del eslabón 1 respecto del eje vertical. Su término \(m_1 Z_3^2\) se lee \(m_1 Z_1^2\).
+\item (A8): \(M_{32}\) no es dimensionalmente correcta (masa por largo, no por largo al cuadrado). Usamos \(M_{32}=M_{23}\), porque \(M\) es simétrica.
+\item (A4): \(M_{21}\) imprime \(2Y_2C_2\) donde \(M_{12}\) dice \(2Y_2Z_2C_2\). Con \(Y_2=Z_2=0\) no cambia nada.
+\end{itemize}
+Con el ensayo dinámico no se puede comparar número a número, porque el artículo no publica las curvas medidas.
+
+\subsection{Diseño del control y planificación}
+
+\subsubsection{Tarea y planificación}
+
+La secuencia es home \(\to\) sobre A \(\to\) A (agarra 0,04~kg) \(\to\) sobre A \(\to\) sobre B \(\to\) B (suelta) \(\to\) sobre B \(\to\) home. Los puntos son A \(=(0{,}32;\,0{,}18;\,0{,}06)\)~m y B \(=(0{,}32;\,-0{,}18;\,0{,}06)\)~m. El traslado va a \(z=0{,}22\)~m, por encima de la caja del obstáculo (\(x\) de 0,20 a 0,45~m, \(|y|<0{,}05\)~m, \(z<0{,}15\)~m). Cada tramo es una quíntica articular entre las inversas geométricas de los puntos, con velocidad y aceleración nulas en los extremos. La tarea dura 8,5~s. La carga se modela como una masa puntual en la punta, fusionada al eslabón 3 con el teorema de Steiner.
+
+El lazo es digital: el par se calcula cada 1~ms, se satura a \(\pm 5\)~N\,m y queda constante durante el paso (retenedor de orden cero), mientras Runge--Kutta de cuarto orden integra la planta. El límite de 5~N\,m es 1,5 veces el máximo nominal de la tarea (3,39~N\,m); el artículo no da los motores.
+
+\subsubsection{PD con gravedad}
+
+\begin{equation}
+\tau = K_p e + K_d \dot e + G(q) + k\,q,\qquad e=q_d-q .
+\end{equation}
+Con \(V=\tfrac12\dot q^T D\dot q+\tfrac12 e^T K_p e\) y la antisimetría de \(\dot D-2C\), se obtiene para una referencia fija
+\begin{equation}
+\dot V=-\dot q^T (K_d+c)\,\dot q\le 0 .
+\end{equation}
+Por el principio de LaSalle, el error converge a cero (Kelly y Santibáñez, 2003). La garantía es solo de regulación: en seguimiento este controlador no compensa la inercia ni Coriolis.
+
+\subsubsection{Par calculado}
+
+\begin{equation}
+\tau = D(q)\,(\ddot q_d + K_d \dot e + K_p e) + C\dot q + G + k\,q + c\,\dot q .
+\end{equation}
+Con el modelo exacto, el error cumple \(\ddot e+K_d\dot e+K_p e=0\): es lineal y desacoplado (Spong et al., 2006). El controlador usa el modelo nominal sin carga, porque no conoce la pieza.
+
+\subsubsection{Criterio de ganancias}
+
+Fijamos \(K_p=\omega_n^2\) y \(K_d=2\zeta\omega_n\), con \(\zeta=1\): amortiguamiento crítico, sin sobrepico. En PD con gravedad las ganancias se multiplican por \(\operatorname{diag}D(q_\text{home})\). El valor \(\omega_n=40\)~rad/s sale de un barrido de 15 a 80~rad/s sobre la tarea con carga. Es el menor con el que el par calculado nominal, que no conoce la carga, deja la punta a menos de 5~mm de la referencia (cuadro~\ref{tab:barrido}). El par máximo casi no cambia, porque lo domina la prealimentación, y nunca satura. El muestreo de 1~kHz es 157 veces \(\omega_n/2\pi\).
+
+\begin{table}[ht]
+\centering
+\caption{Barrido de \(\omega_n\): error máximo de la punta (mm) sobre la tarea con carga.}
+\label{tab:barrido}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\(\omega_n\) (rad/s) & 15 & 25 & 40 & 60 & 80 \\
+\midrule
+Par calculado & 30,3 & 11,2 & 4,4 & 2,0 & 1,1 \\
+PD + G & 210,7 & 130,0 & 64,4 & 30,9 & 17,7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Resultados sobre la planta nominal con carga}
+
+El cuadro~\ref{tab:fase2} reúne las métricas. Las calcularon Python y MATLAB Online, y las dos tablas coinciden en los cuatro decimales de las diez filas.
+
+\begin{table}[ht]
+\centering
+\caption{Control sobre la planta nominal con carga.}
+\label{tab:fase2}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Métrica & PD + G & Par calculado \\
+\midrule
+RMSE del error articular (°) & 2,45 & 0,32 \\
+Máx.\ error articular (°) & 10,03 & 0,99 \\
+RMSE del error de la punta (mm) & 23,99 & 2,59 \\
+Máx.\ error de la punta (mm) & 64,43 & 4,41 \\
+Error de la punta al soltar en B (mm) & 7,23 & 3,32 \\
+Máx.\ \(|\tau|\) (N\,m) & 1,65 / 3,38 / 2,75 & 1,82 / 3,39 / 2,94 \\
+Tiempo saturado & 0\,\% & 0\,\% \\
+Energía \(\int|\tau\cdot\dot q|\,dt\) (J) & 5,64 & 5,48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El par calculado reduce el error de la punta de 64,43 a 4,41~mm. Ninguna punta entra al obstáculo: la altura mínima sobre la caja es 0,213~m con PD + G y 0,216~m con par calculado, contra un techo de 0,15~m.
+
+\fig{f2_01_error_articular}{0.72}{Error articular de PD + G y del par calculado en la tarea (MATLAB Online).}{fig:errart}
+
+\fig{f2_02_punta_3d}{0.72}{Trayectoria de la punta en el espacio, con el obstáculo.}{fig:punta3d}
+
+\fig{f2_03_par}{0.72}{Par en cada articulación. El máximo, 3,39~N\,m, queda por debajo del límite de 5~N\,m.}{fig:par}
+
+\subsection{Aplicación de IA A: cinemática inversa con una red}
+\label{sec:iaa}
+
+Entrenamos una red densa 3-64-64-3, escrita en numpy, con activación tanh en las capas ocultas, salida lineal, pérdida de error cuadrático medio y optimizador Adam (Kingma y Ba, 2015). Los pesos iniciales siguen la inicialización de Xavier (Glorot y Bengio, 2010). Entradas y salidas se normalizan dentro del modelo. El dataset tiene 20\,000 puntos de entrenamiento, 4000 de validación y 4000 de prueba, con \(q\) uniforme dentro de los límites en la rama codo abajo, \(q_1\in[-90^\circ,90^\circ]\) y alcance horizontal mayor que 0,05~m. El entrenamiento usa 400 épocas y semilla fija. El mismo tipo de red se usa para predecir ángulos a partir de la posición, como en Duka (2014). Medimos el error con la cinemática directa, no contra los ángulos, porque varias posturas distintas dan la misma punta.
+
+\begin{table}[ht]
+\centering
+\caption{Red de la inversa, sobre 4000 puntos de prueba.}
+\label{tab:ik}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Métrica & Valor \\
+\midrule
+Error de la punta: media / p95 / máx.\ (mm) & 3,96 / 7,39 / 17,05 \\
+Error articular medio (°) & 0,52 \\
+Tiempo por consulta: red / geométrica (µs) & 18,2 / 14,0 \\
+Iteraciones de DLS desde \(q_\text{home}\) / desde la red & 28,5 / 10,2 \\
+Fallas de DLS desde \(q_\text{home}\) / desde la red & 232 / 38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La red sola no alcanza para agarrar: su error es de milímetros, y la inversa geométrica es más rápida. Su valor está en sembrar los mínimos cuadrados amortiguados. Con la red como punto de partida, DLS converge en un tercio de las iteraciones y falla seis veces menos. En los cuatro puntos de la tarea, la red queda a 2,8--4,5~mm y el híbrido, a menos de \(10^{-9}\)~mm.
+
+Las 38 fallas del híbrido tienen todas el codo casi extendido (\(|q_3|<1{,}1^\circ\), en el borde del espacio de trabajo). Ahí el jacobiano es casi singular (número de condición mediano cercano a 400, contra cerca de 4 en el resto) y DLS se detiene con un residuo de unos 0,15~µm, por encima de la tolerancia de 1~nm que cuenta como falla. Es lo que se espera de DLS cerca de una singularidad.
+
+\fig{f2_ik_histograma_error}{0.62}{Distribución del error de la punta de la red de la inversa en el conjunto de prueba.}{fig:ikhist}
+
+\fig{f2_ik_iteraciones_dls}{0.62}{Iteraciones de DLS desde \(q_\text{home}\) y desde la red, en los primeros 1000 puntos de prueba; por eso las medias de la leyenda difieren un poco de las de la tabla, calculadas sobre todo el conjunto.}{fig:ikiter}
+
+\subsection{Aplicación de IA B: identificación del residuo de la dinámica}
+\label{sec:iab}
+
+La planta real difiere del modelo: \(k\times 0{,}7\), \(c\times 1{,}4\) y fricción de Coulomb \(0{,}05\tanh(\dot q/0{,}01)\)~N\,m, además de la carga. Es un escenario que elegimos para esta parte, no una medición. Con esa planta, el par calculado nominal pierde casi toda su ventaja: 57~mm de error máximo.
+
+En lugar de aprender el modelo completo, la red aprende el residuo \(\Delta\tau=\tau_\text{real}-\tau_\text{nominal}\), que es pequeño y suave. Generamos 60 trayectorias multiseno de 10~s a 50~Hz dentro de la región de operación (\(q_1\in[-90^\circ,90^\circ]\), \(q_2\in[-30^\circ,90^\circ]\), \(q_3\in[-120^\circ,30^\circ]\)), la mitad con la carga. Una red 10-64-64-3 aprende \(\Delta\tau\) a partir de \((q,\dot q,\ddot q,\text{pinza})\), con ruido de medición de 0,01~N\,m. En trayectorias nuevas, su RMSE es de 0,005 a 0,008~N\,m, frente a una dispersión del residuo de 0,38 a 0,57~N\,m. El residuo se suma como prealimentación en el par calculado, con \(\ddot q_d\) en lugar de \(\ddot q\) y la pinza activa entre el agarre y la suelta.
+
+\begin{table}[ht]
+\centering
+\caption{Error de la punta sobre la planta real, en mm.}
+\label{tab:iab}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Escenario & PD + G & PC & PC + MLP & PC + MLP (RMSE) \\
+\midrule
+Tarea, carga 0,04~kg (entrenamiento) & 100,1 & 56,6 & 0,95 & 0,38 \\
+Tarea, carga 0,06~kg & 101,3 & 58,2 & 2,23 & 1,23 \\
+Tarea, carga 0,02~kg & 98,9 & 55,0 & 2,82 & 1,49 \\
+Movimiento del paper, sin carga & 139,5 & 25,5 & 11,93 & 3,09 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent PC es el par calculado. Salvo la última columna, que es el RMSE, los valores son el error máximo de la punta. La red generaliza a masas que no vio y a un movimiento que no es de la tarea. En el movimiento del paper el pico de 12~mm ocurre en \(t=0{,}55\)~s, con \(q_2\approx 78^\circ\), cerca del borde superior de la región de entrenamiento (\(q_2=90^\circ\)), donde el multiseno casi no muestrea. El error supera 3~mm solo entre \(t=0{,}31\)~s y \(t=0{,}68\)~s. Es la limitación esperable de un modelo aprendido: interpola bien y extrapola mal.
+
+\fig{f2_id_residuo}{0.72}{Residuo de la dinámica real y su predicción por la red, en trayectorias de prueba.}{fig:idres}
+
+\fig{f2_id_error_tarea}{0.8}{Error de la punta en la tarea sobre la planta real, con y sin la red.}{fig:iderr}
+
+\fig{f2_id_generalizacion}{0.9}{Error máximo de la punta sobre la planta real con otras masas de carga y con el movimiento del paper (eje vertical logarítmico).}{fig:idgen}
+
+\subsection{Evaluación y resultados}
+\label{sec:eval}
+
+\subsubsection{Diseño del experimento}
+
+La red de la IA B mejora el par calculado sobre un robot: el que se identificó. Un robot real nunca es exactamente ese. Sorteamos 100 robots con semilla fija alrededor de la planta real de la IA B. Centrar el sorteo en la planta real y no en la nominal evita que la red compense un desajuste que no existe.
+
+\begin{table}[ht]
+\centering
+\caption{Variación de cada parámetro en el Monte Carlo.}
+\label{tab:mc}
+\small
+\begin{tabular}{@{}p{7.2cm}p{7.2cm}@{}}
+\toprule
+Variable & Variación \\
+\midrule
+Masa e inercia de cada eslabón & \(\pm 10\)\,\% (un factor por eslabón) \\
+Rigidez \(k\) y amortiguamiento \(c\) de cada articulación & \(\pm 20\)\,\% \\
+Fricción de Coulomb & 0,02 a 0,08~N\,m \\
+Carga & 0 a 0,08~kg \\
+Encoder & 12 bits: ruido de \(\sigma=0{,}025^\circ\) (\(0{,}088^\circ/\sqrt{12}\)) \\
+Velocidad & Diferencias de la posición medida, pasa bajos de 20~Hz \\
+Retardo & 1~ms entre la medición y el par \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Un agarre es exitoso si la punta suelta la pieza a menos de 5~mm de B, nunca entra al obstáculo y el par no satura más del 5\,\% del tiempo. La red se usa tal como salió de la fase anterior, sin reentrenar.
+
+\subsubsection{Dos controladores nuevos}
+
+Una prueba previa con 5 robots mostró dos debilidades del par calculado con la red de la IA B:
+\begin{itemize}
+\item \textbf{La red no tolera que cambie la rigidez.} Un \(\pm 20\)\,\% en \(k\) son unos 0,3~N\,m que nadie compensa. La realimentación del par calculado actúa en aceleración, así que su rigidez efectiva en la articulación 3 es apenas \(K_p D_{33}\approx 4{,}8\)~N\,m/rad. El error sube de 0,2 a 13~mm. Es un problema serio porque el robot del artículo es, justamente, de rigidez variable.
+\item \textbf{La red amplifica el ruido}, porque recibe la velocidad medida: su término de fricción, \(\tanh(\dot q/0{,}01)\), cambia de signo con el ruido.
+\end{itemize}
+Por eso evaluamos dos controladores más.
+
+\paragraph{Par calculado PID.} Agrega acción integral (el PID no lineal de la semana 10): \(a=\ddot q_d+K_d\dot e+K_p e+K_i\int e\,dt\). Con el modelo exacto, el error cumple \(\dddot e+K_d\ddot e+K_p\dot e+K_i e=0\). Con \(K_d=3\omega_n\), \(K_p=3\omega_n^2\) y \(K_i=\omega_n^3\), los tres polos quedan en \(-\omega_n\), porque el polinomio característico es \((s+\omega_n)^3\), sin sobrepico. La integral anula el error permanente de un desajuste lento. Para que no se acumule mientras el motor satura (windup), deja de integrar en esos pasos.
+
+\paragraph{Par calculado PID con red deseada.} La red recibe la referencia \((q_d,\dot q_d,\ddot q_d)\) en lugar de la medición. Así el ruido del sensor no entra en la prealimentación.
+
+\subsubsection{Resultados}
+
+\begin{table}[ht]
+\centering
+\caption{Monte Carlo de 100 robots. Errores en mm: error al soltar y error máximo de la punta.}
+\label{tab:montecarlo}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Controlador & Éxito & Al soltar: med.\ / p95 & Máx.\ de la punta: med.\ / p95 & Satur.\ máx. \\
+\midrule
+PD + G & 0\,\% & 25,2 / 46,0 & 99,8 / 111,7 & 0\,\% \\
+Par calculado & 0\,\% & 41,6 / 62,9 & 57,3 / 76,6 & 0\,\% \\
+Par calculado + red (IA B) & 24\,\% & 10,6 / 24,1 & 17,5 / 60,6 & 25\,\% \\
+Par calculado PID & \textbf{100\,\%} & 0,74 / 1,30 & 8,9 / 14,2 & 0\,\% \\
+PID + red deseada & \textbf{100\,\%} & \textbf{0,27 / 0,50} & \textbf{1,7 / 3,8} & 0\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{f3_robustez_montecarlo}{0.95}{Monte Carlo de 100 robots: diagrama de cajas del error al soltar y tasa de éxito por controlador.}{fig:mc}
+
+El cuadro~\ref{tab:montecarlo} muestra que, sin integral, ningún controlador pasa del 24\,\% de éxito. Con integral, los dos llegan al 100\,\%. La red suma precisión: la mediana del error al soltar baja de 0,74 a 0,27~mm, y la del error máximo, de 8,9 a 1,7~mm.
+
+\paragraph{Sensibilidad al encoder.} Sobre la planta real, por controlador, error al soltar en mm y variación media del par por paso en N\,m:
+
+\begin{table}[ht]
+\centering
+\caption{Sensibilidad al ruido del encoder (error al soltar en mm / variación media del par por paso en N\,m).}
+\label{tab:sensor}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Controlador & \(\sigma=0^\circ\) & \(0{,}01^\circ\) & \(0{,}025^\circ\) (12 bits) & \(0{,}05^\circ\) \\
+\midrule
+PD + G & 24,59 / 0,002 & 24,58 / 0,050 & 24,57 / 0,125 & 24,54 / 0,249 \\
+Par calculado & 41,53 / 0,002 & 41,53 / 0,026 & 41,53 / 0,066 & 41,53 / 0,132 \\
+Par calculado + red & 0,61 / 0,002 & 0,54 / 0,055 & 0,44 / 0,120 & 0,25 / 0,225 \\
+Par calculado PID & 0,74 / 0,002 & 0,75 / 0,059 & 0,77 / 0,148 & 0,80 / 0,296 \\
+PID + red deseada & 0,06 / 0,002 & 0,05 / 0,059 & 0,05 / 0,148 & 0,05 / 0,297 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{f3_robustez_sensor}{0.95}{Precisión y sacudida del par frente al ruido del encoder.}{fig:sensor}
+
+\paragraph{Sensibilidad a \(\omega_n\).} Sobre la planta real con el encoder de 12 bits, mismas unidades:
+
+\begin{table}[ht]
+\centering
+\caption{Sensibilidad a \(\omega_n\).}
+\label{tab:wn}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Controlador & 25 rad/s & 40 rad/s & 60 rad/s \\
+\midrule
+PD + G & 90,96 / 0,074 & 24,57 / 0,125 & 12,43 / 0,200 \\
+Par calculado & 113,17 / 0,072 & 41,53 / 0,066 & 18,57 / 0,125 \\
+Par calculado + red & 2,20 / 0,125 & 0,44 / 0,120 & 0,11 / 0,112 \\
+Par calculado PID & 4,58 / 0,068 & 0,77 / 0,148 & 0,17 / 0,301 \\
+PID + red deseada & 0,05 / 0,068 & 0,05 / 0,148 & 0,07 / 0,301 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{La red sobre otro robot.} Aplicamos las leyes a la planta nominal, sin ruido, que no es el robot que la red aprendió. El cuadro~\ref{tab:otro} da el error al soltar y el error máximo.
+
+\begin{table}[ht]
+\centering
+\caption{Controladores sobre la planta nominal (error al soltar / error máximo, mm).}
+\label{tab:otro}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Par calculado & Par calculado + red & Par calculado PID & PID + red deseada \\
+\midrule
+3,32 / 4,41 & 41,70 / \textbf{159,84} & 0,07 / 0,98 & 0,97 / 11,84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Lectura de los resultados}
+
+\begin{enumerate}
+\item \textbf{Lo que limita la precisión es el modelo, no el sensor.} El ruido del encoder casi no mueve el error al soltar: la planta filtra. Lo que sí hace es sacudir el par que llega al motor, y esa sacudida crece con \(\omega_n\) y con \(K_d\).
+\item \textbf{La acción integral es la que da robustez.} Sin integral, ningún controlador pasa del 24\,\% de éxito. Con integral, los dos llegan al 100\,\%. La red suma precisión, pero sola no alcanza.
+\item \textbf{Una red identificada es de ese robot.} Aplicada a otro, el par calculado con red empeora mucho: 160~mm, contra 4,4~mm sin red. La integral limita el daño (12~mm), pero hay que volver a identificar la red si el robot cambia, por ejemplo al cambiar la rigidez.
+\item \textbf{\(\omega_n=40\)~rad/s se sostiene.} Con la red y la integral, \(\omega_n=25\)~rad/s da la misma precisión (0,05~mm) con la mitad de sacudida en el par (0,068 contra 0,148~N\,m por paso). Lo medimos solo sobre la planta real, no en el Monte Carlo.
+\item \textbf{Al alimentar la red con la referencia, el ruido deja de entrar por la prealimentación.} Sobre la planta real, la sacudida del par baja de 0,118 a 0,067~N\,m por paso. Con integral, la sacudida la domina \(K_d=3\omega_n\).
+\end{enumerate}
+
+\subsection{Demostración en simulación}
+
+El script \texttt{python/demo.py} anima dos brazos lado a lado sobre la planta real, con la carga y el encoder de 12 bits: PD + G contra el par calculado PID con red deseada. La pieza reposa en A, viaja con la pinza y queda donde la pinza la soltó. En el video, con PD + G la pieza cae a 21,9~mm de B (la punta suelta con 24,6~mm de error) y con el PID y la red cae sobre B (0,06~mm). Los archivos son \texttt{trabajo-final/demo/pick\_and\_place.mp4} y \texttt{pick\_and\_place.gif}. La figura~\ref{fig:demo} es un cuadro del video.
+
+Para mostrar en vivo en MATLAB Online hay una versión, \texttt{matlab/demo\_pick\_and\_place.m}, que compara PD + G con el par calculado de la fase 2. La red y el PID solo están en Python.
+
+\fig{demo_t75}{0.95}{Cuadro del video de la demostración en \(t=7{,}5\)~s. A la izquierda, PD + G; a la derecha, par calculado PID con red deseada. La pieza roja ya está sobre B en el segundo caso.}{fig:demo}
+
+\section{Opinión personal}
+
+La decisión que más discutimos fue el centro de masa. El artículo usa uno en \(M\) y otro en \(G\), y copiar sus ecuaciones era lo más corto. Pero con esos valores el centro de masa cae fuera del eslabón o en la punta, y la dinámica deja de ser la de un cuerpo físico. Preferimos un modelo de forma cerrada con el centro de masa medido desde la articulación anterior, el mismo en \(D\) y en \(G\). Después comprobamos que el álgebra del artículo es la nuestra con su centro de masa, y eso nos dio la seguridad de que la diferencia estaba en la masa y no en el método. Publicar una ecuación no la vuelve utilizable: hay que comprobarla.
+
+Para las ganancias queríamos un número con una razón. Elegimos \(\omega_n=40\)~rad/s porque es el menor valor del barrido con el que el par calculado nominal deja la punta bajo 5~mm sin conocer la carga. Más bajo, el error de seguimiento pasa del límite. Más alto, el par no mejora y el ruido del sensor pesa más. En la evaluación, \(\omega_n=25\)~rad/s resultó mejor para el motor en la planta real. Lo dejamos anotado como ajuste posible y no lo adoptamos, porque no lo medimos sobre los 100 robots.
+
+En la IA B decidimos aprender el residuo y no el modelo completo. El residuo es pequeño, con 0,38 a 0,57~N\,m de dispersión, y la red lo predice con 0,005 a 0,008~N\,m. El modelo analítico sigue haciendo el trabajo grueso y conserva sus propiedades, como la antisimetría. La red solo corrige lo que el modelo no sabe. El costo es que la red es de ese robot, y la evaluación lo mostró: aplicada a otro, empeoró el error a 160~mm.
+
+La acción integral la agregamos después del estudio de robustez, no antes. El diseño original era par calculado más red, y con 100 robots solo el 24\,\% completaba la tarea. Eso nos obligó a mirar por qué: la rigidez de la realimentación en la articulación 3, de unos 4,8~N\,m/rad, no aguanta una variación del 20\,\% en \(k\). La integral lo resolvió. También nos enseñó que el diseño debe probarse sobre muchos robots, no sobre el que se identificó.
+
+La compensación deseada nos pareció la decisión más barata de la evaluación. La red recibe la referencia en lugar de la medición, y el ruido deja de entrar por la prealimentación. No hubo que reentrenar nada y la sacudida del par bajó de 0,118 a 0,067~N\,m por paso. Quedó como el controlador final.
+
+Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño. Y la planta real de la IA B es un escenario que elegimos, no una medición.
+
+\section{Conclusiones}
+
+\begin{itemize}
+\item El modelo dinámico de forma cerrada, programado en MATLAB y en Python, coincide con el simbólico y cumple las propiedades físicas: \(\dot D-2C\) antisimétrica, energía conservada sin amortiguamiento y decreciente con él. El par inverso del movimiento del paper devuelve la referencia.
+\item El artículo usa dos centros de masa distintos para el mismo eslabón. Su álgebra coincide con la nuestra, cambiando solo ese dato, con diferencias del orden de \(10^{-15}\). Además, el Apéndice A trae erratas en (A1), (A4) y (A8). No se puede comparar el ensayo dinámico número a número porque el artículo no publica sus curvas medidas.
+\item Sobre la planta nominal con carga, el par calculado baja el error máximo de la punta de 64,43 a 4,41~mm con \(\omega_n=40\)~rad/s, sin sobrepico y sin saturar.
+\item La red de la inversa tiene un error de la punta de 3,96~mm de media. No reemplaza a la inversa geométrica, pero como semilla de DLS reduce las iteraciones de 28,5 a 10,2 y las fallas de 232 a 38.
+\item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
+\item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
+\end{itemize}
+
+\paragraph{Limitaciones.}
+\begin{itemize}
+\item El modelo es rígido, con un resorte y un amortiguador concentrados por articulación. No es el modelo flexible completo del artículo.
+\item El artículo no permite verificar el modelo dinámico contra datos medidos, y sus dos centros de masa son inconsistentes entre sí.
+\item La red falla fuera de su región de entrenamiento.
+\item Una red identificada es de ese robot: sobre otro, el par calculado con red llega a 160~mm de error. Hay que volver a identificarla si cambia la rigidez.
+\item El sensor ofrece un compromiso: más ganancia da más precisión, pero también más sacudida del par. La observación de \(\omega_n=25\)~rad/s se midió solo sobre la planta real.
+\item Las tolerancias del Monte Carlo, el encoder de 12 bits, el límite de 5~N\,m y la planta real de la IA B son supuestos nuestros, no datos del artículo. Todo es simulación.
+\end{itemize}
+
+\section{Recomendaciones}
+
+\begin{enumerate}
+\item Medir los centros de masa del banco, o pedirlos a los autores, antes de volver a usar el modelo dinámico del artículo.
+\item Publicar las curvas medidas del ensayo dinámico. Sin ellas, la verificación solo puede hacerse contra los errores promedio.
+\item Reidentificar la red cuando cambie la rigidez, que es la variable de diseño de este robot. Una opción es reentrenar con rigideces sorteadas, para que la red pueda leerla de la entrada.
+\item Ampliar la región de entrenamiento más allá del borde de \(q_2\), o limitar la compensación cerca de ese borde.
+\item Probar \(\omega_n=25\)~rad/s en el Monte Carlo antes de decidir un cambio, porque reduce la sacudida del par a la mitad.
+\item Pasar de la simulación al banco con las ganancias y el límite de par que permitan los motores reales.
+\end{enumerate}
+
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{list}{}{\leftmargin=1.5em\itemindent=-1.5em\itemsep=0.5em}
+\item Barrientos, A., Peñín, L. F., Balaguer, C. y Aracil, R. (2007). \emph{Fundamentos de robótica} (2.ª ed.). McGraw-Hill.
+\item Craig, J. J. (2006). \emph{Robótica} (3.ª ed.). Pearson Educación.
+\item Denavit, J. y Hartenberg, R. S. (1955). A kinematic notation for lower-pair mechanisms based on matrices. \emph{Journal of Applied Mechanics, 22}(2), 215--221.
+\item Duka, A.-V. (2014). Neural network based inverse kinematics solution for trajectory tracking of a robotic arm. \emph{Procedia Technology, 12}, 20--27. \url{https://doi.org/10.1016/j.protcy.2013.12.451}
+\item Glorot, X. y Bengio, Y. (2010). Understanding the difficulty of training deep feedforward neural networks. En \emph{Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics} (pp. 249--256). PMLR. \url{https://proceedings.mlr.press/v9/glorot10a.html}
+\item Kelly, R. y Santibáñez, V. (2003). \emph{Control de movimiento de robots manipuladores}. Pearson Prentice Hall.
+\item Kingma, D. P. y Ba, J. (2015). Adam: A method for stochastic optimization. \emph{3rd International Conference on Learning Representations (ICLR 2015)}. \url{https://arxiv.org/abs/1412.6980}
+\item Nakamura, Y. y Hanafusa, H. (1986). Inverse kinematic solutions with singularity robustness for robot manipulator control. \emph{Journal of Dynamic Systems, Measurement, and Control, 108}(3), 163--171. \url{https://doi.org/10.1115/1.3143764}
+\item Ramzy, M. R., Hammad, S. y Maged, S. A. (2024). Kinematic and dynamic modeling of 3DOF variable stiffness links manipulator with experimental validation. \emph{Applied Sciences, 14}(12), 5285. \url{https://doi.org/10.3390/app14125285}
+\item Reyes Vásquez, W. D. (2026). \emph{Robótica y sistemas autónomos: material de clase} [Diapositivas y scripts de MATLAB]. Universidad Nacional de Ingeniería.
+\item Sadegh, N. y Horowitz, R. (1990). An exponentially stable adaptive control law for robot manipulators. \emph{IEEE Transactions on Robotics and Automation, 6}(4), 491--496. \url{https://doi.org/10.1109/70.59360}
+\item Siciliano, B., Sciavicco, L., Villani, L. y Oriolo, G. (2009). \emph{Robotics: Modelling, planning and control}. Springer. \url{https://doi.org/10.1007/978-1-84628-642-1}
+\item Spong, M. W., Hutchinson, S. y Vidyasagar, M. (2006). \emph{Robot modeling and control}. John Wiley \& Sons.
+\item Wampler, C. W. (1986). Manipulator inverse kinematic solutions based on vector formulations and damped least-squares methods. \emph{IEEE Transactions on Systems, Man, and Cybernetics, 16}(1), 93--101. \url{https://doi.org/10.1109/TSMC.1986.289285}
+\item Yoshikawa, T. (1985). Manipulability of robotic mechanisms. \emph{The International Journal of Robotics Research, 4}(2), 3--9. \url{https://doi.org/10.1177/027836498500400201}
+\end{list}
+
+\appendix
+\section{Anexos}
+
+\subsection{Supuestos}
+\label{sec:supuestos}
+
+\begin{itemize}
+\item \(k\) en N\,m/rad y \(c\) en N\,m\,s/rad. El artículo no imprime las unidades. La rigidez la midieron ellos; el amortiguamiento lo suponen.
+\item \(g=9{,}81\)~m/s\(^2\). La Tabla~2 no trae la gravedad.
+\item \(l_2=0{,}29\)~m, el valor publicado. El parcial mostró que la columna teórica de la Tabla~3 sale con unos 0,295~m.
+\item Centro de masa del eslabón 1: \(Y_1\) es la altura y \(Z_1\) el desplazamiento al costado. El artículo no nombra esos ejes.
+\item El reposo de los resortes es \(q=0\), como en la ecuación (15).
+\item Duración del movimiento del paper: 2~s. El artículo no la da.
+\item Modelo rígido con un resorte y un amortiguador concentrados por articulación. No es el modelo flexible completo del artículo.
+\item Par máximo de \(\pm 5\)~N\,m por motor, 1,5 veces el máximo nominal de la tarea (3,39~N\,m). El artículo no da los motores.
+\item En el control nominal se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1~kHz. La evaluación agrega el sensor (encoder de 12 bits, velocidad filtrada, 1~ms de retardo) y mide su efecto.
+\item Las tolerancias del Monte Carlo (\(\pm 10\)\,\% en masas e inercias, \(\pm 20\)\,\% en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del artículo.
+\item La carga es una masa puntual de 0,04~kg en la punta. El desajuste de la planta real (rigidez \(\times 0{,}7\), amortiguamiento \(\times 1{,}4\), fricción de 0,05~N\,m) es un escenario elegido para la IA B, no una medición.
+\end{itemize}
+
+\subsection{Cómo reproducir los resultados}
+
+Desde la raíz del repositorio:
+\begin{itemize}
+\item Pruebas: \texttt{python -m unittest discover -s trabajo-final/python -v}.
+\item Control: \texttt{python trabajo-final/python/fase2\_control.py}.
+\item IA A: \texttt{python trabajo-final/python/fase2\_ik\_red.py}.
+\item IA B: \texttt{python trabajo-final/python/fase2\_identificacion.py}.
+\item Monte Carlo: \texttt{python trabajo-final/python/fase3\_robustez.py} (535 simulaciones en paralelo; de 5 a 35 minutos según los núcleos libres).
+\item Demostración: \texttt{python trabajo-final/python/demo.py}.
+\end{itemize}
+En MATLAB Online, \texttt{simular\_fase1} y \texttt{simular\_fase2\_control}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
+
+\subsection{Figuras adicionales}
+
+\fig{f2_04_error_punta}{0.72}{Error de la punta en la tarea, PD + G y par calculado (MATLAB Online).}{fig:errpunta}
+
+\fig{f1_02_respuesta_libre}{0.72}{Respuesta libre del modelo con el amortiguador de la Tabla~2 (MATLAB Online, \texttt{simular\_fase1}).}{fig:libre}
+
+\fig{f1_03_movimiento_paper}{0.72}{Movimiento articular del ensayo del paper con una quíntica de 2~s (MATLAB Online).}{fig:mpaper}
+
+\fig{f1_04_punta_paper}{0.72}{Trayectoria de la punta en el movimiento del ensayo del paper (MATLAB Online).}{fig:ppaper}
+
+\fig{f2_ik_mapa_error}{0.62}{Error de la punta de la red de la inversa en el plano (\(\rho,z\)) del espacio de trabajo, con \(\rho\) el alcance horizontal.}{fig:ikmapa}
+
+\end{document}

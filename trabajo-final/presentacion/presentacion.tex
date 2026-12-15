@@ -1,0 +1,375 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\graphicspath{{figuras/}{../python/figuras/}{../matlab/figuras/}}
+
+\definecolor{unirojo}{HTML}{8E1B1B}
+\definecolor{unioscuro}{HTML}{121212}
+\definecolor{unitinta}{HTML}{F6F1EE}
+\definecolor{unigris}{HTML}{5E5956}
+\definecolor{univerde}{HTML}{1F6B45}
+
+\usefonttheme{professionalfonts}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamercolor{frametitle}{fg=unioscuro}
+\setbeamercolor{normal text}{fg=unioscuro,bg=white}
+\setbeamercolor{structure}{fg=unirojo}
+\setbeamercolor{block title}{fg=white,bg=unirojo}
+\setbeamercolor{block body}{fg=unioscuro,bg=unitinta}
+\setbeamercolor{block title alerted}{fg=white,bg=unigris}
+\setbeamercolor{block body alerted}{fg=unioscuro,bg=unitinta}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.15em}%
+  \insertframetitle\par
+  \vspace{0.12em}%
+  {\color{unirojo}\rule{\textwidth}{1.15pt}}\par
+  \vspace{0.15em}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,leftskip=0.7em,rightskip=0.7em]{footline}%
+      \usebeamerfont{footline}\color{unigris}%
+      Trabajo final \hfill \insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}}%
+}
+
+\newcommand{\figura}[2]{%
+  \begin{center}
+    \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{#1}
+  \end{center}
+  \vspace{-0.55em}
+  {\footnotesize\color{unigris} #2\par}%
+}
+
+\newcommand{\pedido}[2]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.55em,center]{block body}%
+    {\normalsize\bfseries\color{unirojo} #1}\\[0.25em]
+    {\small #2}%
+  \end{beamercolorbox}%
+}
+
+
+\newcommand{\cifra}[2]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.5em,center]{block body}%
+    {\Huge\bfseries\color{unirojo} #1}\\[0.2em]
+    {\small #2}%
+  \end{beamercolorbox}%
+}
+\newcommand{\figuraa}[3]{%
+  \begin{center}
+    \includegraphics[width=\textwidth,height=#3\textheight,keepaspectratio]{#1}
+  \end{center}
+  \vspace{-0.5em}
+  {\footnotesize\color{unigris} #2\par}%
+}
+\setbeamertemplate{itemize items}[circle]
+\setbeamercolor{itemize item}{fg=unirojo}
+
+\begin{document}
+
+{
+\setbeamercolor{background canvas}{bg=unioscuro}
+\begin{frame}[plain]
+\color{white}
+\vspace{0.35cm}
+\begin{columns}[c]
+\begin{column}{0.24\textwidth}
+\centering
+\includegraphics[height=4.6cm]{escudo-uni.png}
+\end{column}
+\begin{column}{0.74\textwidth}
+{\color{white}%
+{\color{unirojo}\rule{3.2cm}{2.2pt}}\\[0.45em]
+{\large Universidad Nacional de Ingeniería}\\[0.15em]
+{\normalsize Maestría en Inteligencia Artificial}\\[0.9em]
+{\LARGE\bfseries Trabajo Final}\\[0.35em]
+{\Large Pick and place con un brazo de rigidez variable}\\[0.25em]
+{\large Dinámica, control e inteligencia artificial}\\[0.7em]
+{\small\color{white!65} Ramzy, Hammad y Maged (2024), simulado en MATLAB y Python}}
+\end{column}
+\end{columns}
+
+\vspace{0.85cm}
+{\footnotesize\color{white}
+\begin{tabular}{@{}ll@{}}
+Koc Góngora, Luis Enrique & Mancilla Antay, Alex Felipe \\
+Meléndez García, Herbert Antonio & Paitan Cano, Dennis Jack \\
+Gutierrez Vilca, Adrian Jesus & Dávila Anaya, Nicolás Sebastián \\
+\end{tabular}}\\[0.7em]
+{\footnotesize\color{white!75} Robótica y sistemas autónomos}\\[0.25em]
+{\footnotesize\color{white!75} Ing.\ Wilson Dennis Reyes Vásquez \quad 2026-2}
+\end{frame}
+}
+
+\begin{frame}{Planteamiento del problema}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\pedido{La tarea}{Tomar una pieza en A, pasar por encima de un obstáculo y soltarla en B.}
+\vspace{0.5em}
+\pedido{El robot}{Brazo de 3 grados de libertad con rigidez variable (Ramzy et al., 2024).}
+\end{column}
+\begin{column}{0.48\textwidth}
+\pedido{Lo que se pide}{Que el resultado coincida con el artículo, que siga la trayectoria y que llegue al objetivo sin pasarse.}
+\vspace{0.5em}
+\pedido{Lo que añadimos}{Redes neuronales entrenadas con datos del modelo dinámico.}
+\end{column}
+\end{columns}
+\vspace{0.8em}
+{\small Objetivo: soltar la pieza a menos de 5 mm de B, sin tocar el obstáculo, aun con un robot distinto del modelado.}
+\end{frame}
+
+\begin{frame}{Modelado dinámico en forma cerrada}
+\vspace{0.2em}
+\begin{center}
+\(\tau = D(q)\,\ddot q + C(q,\dot q)\,\dot q + G(q) + k\,q + c\,\dot q\)
+\end{center}
+\vspace{0.5em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Lagrange simplificado}
+\(D\), \(C\), \(G\) en forma cerrada, sin Symbolic Math Toolbox. Simula rápido y genera datos para la IA.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Comprobaciones}
+\(\dot D - 2C\) antisimétrica: \(10^{-16}\)\\
+Energía conservada sin amortiguamiento\\
+MATLAB y Python dan lo mismo
+\end{block}
+\end{column}
+\end{columns}
+\vspace{0.6em}
+{\small Parámetros de la Tabla 2 del artículo. Resorte \(k\) y amortiguador \(c\) concentrados en cada articulación.}
+\end{frame}
+
+\begin{frame}{Verificación contra el artículo}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Eslabón 2 & Eslabón 3 \\
+\midrule
+Centro de masa en \(M\) (Apéndice A) & 0,447 m & 0,365 m \\
+Centro de masa en \(G\) (ecuación 22) & 0,29 m & 0,24 m \\
+\textbf{Este modelo} & \textbf{0,157 m} & \textbf{0,125 m} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.5em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\cifra{2}{centros de masa distintos para un mismo eslabón en el artículo}
+\end{column}
+\begin{column}{0.48\textwidth}
+\cifra{\(<10^{-15}\)}{diferencia con el álgebra del artículo usando su centro de masa}
+\end{column}
+\end{columns}
+\vspace{0.5em}
+{\small Erratas del Apéndice A en (A1), (A4) y (A8). En el movimiento del ensayo, \(\max|\tau_{\text{propio}}-\tau_{\text{paper}}|=(0{,}077;\,0{,}581;\,0{,}220)\) N$\cdot$m.}
+\end{frame}
+
+\begin{frame}{Tarea y planificación de la trayectoria}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\figuraa{f2_02_punta_3d.png}{Trayectoria de la punta; referencia en línea discontinua.}{0.68}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}
+\item Home, sobre A, A, sobre A, sobre B, B, sobre B, home
+\item Quínticas articulares con velocidad y aceleración nulas en los extremos
+\item Traslado a \(z=0{,}22\) m; el obstáculo llega a 0,15 m
+\item Duración: 8,5 s; carga de 0,04 kg
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dos controladores sobre el mismo modelo}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{PD + gravedad}
+\(\tau = K_p e + K_d \dot e + G + k\,q\)\\[0.3em]
+Lyapunov: \(\dot V = -\dot q^{T}(K_d+c)\,\dot q \le 0\)\\[0.3em]
+Garantiza regulación, no seguimiento.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Par calculado}
+\(\tau = D(\ddot q_d + K_d \dot e + K_p e) + C\dot q + G + k\,q + c\,\dot q\)\\[0.3em]
+Con el modelo exacto: \(\ddot e + K_d \dot e + K_p e = 0\)\\[0.3em]
+Error lineal y desacoplado.
+\end{block}
+\end{column}
+\end{columns}
+\vspace{0.7em}
+{\small Lazo digital a 1 kHz, par saturado a \(\pm 5\) N$\cdot$m y retenedor de orden cero.}
+\end{frame}
+
+\begin{frame}{Criterio de ganancias: \(\omega_n = 40\) rad/s}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\(\omega_n\) (rad/s) & 15 & 25 & \textbf{40} & 60 & 80 \\
+\midrule
+Par calculado, error máx. (mm) & 30,3 & 11,2 & \textbf{4,4} & 2,0 & 1,1 \\
+PD + G, error máx. (mm) & 210,7 & 130,0 & \textbf{64,4} & 30,9 & 17,7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.7em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\cifra{40 rad/s}{la menor ganancia con error de la punta menor que 5 mm}
+\end{column}
+\begin{column}{0.48\textwidth}
+\cifra{157}{veces \(\omega_n/2\pi\) es el muestreo de 1 kHz}
+\end{column}
+\end{columns}
+\vspace{0.5em}
+{\small \(K_p=\omega_n^2\), \(K_d=2\zeta\omega_n\), \(\zeta=1\). El par máximo casi no cambia y nunca satura.}
+\end{frame}
+
+\begin{frame}{Resultados con la planta nominal}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Métrica & PD + G & Par calculado \\
+\midrule
+RMSE del error articular (°) & 2,45 & 0,32 \\
+Máx. error articular (°) & 10,03 & 0,99 \\
+RMSE del error de la punta (mm) & 23,99 & 2,59 \\
+Máx. error de la punta (mm) & 64,43 & 4,41 \\
+Error al soltar en B (mm) & 7,23 & 3,32 \\
+Tiempo saturado & 0 \% & 0 \% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.5em}
+{\small El par calculado sigue la trayectoria porque compensa inercia y Coriolis. Las tablas de MATLAB y Python coinciden.}
+\end{frame}
+
+\begin{frame}{IA A: una red que siembra la cinemática inversa}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\cifra{10,2}{iteraciones de DLS desde la red (28,5 desde \(q_{\text{home}}\))}
+\end{column}
+\begin{column}{0.32\textwidth}
+\cifra{38}{fallas desde la red (232 desde \(q_{\text{home}}\))}
+\end{column}
+\begin{column}{0.32\textwidth}
+\cifra{3,96 mm}{error medio de la red sola en la punta}
+\end{column}
+\end{columns}
+\vspace{0.7em}
+\begin{itemize}
+\item MLP 3-64-64-3 con 20\,000 puntos de la rama codo abajo
+\item La red sola no basta para agarrar; sirve de semilla de DLS
+\item Las 38 fallas tienen el codo casi extendido, cerca de una singularidad
+\end{itemize}
+\end{frame}
+
+\begin{frame}{IA B: la red aprende lo que el modelo no sabe}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\figuraa{f2_id_error_tarea.png}{Error de la punta sobre la planta real; sombra: con carga.}{0.55}
+\end{column}
+\begin{column}{0.44\textwidth}
+\cifra{56,6 \(\to\) 0,95 mm}{error máximo del par calculado sin y con la red}
+\vspace{0.5em}
+{\small MLP 10-64-64-3 que aprende \(\Delta\tau=\tau_{\text{real}}-\tau_{\text{nominal}}\) y se suma como prealimentación.}
+\end{column}
+\end{columns}
+\vspace{0.4em}
+{\small Planta real: \(k\times0{,}7\), \(c\times1{,}4\) y fricción de Coulomb. Con carga de 0,06 kg: 2,23 mm; en el movimiento del artículo: 11,93 mm.}
+\end{frame}
+
+\begin{frame}{Estudio de robustez: 100 robots distintos}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{itemize}
+\item Masas e inercias: \(\pm10\) \%
+\item Rigidez y amortiguamiento: \(\pm20\) \%
+\item Fricción de Coulomb: 0,02 a 0,08 N$\cdot$m
+\item Carga: 0 a 0,08 kg
+\item Encoder de 12 bits, velocidad filtrada, retardo de 1 ms
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Agarre exitoso}
+Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que 5 \%.
+\end{block}
+\end{column}
+\end{columns}
+\vspace{0.6em}
+{\small Dos controladores nuevos: par calculado PID (con integral) y PID con la red alimentada por la referencia, no por la medición.}
+\end{frame}
+
+\begin{frame}{Resultados de robustez}
+\figuraa{f3_robustez_montecarlo.png}{Monte Carlo de 100 robots. Éxito: PD + G 0 \%, par calculado 0 \%, con red 24 \%, PID 100 \%, PID + red deseada 100 \%.}{0.6}
+\end{frame}
+
+\begin{frame}{Hallazgos principales}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\pedido{El modelo limita}{El ruido del encoder casi no mueve el error al soltar.}
+\end{column}
+\begin{column}{0.32\textwidth}
+\pedido{La integral da robustez}{Sin ella, máximo 24 \%; con ella, 100 \%.}
+\end{column}
+\begin{column}{0.32\textwidth}
+\pedido{La red es de su robot}{En otro robot: 160 mm, contra 4,4 mm sin red.}
+\end{column}
+\end{columns}
+\vspace{0.8em}
+{\small Con integral y red deseada, \(\omega_n=25\) da 0,05 mm con la mitad de sacudida en el par (0,068 contra 0,148 N$\cdot$m por paso). Se midió sólo sobre la planta real.}
+\end{frame}
+
+\begin{frame}{Demostración en simulación}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\linewidth]{demo_t4.png}\\
+{\scriptsize\color{unigris} t = 4 s, con la pieza en la pinza}
+\end{column}
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\linewidth]{demo_t75.png}\\
+{\scriptsize\color{unigris} t = 7,5 s, pieza ya soltada}
+\end{column}
+\end{columns}
+\vspace{0.4em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\pedido{PD + G: 21,9 mm}{la pieza cae lejos de B}
+\end{column}
+\begin{column}{0.48\textwidth}
+\pedido{PID + red deseada: 0,06 mm}{la pieza cae sobre B}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+\begin{itemize}
+\setlength{\itemsep}{0.45em}
+\item El modelo dinámico en forma cerrada coincide con el álgebra del artículo; el artículo usa dos centros de masa para un mismo eslabón.
+\item El par calculado con \(\omega_n=40\) rad/s sigue la trayectoria: 4,4 mm de error máximo sobre la planta nominal.
+\item La red inversa reduce las iteraciones de DLS y las fallas; la red de residuo lleva 56,6 mm a 0,95 mm.
+\item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%.
+\item Límite: una red identificada pertenece a su robot y se reentrena si el robot cambia.
+\end{itemize}
+\vspace{0.8em}
+\begin{center}{\large\bfseries\color{unirojo} Gracias. Preguntas.}\end{center}
+\end{frame}
+
+\end{document}
