@@ -2,7 +2,7 @@
 
 Sigue `presentacion.pdf`. Quince láminas. Tiempo hablado: 12 min 40 s (760 s) más la demostración de unos 2 min (la lámina 14 incluye el video), unos 15 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
 
-La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo.
+La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo. Para prepararlas, ver [guia-de-estudio.md](guia-de-estudio.md).
 
 Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (demostración, 120 s), 15 (50 s). Suma: 760 s hablados más 120 s de demostración.
 
