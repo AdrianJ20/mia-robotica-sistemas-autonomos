@@ -4,7 +4,7 @@ Esta guía lleva paso a paso desde bajar los archivos hasta comprobar que MATLAB
 
 Tiempo: unos 15 minutos la primera vez.
 
-Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2 y reusa la misma carpeta.
+Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2 y la sección 9 la demo animada; las dos reusan la misma carpeta.
 
 ## 1. Qué hace falta
 
@@ -287,3 +287,32 @@ Si el par en reposo sale `1.2`, `2.854`, `-2.22`, es la versión vieja del archi
 7. Baja `salida_fase2.txt` y los cuatro PNG como en la sección 6, y déjalos en `trabajo-final/matlab/salida-fase2.md` y `trabajo-final/matlab/figuras/`.
 
 Las dos redes neuronales (la inversa y la identificación de la dinámica) sólo están en Python: ver `LEEME.md`, sección «Correr la fase 2».
+
+## 9. La demo animada
+
+`demo_pick_and_place` anima los dos brazos lado a lado, con PD + gravedad y con par calculado, sobre la tarea con la carga. Es la demo para mostrar en vivo en la exposición.
+
+1. Tienen que estar en `final` los dieciocho `.m` de las secciones 3 y 8.
+2. Sube `demo_pick_and_place.m`, que está en `trabajo-final/matlab/`.
+3. Ejecuta:
+
+   ```matlab
+   demo_pick_and_place
+   ```
+
+   Primero simula los dos controladores (unos segundos) y después se abre una figura con los dos brazos. La animación dura 8,5 s. La pieza roja reposa en A, viaja con la pinza y queda donde la pinza la soltó. El título de cada brazo muestra el tiempo y el error de la punta.
+4. Al terminar, la ventana de comandos tiene que mostrar:
+
+   ```text
+   PD + G         pieza a 5.8 mm de B
+   Par calculado  pieza a 1.9 mm de B
+   ```
+
+**Opciones**, al principio del archivo:
+
+- `velocidad = 0.5` la pasa en cámara lenta.
+- `guardar = true` escribe `demo_pick_and_place.avi` en vez de mostrarla en tiempo real. Usa Motion JPEG, que sí funciona en MATLAB Online. Bájalo como en la sección 6.
+
+Si la animación se ve a saltos en el navegador, es MATLAB Online dibujando. Usa `guardar = true` y muestra el video.
+
+La versión en Python (`python/demo.py`) muestra además el controlador con acción integral y la red, sobre la planta con desajuste y con ruido de sensores. Ya está renderizada en `trabajo-final/demo/pick_and_place.mp4`.

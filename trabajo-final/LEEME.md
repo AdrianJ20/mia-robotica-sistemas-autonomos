@@ -1,6 +1,6 @@
 # Trabajo final — desarrollo
 
-Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales.
+Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada.
 
 ## Fase 1: modelo dinámico
 
@@ -180,6 +180,105 @@ python trabajo-final/python/fase2_identificacion.py
 
 Las dos últimas entrenan las redes con semilla fija (1–4 min cada una) y regeneran `python/modelos/`, `python/resultados/` y `python/figuras/`. El control también corre en MATLAB: ver `MANUAL-MATLAB.md`.
 
+## Fase 3: evaluación de robustez y demo
+
+### Planteamiento
+
+La IA B mejora el par calculado sobre **un** robot: el que se identificó. Un robot real nunca es exactamente ese, porque tiene tolerancias de fabricación, la fricción cambia con el uso, la carga varía y los sensores miden con ruido. La fase 3 mide qué controlador sigue cumpliendo la tarea en esas condiciones.
+
+`python/robustez.py` sortea 100 robots alrededor de la planta real de la IA B:
+
+| Variable | Variación |
+| --- | --- |
+| Masa e inercia de cada eslabón | ±10 % (un factor por eslabón) |
+| Rigidez \(k\) y amortiguamiento \(c\) de cada articulación | ±20 % |
+| Fricción de Coulomb | 0,02 a 0,08 N·m |
+| Carga | 0 a 0,08 kg |
+| Encoder | 12 bits: ruido de σ = 0,025° (0,088°/√12) |
+| Velocidad | Diferencias de la posición medida, con un pasa bajos de 20 Hz |
+| Retardo | 1 ms entre la medición y el par |
+
+Un agarre es **exitoso** si la punta suelta la pieza a menos de 5 mm de B, nunca entra al obstáculo y el par no satura más del 5 % del tiempo. La red se usa tal como salió de la fase 2, sin reentrenar.
+
+### Dos controladores nuevos
+
+Una prueba previa con 5 robots mostró dos debilidades del par calculado con la red de la fase 2:
+
+- **La red no tolera que cambie la rigidez.** Un ±20 % en \(k\) son unos 0,3 N·m que nadie compensa. La realimentación del par calculado actúa en aceleración, así que su rigidez efectiva en la articulación 3 es apenas \(K_p D_{33} \approx 4{,}8\) N·m/rad: el error sube de 0,2 mm a 13 mm. Es un problema serio porque el robot del paper es, justamente, de rigidez variable.
+- **La red amplifica el ruido**, porque recibe la velocidad medida: su término de fricción, \(\tanh(\dot q / 0{,}01)\), cambia de signo con el ruido.
+
+Por eso se evaluaron dos controladores más:
+
+**Par calculado PID.** Agrega acción integral (el PID no lineal de la semana 10): \(a = \ddot q_d + K_d \dot e + K_p e + K_i \int e\,dt\). Con el modelo exacto, el error cumple \(\dddot e + K_d \ddot e + K_p \dot e + K_i e = 0\). Con \(K_d = 3\omega_n\), \(K_p = 3\omega_n^2\) y \(K_i = \omega_n^3\), los tres polos quedan en \(-\omega_n\) (de \((s + \omega_n)^3\)), sin sobrepico. La integral anula el error permanente de un desajuste lento. Para que no se acumule mientras el motor satura (windup), deja de integrar en esos pasos (`control.ley_par_calculado_pid`).
+
+**Par calculado PID + red deseada.** La red recibe la referencia \((q_d, \dot q_d, \ddot q_d)\) en lugar de la medición (`identificacion.compensacion_deseada`). Así el ruido del sensor no entra en la prealimentación.
+
+### Resultados
+
+Monte Carlo de 100 robots (`python/fase3_robustez.py`):
+
+| Controlador | Éxito | Error al soltar: mediana / p95 (mm) | Error máximo de la punta: mediana / p95 (mm) | Saturación máxima |
+| --- | --- | --- | --- | --- |
+| PD + G | 0 % | 25,2 / 46,0 | 99,8 / 111,7 | 0 % |
+| Par calculado | 0 % | 41,6 / 62,9 | 57,3 / 76,6 | 0 % |
+| Par calculado + red (fase 2) | 24 % | 10,6 / 24,1 | 17,5 / 60,6 | 25 % |
+| Par calculado PID | **100 %** | 0,74 / 1,30 | 8,9 / 14,2 | 0 % |
+| **Par calculado PID + red deseada** | **100 %** | **0,27 / 0,50** | **1,7 / 3,8** | 0 % |
+
+Sensibilidad al encoder, sobre la planta real (error al soltar en mm / variación media del par por paso en N·m):
+
+| Controlador | σ = 0° | 0,01° | 0,025° (12 bits) | 0,05° |
+| --- | --- | --- | --- | --- |
+| PD + G | 24,59 / 0,002 | 24,58 / 0,050 | 24,57 / 0,125 | 24,54 / 0,249 |
+| Par calculado | 41,53 / 0,002 | 41,53 / 0,026 | 41,53 / 0,066 | 41,53 / 0,132 |
+| Par calculado + red | 0,61 / 0,002 | 0,54 / 0,055 | 0,44 / 0,120 | 0,25 / 0,225 |
+| Par calculado PID | 0,74 / 0,002 | 0,75 / 0,059 | 0,77 / 0,148 | 0,80 / 0,296 |
+| Par calculado PID + red deseada | 0,06 / 0,002 | 0,05 / 0,059 | 0,05 / 0,148 | 0,05 / 0,297 |
+
+Sensibilidad a \(\omega_n\), sobre la planta real con el encoder de 12 bits (mismas unidades):
+
+| Controlador | 25 rad/s | 40 rad/s | 60 rad/s |
+| --- | --- | --- | --- |
+| PD + G | 90,96 / 0,074 | 24,57 / 0,125 | 12,43 / 0,200 |
+| Par calculado | 113,17 / 0,072 | 41,53 / 0,066 | 18,57 / 0,125 |
+| Par calculado + red | 2,20 / 0,125 | 0,44 / 0,120 | 0,11 / 0,112 |
+| Par calculado PID | 4,58 / 0,068 | 0,77 / 0,148 | 0,17 / 0,301 |
+| Par calculado PID + red deseada | 0,05 / 0,068 | 0,05 / 0,148 | 0,07 / 0,301 |
+
+La red sobre **otro** robot (la planta nominal, sin ruido), error al soltar / error máximo en mm:
+
+| Par calculado | Par calculado + red | Par calculado PID | Par calculado PID + red deseada |
+| --- | --- | --- | --- |
+| 3,32 / 4,41 | 41,70 / **159,84** | 0,07 / 0,98 | 0,97 / 11,84 |
+
+### Conclusiones
+
+1. **Lo que limita la precisión es el modelo, no el sensor.** El ruido del encoder casi no mueve el error al soltar: la planta filtra. Lo que sí hace es sacudir el par que llega al motor, y esa sacudida crece con \(\omega_n\) y con \(K_d\).
+2. **La acción integral es la que da robustez.** Sin integral, ningún controlador pasa del 24 % de éxito; con integral, los dos llegan al 100 %. La red suma precisión (mediana de 0,74 a 0,27 mm al soltar, y de 8,9 a 1,7 mm de error máximo), pero sola no alcanza.
+3. **Una red identificada es de ese robot.** Aplicada a otro, el par calculado + red empeora mucho: 160 mm, contra 4,4 mm sin red. La integral limita el daño (12 mm), pero la red hay que volver a identificarla si el robot cambia (por ejemplo, al cambiar la rigidez).
+4. **\(\omega_n = 40\) rad/s se sostiene.** Con la red y la integral, \(\omega_n = 25\) da la misma precisión (0,05 mm) con la mitad de sacudida en el par (0,068 contra 0,148 N·m por paso). Esto se midió sólo sobre la planta real, no en el Monte Carlo; queda como ajuste posible si el motor lo pide.
+5. **Al alimentar la red con la referencia, el ruido deja de entrar por la prealimentación.** Sobre la planta real, eso baja la sacudida del par de 0,118 a 0,067 N·m por paso. Con integral, la sacudida la domina \(K_d = 3\omega_n\).
+
+Figuras: `python/figuras/f3_robustez_montecarlo.png` (diagrama de cajas y tasa de éxito) y `python/figuras/f3_robustez_sensor.png` (precisión y sacudida del par frente al ruido).
+
+### Demo
+
+`python/demo.py` anima dos brazos lado a lado sobre la planta real, con la carga y el encoder de 12 bits: PD + G contra el par calculado PID + red deseada. La pieza reposa en A, viaja con la pinza y queda donde la pinza la soltó. En el video se ve que con PD + G la pieza cae a 21,9 mm de B (la punta suelta con 24,6 mm de error) y con el PID + red cae sobre B (0,06 mm). Salidas: `demo/pick_and_place.mp4` y `demo/pick_and_place.gif`.
+
+`matlab/demo_pick_and_place.m` es la versión para mostrar en vivo en MATLAB Online, con PD + G contra el par calculado de la fase 2. La red y el PID sólo están en Python. Ver `MANUAL-MATLAB.md`, sección 9.
+
+### Correr la fase 3
+
+```powershell
+python trabajo-final/python/fase3_robustez.py
+```
+
+```powershell
+python trabajo-final/python/demo.py
+```
+
+El primero corre 535 simulaciones en paralelo: en una máquina de escritorio tarda de 5 a 35 minutos, según los núcleos que tenga libres. El segundo renderiza el video y el GIF en unos minutos. Ambos necesitan `python/modelos/residuo.npz`, que genera `fase2_identificacion.py`.
+
 ## Supuestos
 
 - \(k\) en N·m/rad y \(c\) en N·m·s/rad. El paper no imprime las unidades. La rigidez la midieron ellos; el amortiguamiento lo suponen.
@@ -190,9 +289,10 @@ Las dos últimas entrenan las redes con semilla fija (1–4 min cada una) y rege
 - Duración del movimiento del paper: 2 s. El paper no la da.
 - Modelo rígido con un resorte y un amortiguador concentrados por articulación. No es el modelo flexible completo del paper.
 - Fase 2: par máximo de ±5 N·m por motor, 1,5 veces el máximo nominal de la tarea (3,39 N·m). El paper no da los motores.
-- Fase 2: se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1 kHz. Con sensores reales, \(\omega_n = 40\) rad/s amplificaría el ruido; la evaluación de robustez (fase 3) lo tiene que medir.
+- Fase 2: se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1 kHz. La fase 3 agrega el sensor (encoder de 12 bits, velocidad filtrada, 1 ms de retardo) y mide su efecto.
+- Fase 3: las tolerancias del Monte Carlo (±10 % en masas e inercias, ±20 % en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del paper.
 - Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
 
 ## Fases siguientes
 
-3. Evaluación de robustez, informe final, presentación y demo.
+Informe final y presentación.
