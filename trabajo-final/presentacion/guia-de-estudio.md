@@ -2,7 +2,7 @@
 
 El docente puede preguntarle a cualquier integrante, no solo a quien expuso la lámina. Esta guía tiene dos partes:
 
-1. **Lo que todos deben saber.** Cinco ideas y diez cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
+1. **Lo que todos deben saber.** Cinco ideas y once cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
 2. **Una sección por integrante**, con sus láminas del [libreto](libreto.md), lo que debe poder explicar con sus palabras, las preguntas probables con una respuesta corta y la trampa de su tema: la respuesta tentadora que está mal.
 
 Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si alguien cambia el reparto del libreto, mover la sección con la lámina.
@@ -17,7 +17,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 4. **Las redes.** La IA A acelera la cinemática inversa (siembra DLS). La IA B aprende lo que el modelo no sabe (el residuo de par). Una red identificada vale para su robot: en otro robot empeora el resultado.
 5. **El sensor no es el límite.** El ruido del encoder casi no cambia el error al soltar, porque la planta lo filtra. Lo que hace es sacudir el par que llega al motor.
 
-### Diez cifras
+### Once cifras
 
 | Qué | Cifra |
 |---|---|
@@ -30,6 +30,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 | Monte Carlo, éxito | PD + G 0 %, par calculado 0 %, con red 24 %, PID 100 %, PID + red 100 % |
 | Monte Carlo, mediana al soltar del mejor | 0,27 mm (PID + red deseada) |
 | Red en otro robot | 160 mm de error máximo, contra 4,4 mm sin red |
+| Red robusta (40 robots sorteados) | éxito 27 % (sin integral) y 100 % (con integral); mediana al soltar 0,31 mm contra 0,27 mm de la IA B |
 | Demo en Python | pieza a 21,9 mm de B con PD + G; a 0,06 mm con PID + red |
 
 Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 1,9 mm con par calculado. Es otra comparación (planta nominal, sin red ni PID), por eso los números no son los de Python.
@@ -55,7 +56,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Meléndez García, Herbert Antonio
 
-**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 14 (demostración).
+**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 15 (demostración).
 
 **Debe poder explicar:**
 
@@ -74,7 +75,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Mancilla Antay, Alex Felipe
 
-**Láminas:** 3 (modelado dinámico), 9 (IA A), 15 (conclusiones).
+**Láminas:** 3 (modelado dinámico), 9 (IA A), 16 (conclusiones).
 
 **Debe poder explicar:**
 
@@ -93,10 +94,11 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Paitan Cano, Dennis Jack
 
-**Láminas:** 4 (verificación contra el artículo), 10 (IA B).
+**Láminas:** 4 (verificación contra el artículo), 10 (IA B), 14 (red robusta).
 
 **Debe poder explicar:**
 
+- La red robusta (lámina 14): 40 robots sorteados, mismas tolerancias que el Monte Carlo, semillas distintas; resultado neutro y por qué.
 - La inconsistencia del artículo: en la matriz de inercia (Apéndice A) el centro de masa del eslabón 2 está a 0,447 m (0,29 + 0,157) y el del eslabón 3 a 0,365 m (0,24 + 0,125), fuera de los eslabones. En la gravedad (ecuación 22) la masa está en la punta. Un cuerpo no puede tener dos centros de masa.
 - La decisión: un solo centro de masa a X desde la articulación anterior (0,157 y 0,125 m), igual en D y en G.
 - La prueba de que el método coincide: con el centro de masa del artículo, nuestra álgebra da su mismo resultado, con diferencia menor que 10⁻¹⁵.
@@ -106,6 +108,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 - *¿Entonces el artículo está mal?* El álgebra es correcta; lo inconsistente es dónde pone la masa. Además corregimos erratas del Apéndice A (por ejemplo, un término de M32 dimensionalmente incorrecto).
 - *¿Por qué aprender el residuo y no toda la dinámica?* El modelo físico ya es correcto en lo que sabe. Lo que falta es pequeño: la red lo aprende con un error de 0,005 a 0,008 N·m y se conserva la estructura física.
+- *¿Y si se reentrena con robots sorteados?* Se probó con 40 robots (lámina 14). El éxito casi no cambia: 27 % contra 24 % sin integral y 100 % en ambos con integral. En el robot identificado empeora (error máximo de 0,13 a 1,32 mm con PID + red). Sus entradas no dicen qué robot es, así que solo aprende la corrección media. La validación sube desde la primera época: con 40 robots memoriza.
 - *¿La red generaliza?* A cargas que no vio sí (2,23 mm con 0,06 kg). Al movimiento del artículo, fuera de la región de entrenamiento, peor: 11,93 mm. Interpola bien y extrapola peor.
 
 **Trampa:** decir que la red "aprende el robot". Aprende la diferencia entre un robot concreto y el modelo. En otro robot esa diferencia es otra.
@@ -163,6 +166,6 @@ Cada par se cubre mutuamente, porque sus temas se tocan:
 
 ## Ensayo sugerido
 
-1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 15 minutos.
+1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 16 minutos.
 2. Una ronda de preguntas cruzadas: cada integrante le hace a otro dos preguntas de esta guía que no sean de su propia sección.
 3. Probar el video y el respaldo de MATLAB en la computadora con la que se va a proyectar.
