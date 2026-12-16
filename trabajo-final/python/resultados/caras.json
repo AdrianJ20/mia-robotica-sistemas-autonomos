@@ -1,0 +1,50 @@
+{
+  "integrantes": [
+    "adrian",
+    "jack",
+    "luis",
+    "sebastian"
+  ],
+  "fotos_de_frente": {
+    "adrian": 2,
+    "jack": 1,
+    "luis": 1,
+    "sebastian": 1
+  },
+  "omitidas": 4,
+  "red": {
+    "entradas": 400,
+    "ocultas": 40,
+    "bias": true,
+    "eta": 0.5,
+    "iteraciones": 10000,
+    "J_inicial": 68.02738036860802,
+    "J_final": 0.009651663037992798
+  },
+  "bloque": 20,
+  "factor": 0.85,
+  "aumentos_por_foto": 20,
+  "acierto_otra_foto_aumentada": {
+    "adrian": 1.0,
+    "jack": 1.0,
+    "luis": 1.0,
+    "sebastian": 1.0
+  },
+  "otra_foto_real": [
+    {
+      "integrante": "adrian",
+      "foto": "adrian_1.jpg",
+      "elegido": "adrian",
+      "salida_mayor": 0.8076960201669928
+    },
+    {
+      "integrante": "adrian",
+      "foto": "adrian_3.jpg",
+      "elegido": "adrian",
+      "salida_mayor": 0.9606051332312805
+    }
+  ],
+  "umbral": 0.8937707681161495,
+  "aceptados": 0.94,
+  "ajenos_rechazados": 0.9818181818181818
+}
