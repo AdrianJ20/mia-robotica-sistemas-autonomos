@@ -74,7 +74,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Mancilla Antay, Alex Felipe
 
-**Láminas:** 3 (modelado dinámico), 9 (IA A), 15 (conclusiones).
+**Láminas:** 3 (modelado dinámico), 9 (IA A), 16 (conclusiones).
 
 **Debe poder explicar:**
 
@@ -112,7 +112,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Gutierrez Vilca, Adrian Jesus
 
-**Láminas:** 5 (tarea y planificación), 11 (estudio de robustez).
+**Láminas:** 5 (tarea y planificación), 11 (estudio de robustez), 15 (visión artificial).
 
 **Debe poder explicar:**
 
@@ -121,8 +121,12 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 - Por qué la quíntica es articular y no cartesiana: es más simple, y la altura de paso de 0,22 m da holgura sobre el obstáculo (la punta no baja de 0,213 m en el traslado).
 - El Monte Carlo: 100 robots sorteados alrededor de la planta real (masas e inercias ±10 %, k y c ±20 %, fricción de 0,02 a 0,08 N·m, carga de 0 a 0,08 kg), con encoder de 12 bits, velocidad filtrada a 20 Hz y 1 ms de retardo. Éxito: pieza a menos de 5 mm de B, sin tocar el obstáculo y con saturación de 5 % del tiempo como máximo.
 
+- Visión artificial: cámara virtual cenital, seis marcadores, `cv2.findHomography` y umbral HSV. Error de detección 0,31 mm de media (máximo 0,55 mm, 100 piezas); error de la punta al agarre 0,33 mm (50 tareas, 100 % de éxito). Si se calibra en la mesa y no a la altura de la tapa, el paralaje da 12 mm de error.
+
 **Preguntas probables:**
 
+- *¿Por qué calibran a la altura de la tapa?* La homografía vale solo para el plano donde están los marcadores. La pieza se mide en su tapa (z = 0,06 m); calibrando en la mesa el paralaje da unos 12 mm de error.
+- *¿Los 0,33 mm valen para una cámara real?* No. Es un render con ruido, pose e intrínsecos que supusimos. Mide la cadena imagen, homografía, inversa y control. Una cámara real sumaría distorsión y error de calibración.
 - *¿Por qué alrededor de la planta real y no de la nominal?* Porque la red se identificó sobre la planta real. Centrar en la nominal haría que la red compense un desajuste que no existe.
 - *¿De dónde sale el ruido del encoder?* 12 bits son 4096 posiciones por vuelta: 360°/4096 ≈ 0,088°. El error de cuantización uniforme tiene desviación 0,088°/√12 ≈ 0,025°.
 - *¿Las tolerancias son del artículo?* No. Son supuestos razonables; el artículo no las da.
