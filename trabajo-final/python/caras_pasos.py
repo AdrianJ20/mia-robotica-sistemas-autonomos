@@ -26,22 +26,25 @@ def cargar(ruta):
 
 def lamina(img, ruta_salida, lado=400):
     p20 = caras.preprocesar(img, lado=lado, bloque=20, factor=0.85)
-    p10 = caras.pixelar(p20["igualada"], 10)
+    p10 = caras.pixelar(p20["ecualizada"], 10)
     x, y, w, h = p20["rect"]
 
-    fig, ejes = plt.subplots(2, 5, figsize=(15, 6.6))
+    fig, ejes = plt.subplots(2, 6, figsize=(18, 6.6))
     ejes = ejes.ravel()
     paneles = [
         (p20["original"], "1. Original (reducida)"),
         (p20["sin_fondo"], "2. Fondo quitado (blanco puro)"),
         (p20["gris"], "3. Gris: canal verde"),
         (p20["igualada"], "4. Recortada y %dx%d" % (lado, lado)),
-        (p10, "5. Pixelada en bloques de 10 (%dx%d)" % p10.shape),
-        (p20["pixelada"], "6. Pixelada en bloques de 20 (%dx%d)" % p20["pixelada"].shape),
+        (p20["ecualizada"], "5. Luz corregida (CLAHE)"),
+        (p10, "6. Pixelada en bloques de 10 (%dx%d)" % p10.shape),
+        (p20["pixelada"], "7. Pixelada en bloques de 20 (%dx%d)" % p20["pixelada"].shape),
     ]
     for f in caras.FACTORES:
-        paneles.append((caras.binarizar(p20["pixelada"], f), "7. Blanco y negro 20x20, f = %.2f" % f))
-    paneles.append((caras.binarizar(p10, 0.85), "8. Blanco y negro %dx%d, f = 0.85" % p10.shape))
+        paneles.append((caras.binarizar(p20["pixelada"], f), "8. Blanco y negro 20x20, f = %.2f" % f))
+    paneles.append((caras.binarizar(p10, 0.85), "9. Blanco y negro %dx%d, f = 0.85" % p10.shape))
+    paneles.append((caras.binarizar(caras.pixelar(p20["igualada"], 20), 0.85),
+                    "Sin CLAHE: 20x20, f = 0.85"))
 
     for ax, (im, titulo) in zip(ejes, paneles):
         if im.ndim == 3:

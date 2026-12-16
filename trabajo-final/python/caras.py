@@ -12,6 +12,11 @@ del fondo con GrabCut y el fondo se pone en 255. Tambien se lleva cada cara a un
 mismo tamano (cuadrado de 'lado' pixeles) antes de pixelar, para que todas las
 fotos den una matriz del mismo tamano.
 
+La luz de cada foto es distinta (de frente, de costado, mas oscura). Con el umbral fijo
+de mario2.m una cara oscura queda toda negra. Por eso, antes de pixelar, se ecualiza el
+contraste de la cara con CLAHE (ecualizacion adaptativa por zonas de OpenCV): cada zona
+se corrige por separado, asi el lado en sombra recupera sus rasgos.
+
 Convencion de Neuronreconocecaras.m: pixel negro = 1, pixel blanco = 0.
 """
 
@@ -121,6 +126,13 @@ def igualar(gris, lado=400):
     return cv2.resize(cuadrado, (lado, lado), interpolation=cv2.INTER_AREA)
 
 
+def ecualizar(gris, clip=2.0, zonas=4):
+    """CLAHE sobre la cara: contraste por zonas, el fondo sigue en 255 y la cara <= 254."""
+    gris = np.asarray(gris, dtype=np.uint8)
+    clahe = cv2.createCLAHE(clipLimit=clip, tileGridSize=(zonas, zonas)).apply(gris)
+    return np.where(gris < 255, np.minimum(clahe, 254), 255).astype(np.uint8)
+
+
 def pixelar(gris, bloque):
     """Promedia bloques de bloque x bloque (redondeado) y descarta el sobrante del borde."""
     g = np.asarray(gris, dtype=float)
@@ -140,11 +152,12 @@ def patron(bn):
     return (np.asarray(bn) == 0).astype(np.uint8)
 
 
-def preprocesar(img, rect=None, lado=400, bloque=20, factor=0.85, max_lado=800):
+def preprocesar(img, rect=None, lado=400, bloque=20, factor=0.85, max_lado=800, clahe=True):
     """Todos los pasos para una foto RGB. Devuelve un dict con cada imagen intermedia.
 
     rect (x, y, ancho, alto) es la zona de la cabeza en la foto ya reducida; si es
-    None se detecta la cara y se agranda para incluir pelo y menton."""
+    None se detecta la cara y se agranda para incluir pelo y menton. clahe=False
+    salta la ecualizacion y deja el metodo de mario2.m tal cual."""
     img = reducir(np.asarray(img, dtype=np.uint8), max_lado)
     if rect is None:
         cara = detectar_cara(img)
@@ -155,8 +168,10 @@ def preprocesar(img, rect=None, lado=400, bloque=20, factor=0.85, max_lado=800):
     gris = canal_verde(sin_fondo)
     recortada = recortar_blanco(gris)
     igualada = igualar(recortada, lado)
-    pixelada = pixelar(igualada, bloque)
+    ecualizada = ecualizar(igualada) if clahe else igualada
+    pixelada = pixelar(ecualizada, bloque)
     bn = binarizar(pixelada, factor)
     return {"original": img, "rect": rect, "sin_fondo": sin_fondo, "gris": gris,
-            "recortada": recortada, "igualada": igualada, "pixelada": pixelada,
+            "recortada": recortada, "igualada": igualada, "ecualizada": ecualizada,
+            "pixelada": pixelada,
             "bn": bn, "patron": patron(bn)}

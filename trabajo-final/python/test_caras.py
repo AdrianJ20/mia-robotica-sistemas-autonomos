@@ -89,5 +89,54 @@ class TestFondoYCara(unittest.TestCase):
         self.assertGreater(pasos["patron"].sum(), 50)
 
 
+class TestIluminacion(unittest.TestCase):
+    SOMBRA = {"piel": np.s_[110:150, 55:95], "ojo": np.s_[81:89, 66:79]}
+    LUZ = {"piel": np.s_[110:150, 105:145], "ojo": np.s_[81:89, 121:134]}
+
+    def _cara_con_luz_lateral(self):
+        """Cuadrado blanco con una cara de piel texturada: lado izquierdo en sombra.
+
+        Cada lado tiene un 'ojo' 25 niveles mas oscuro que la piel de su lado."""
+        rng = np.random.default_rng(0)
+        g = np.full((200, 200), 255.0)
+        g[40:160, 50:100] = 60    # piel en sombra
+        g[40:160, 100:150] = 140  # piel iluminada
+        g[80:90, 65:80] = 35      # ojo en sombra
+        g[80:90, 120:135] = 115   # ojo iluminado
+        cara = g < 255
+        g[cara] += rng.normal(0, 10, cara.sum())  # textura de la piel
+        return np.clip(g, 0, 254).astype(np.uint8)
+
+    @staticmethod
+    def _contraste(g, zona):
+        return float(g[zona["piel"]].mean() - g[zona["ojo"]].mean())
+
+    def test_ecualizar_mantiene_el_fondo_blanco_y_la_cara_debajo_de_255(self):
+        g = self._cara_con_luz_lateral()
+        e = caras.ecualizar(g)
+        cara = g < 255
+        self.assertEqual(e.shape, g.shape)
+        self.assertEqual(e.dtype, np.uint8)
+        self.assertTrue(np.all(e[~cara] == 255))       # el fondo sigue blanco puro
+        self.assertLessEqual(int(e[cara].max()), 254)  # la cara nunca se confunde con el fondo
+
+    def test_ecualizar_sube_el_contraste_local_en_sombra_y_en_luz(self):
+        g = self._cara_con_luz_lateral()
+        e = caras.ecualizar(g)
+        for zona in (self.SOMBRA, self.LUZ):
+            # CLAHE trabaja por zonas: el ojo se separa mas de la piel de su mismo lado
+            self.assertGreater(self._contraste(e, zona), 1.3 * self._contraste(g, zona))
+
+    def test_preprocesar_aplica_clahe_por_defecto_y_se_puede_apagar(self):
+        img, _ = _imagen_sintetica()
+        rect = (30, 20, 140, 200)
+        con = caras.preprocesar(img, rect=rect)
+        np.testing.assert_array_equal(con["ecualizada"], caras.ecualizar(con["igualada"]))
+        np.testing.assert_array_equal(con["pixelada"], caras.pixelar(con["ecualizada"], 20))
+        sin = caras.preprocesar(img, rect=rect, clahe=False)
+        np.testing.assert_array_equal(sin["ecualizada"], sin["igualada"])
+        np.testing.assert_array_equal(sin["pixelada"], caras.pixelar(sin["igualada"], 20))
+
+
 if __name__ == "__main__":
     unittest.main()
