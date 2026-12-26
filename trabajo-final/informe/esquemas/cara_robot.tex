@@ -1,0 +1,22 @@
+% De la foto al movimiento: preprocesado, red, umbral y recorrido A -> B -> C.
+\begin{tikzpicture}[>=stealth,font=\small,
+  paso/.style={draw,rounded corners=2pt,align=center,minimum height=1.25cm,text width=2.55cm,fill=blue!6},
+  robot/.style={paso,fill=orange!15},
+  punto/.style={circle,draw,fill=white,minimum size=0.7cm,inner sep=0pt,font=\small\bfseries}]
+  \node[paso] (foto) at (0,0) {Foto de la persona};
+  \node[paso] (haar) at (3.3,0) {Detección de la cara (OpenCV, Haar)};
+  \node[paso] (prep) at (6.6,0) {Fondo blanco, grises y luz pareja (CLAHE)};
+  \node[paso] (bin) at (9.9,0) {Pixelado a \(20\times20\) y blanco o negro};
+  \node[paso] (red) at (13.2,0) {Red neuronal: 400 entradas, 40 ocultas};
+  \node[draw,diamond,aspect=2.1,align=center,inner sep=1pt,fill=green!10] (dec) at (13.2,-3.7) {¿salida mayor\\$\ge$ umbral?};
+  \node[robot] (quieto) at (13.2,-6.3) {El robot no se mueve};
+  \node[punto] (a) at (8.6,-3.7) {A}; \node[punto] (b) at (5.2,-3.7) {B}; \node[punto] (c) at (1.8,-3.7) {C};
+  \foreach \x/\y in {foto/haar,haar/prep,prep/bin,bin/red,red/dec} \draw[->] (\x) -- (\y);
+  \draw[->] (dec) -- node[right] {no: persona ajena} (quieto);
+  \draw[->] (dec) -- node[above] {sí: integrante} (a);
+  \draw[->,very thick,orange!80!black] (a) -- node[above] {lleva la pieza} (b);
+  \draw[->,very thick,orange!80!black] (b) -- node[above] {lleva la pieza} (c);
+  \node[below,align=center] at (8.6,-4.1) {agarra}; \node[below,align=center] at (5.2,-4.1) {suelta y vuelve\\a agarrar};
+  \node[below] at (1.8,-4.1) {suelta};
+  \draw[->] (haar.south) -- ++(0,-0.6) node[below,align=center,font=\footnotesize] {sin cara de frente:\\el robot no se mueve};
+\end{tikzpicture}

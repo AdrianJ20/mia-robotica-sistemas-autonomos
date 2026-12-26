@@ -1,0 +1,24 @@
+% Lazo de control digital con el PID no lineal (par calculado con integral).
+\begin{tikzpicture}[>=stealth,font=\small,
+  bloque/.style={draw,rounded corners=2pt,align=center,minimum height=1.15cm,fill=blue!6},
+  planta/.style={bloque,fill=orange!15},
+  suma/.style={circle,draw,minimum size=0.5cm,inner sep=0pt}]
+  \node[bloque] (ref) at (0,0) {Planificador\\(quíntica por tramo)};
+  \node[suma] (s) at (2.6,0) {};
+  \node[bloque] (pid) at (5.05,0) {PID\\$\ddot q_d+K_d\dot e+K_p e+K_i\!\int\! e$};
+  \node[bloque] (mod) at (9.85,0) {Modelo inverso\\$D\,a+C\dot q+G+kq+c\dot q$};
+  \node[bloque] (zoh) at (13.6,0) {Saturación\\$\pm5$~N\,m\\y retenedor};
+  \node[planta] (rob) at (13.6,-2.4) {Robot de 3 GDL\\con la pieza};
+  \node[bloque] (enc) at (8.9,-2.4) {Encoder de 12 bits\\y derivada filtrada};
+  \draw[->] (ref) -- node[above] {$q_d$} (s);
+  \draw[->] (s) -- node[above] {$e$} (pid);
+  \draw[->] (pid) -- node[above] {$a$} (mod);
+  \draw[->] (mod) -- node[above] {$\tau$} (zoh);
+  \draw[->] (zoh) -- node[left] {$\tau$ constante cada 1 ms} (rob);
+  \draw[->] (rob) -- node[above] {$q$} (enc);
+  \draw[->] (enc) -| node[pos=0.25,above] {$q,\dot q$ medidas} node[pos=0.95,left] {$-$} (s);
+  \draw[->] (enc.north -| mod.south) -- (mod.south);
+  \node[bloque,fill=green!10] (red) at (9.85,2.1) {Red neuronal (IA B)\\residuo del par};
+  \draw[->,dashed] (ref.north) |- node[pos=0.75,above] {referencia $(q_d,\dot q_d,\ddot q_d)$} (red.west);
+  \draw[->,dashed] (red.east) -| node[pos=0.25,above] {$+\Delta\tau$} (zoh.north);
+\end{tikzpicture}

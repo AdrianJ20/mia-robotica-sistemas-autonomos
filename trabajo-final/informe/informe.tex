@@ -11,6 +11,8 @@
 \usepackage{enumitem}
 \usepackage{hyperref}
 \usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
 
 \hypersetup{
   colorlinks=true,
@@ -28,6 +30,17 @@
   \begin{figure}[htbp]
   \centering
   \includegraphics[width=#2\linewidth]{#1}
+  \caption{#3}
+  \label{#4}
+  \end{figure}}
+
+% Esquema TikZ de la carpeta esquemas: archivo, ancho relativo, pie y etiqueta.
+\newcommand{\esquema}[4]{%
+  \begin{figure}[htbp]
+  \centering
+  \shorthandoff{<>}%
+  \resizebox{#2\linewidth}{!}{\input{esquemas/#1}}%
+  \shorthandon{<>}
   \caption{#3}
   \label{#4}
   \end{figure}}
@@ -71,7 +84,7 @@ Un brazo antropomórfico de tres articulaciones posiciona la punta en un volumen
 
 Tomamos el mismo robot del parcial, el manipulador de tres grados de libertad con eslabones de rigidez variable de Ramzy et al.\ (2024). Los autores construyeron el banco, publicaron sus parámetros y reportaron errores de su modelo dinámico contra el experimento. El docente pidió verificar el resultado contra lo que reporta el artículo, llegar a las referencias sin tanto sobrepico y seguir la trayectoria, todo en simulación.
 
-La tarea elegida es un pick and place con un obstáculo en el medio: el brazo toma una pieza de 0,04~kg en un punto A, la lleva por encima de una caja y la suelta en un punto B. Es el ejemplo que el docente puso para el curso. El problema tiene tres dificultades:
+La tarea elegida es un pick and place con un obstáculo en el medio: el brazo toma una pieza de 0,04~kg en un punto A, la lleva por encima de una caja y la suelta en un punto B. Es el ejemplo que el docente puso para el curso. Después extendemos la tarea al recorrido de tres puntos que pide el temario, de A a B y de B a C, activado por el reconocimiento de la cara de un integrante (sección~\ref{sec:trespuntos}). El problema tiene tres dificultades:
 \begin{enumerate}
 \item El modelo del artículo no es consistente consigo mismo (sección~\ref{sec:contraste}), así que hay que decidir cuál usar y justificarlo.
 \item El modelo nunca es exacto. La pieza cambia la inercia, los resortes y la fricción se desvían de lo medido, y los sensores miden con ruido.
@@ -85,6 +98,7 @@ La tarea elegida es un pick and place con un obstáculo en el medio: el brazo to
 \item Diseñar la planificación y un control que lleve la pieza de A a B sin sobrepico y sin tocar el obstáculo, con ganancias justificadas por un criterio.
 \item Aplicar redes neuronales en dos puntos del problema: la cinemática inversa y la identificación de lo que el modelo no sabe.
 \item Evaluar cada controlador sobre 100 robots con tolerancias, ruido de sensor y retardo.
+\item Completar el recorrido de tres puntos A \(\to\) B \(\to\) C cuando se reconoce a un integrante del grupo.
 \item Mostrar la tarea en una simulación animada.
 \end{enumerate}
 
@@ -467,11 +481,67 @@ Par calculado & Par calculado + red & Par calculado PID & PID + red deseada \\
 \item \textbf{Al alimentar la red con la referencia, el ruido deja de entrar por la prealimentación.} Sobre la planta real, la sacudida del par baja de 0,118 a 0,067~N\,m por paso. Con integral, la sacudida la domina \(K_d=3\omega_n\).
 \end{enumerate}
 
+\subsection{Recorrido de tres puntos activado por la cara}
+\label{sec:trespuntos}
+
+El robot agarra la pieza en A, la suelta en B, espera 0,5~s, la vuelve a agarrar y la deja en C \(=(0{,}12;\,-0{,}32;\,0{,}06)\)~m. Son dos pick and place seguidos. Hasta la suelta en B, el recorrido es el mismo de las secciones anteriores. El cuadro~\ref{tab:trespuntos} y la figura~\ref{fig:trespuntos} muestran el resultado sobre la planta nominal. De B a C también va a \(z=0{,}22\)~m, y todo dura 13~s. Elegimos C dentro del espacio de trabajo y de la región en la que se entrenó la red de la IA B, para no pedirle que extrapole.
+
+\paragraph{Quién lo activa.} El recorrido solo arranca si el sistema reconoce a un integrante del grupo (figura~\ref{fig:esqcara}). OpenCV detecta la cara de frente, el preprocesado la lleva a una imagen de \(20\times20\) en blanco y negro, y una red con una salida por integrante la clasifica. Si la salida mayor no llega a un umbral, o si no hay una cara de frente, el robot no se mueve y la pieza queda en A.
+
+\begin{table}[ht]
+\centering
+\caption{Recorrido A \(\to\) B \(\to\) C sobre la planta nominal con carga, sin ruido.}
+\label{tab:trespuntos}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Métrica & PD + G & Par calculado & Par calculado PID \\
+\midrule
+RMSE del error de la punta (mm) & 24,76 & 2,95 & 0,13 \\
+Máx.\ error de la punta (mm) & 64,43 & 4,41 & 0,99 \\
+Error al soltar en B / en C (mm) & 7,23 / 7,78 & 3,32 / 3,13 & 0,07 / 0,07 \\
+Máx.\ \(|\tau|\) (N\,m) & 2,56 / 3,13 / 2,93 & 2,68 / 3,14 / 3,11 & 2,67 / 3,14 / 3,09 \\
+Tiempo saturado & 0\,\% & 0\,\% & 0\,\% \\
+Energía (J) & 7,98 & 7,77 & 7,69 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{f4_tres_puntos_recorrido}{0.95}{Recorrido de tres puntos sobre la planta nominal: vista desde arriba y error de la punta. El par calculado queda en unos 4~mm mientras lleva la pieza, porque no conoce su masa; el PID lo corrige.}{fig:trespuntos}
+
+Repetimos el Monte Carlo con los mismos 100 robots y el mismo ruido. Ahora el éxito exige soltar a menos de 5~mm en B y también en C (cuadro~\ref{tab:mctrespuntos}).
+
+\begin{table}[ht]
+\centering
+\caption{Monte Carlo del recorrido de tres puntos. Errores en mm: mediana / p95.}
+\label{tab:mctrespuntos}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Controlador & Éxito & Al soltar en B & Al soltar en C & Máx.\ de la punta \\
+\midrule
+PD + G & 0\,\% & 25,2 / 46,0 & 35,5 / 54,1 & 99,8 / 111,7 \\
+Par calculado & 0\,\% & 41,6 / 62,9 & 44,5 / 67,7 & 57,8 / 78,6 \\
+Par calculado + red (IA B) & 21\,\% & 10,6 / 24,1 & 11,5 / 23,7 & 17,5 / 60,2 \\
+Par calculado PID & \textbf{100\,\%} & 0,74 / 1,30 & 0,77 / 1,31 & 8,9 / 14,2 \\
+PID + red deseada & \textbf{100\,\%} & \textbf{0,27 / 0,50} & \textbf{0,26 / 0,51} & \textbf{1,7 / 3,8} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{f4_tres_puntos_montecarlo}{0.95}{Error al soltar en B y en C, y recorridos completos, sobre 100 robots.}{fig:mctrespuntos}
+
+El segundo viaje no acumula error en los controladores con integral: sueltan en C con la misma precisión que en B. En los que no la tienen, el error crece en C. La causa principal es la rigidez mal conocida: C está a 69° del reposo del resorte de la base, contra 29° de B. Lo comprobamos sobre la planta real sin ruido. Con la rigidez exacta, el error de PD + G al soltar casi no crece (de 15,1 a 16,4~mm); con la rigidez equivocada, pasa de 24,7 a 33,6~mm.
+
+La simulación supone un cierre ideal: la pinza toma la pieza aunque la punta no esté justo sobre ella. Sobre la planta real, el PID llega a 0,8~mm de A y a 0,2~mm de B antes de agarrar, así que el supuesto es razonable. PD + G llega a 21,9 y 35,3~mm: en un robot real no agarraría la pieza.
+
 \subsection{Demostración en simulación}
 
 El script \texttt{python/demo.py} anima dos brazos lado a lado sobre la planta real, con la carga y el encoder de 12 bits: PD + G contra el par calculado PID con red deseada. La pieza reposa en A, viaja con la pinza y queda donde la pinza la soltó. En el video, con PD + G la pieza cae a 21,9~mm de B (la punta suelta con 24,6~mm de error) y con el PID y la red cae sobre B (0,06~mm). Los archivos son \texttt{trabajo-final/demo/pick\_and\_place.mp4} y \texttt{pick\_and\_place.gif}. La figura~\ref{fig:demo} es un cuadro del video.
 
-Para mostrar en vivo en MATLAB Online hay una versión, \texttt{matlab/demo\_pick\_and\_place.m}, que compara PD + G con el par calculado de la fase 2. La red y el PID solo están en Python.
+Para mostrar en vivo en MATLAB Online hay una versión, \texttt{matlab/demo\_pick\_and\_place.m}, que compara PD + G con el par calculado de la fase 2. La red solo está en Python. El PID también está en MATLAB, en \texttt{simular\_fase4\_tres\_puntos}.
+
+El video \texttt{trabajo-final/demo/tres\_puntos.mp4} muestra el recorrido A \(\to\) B \(\to\) C con los mismos dos controladores. Con PD + G la punta suelta a 24,6~mm de B y a 33,5~mm de C; con el PID y la red, a menos de 0,1~mm de los dos.
 
 \fig{demo_t75}{0.95}{Cuadro del video de la demostración en \(t=7{,}5\)~s. A la izquierda, PD + G; a la derecha, par calculado PID con red deseada. La pieza roja ya está sobre B en el segundo caso.}{fig:demo}
 
@@ -498,13 +568,16 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La red de la inversa tiene un error de la punta de 3,96~mm de media. No reemplaza a la inversa geométrica, pero como semilla de DLS reduce las iteraciones de 28,5 a 10,2 y las fallas de 232 a 38.
 \item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
+\item En el recorrido de tres puntos A \(\to\) B \(\to\) C, los dos controladores con integral sueltan bien en B y en C en los 100 robots. El segundo viaje no acumula error.
 \end{itemize}
 
+\pagebreak[3]
 \paragraph{Limitaciones.}
 \begin{itemize}
 \item El modelo es rígido, con un resorte y un amortiguador concentrados por articulación. No es el modelo flexible completo del artículo.
 \item El artículo no permite verificar el modelo dinámico contra datos medidos, y sus dos centros de masa son inconsistentes entre sí.
 \item La red falla fuera de su región de entrenamiento.
+\item La pinza cierra de forma ideal: no se simulan el contacto ni un agarre fallido.
 \item Una red identificada es de ese robot: sobre otro, el par calculado con red llega a 160~mm de error. Hay que volver a identificarla si cambia la rigidez.
 \item El sensor ofrece un compromiso: más ganancia da más precisión, pero también más sacudida del par. La observación de \(\omega_n=25\)~rad/s se midió solo sobre la planta real.
 \item Las tolerancias del Monte Carlo, el encoder de 12 bits, el límite de 5~N\,m y la planta real de la IA B son supuestos nuestros, no datos del artículo. Todo es simulación.
@@ -545,6 +618,14 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \appendix
 \section{Anexos}
 
+\subsection{Esquemas realizados}
+
+\esquema{brazo}{0.75}{Esquema del brazo de 3 GDL, vista lateral, sin escala. \(q_1\) gira alrededor de \(z_0\); \(q_2\) y \(q_3\), alrededor de ejes horizontales. \(k\) en N\,m/rad y \(c\) en N\,m\,s/rad.}{fig:esqbrazo}
+
+\esquema{lazo_control}{1}{Lazo de control digital con el PID no lineal. La línea discontinua es la red de la IA B, que recibe la referencia y suma una corrección al par.}{fig:esqlazo}
+
+\esquema{cara_robot}{1}{De la foto al movimiento: la cara reconocida activa el recorrido A \(\to\) B \(\to\) C.}{fig:esqcara}
+
 \subsection{Supuestos}
 \label{sec:supuestos}
 
@@ -560,6 +641,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item En el control nominal se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1~kHz. La evaluación agrega el sensor (encoder de 12 bits, velocidad filtrada, 1~ms de retardo) y mide su efecto.
 \item Las tolerancias del Monte Carlo (\(\pm 10\)\,\% en masas e inercias, \(\pm 20\)\,\% en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del artículo.
 \item La carga es una masa puntual de 0,04~kg en la punta. El desajuste de la planta real (rigidez \(\times 0{,}7\), amortiguamiento \(\times 1{,}4\), fricción de 0,05~N\,m) es un escenario elegido para la IA B, no una medición.
+\item Recorrido de tres puntos: el temario no da las coordenadas ni dice si la pieza se suelta en B. Elegimos C y suponemos que la suelta y la vuelve a agarrar.
 \end{itemize}
 
 \subsection{Cómo reproducir los resultados}
@@ -572,8 +654,9 @@ Desde la raíz del repositorio:
 \item IA B: \texttt{python trabajo-final/python/fase2\_identificacion.py}.
 \item Monte Carlo: \texttt{python trabajo-final/python/fase3\_robustez.py} (535 simulaciones en paralelo; de 5 a 35 minutos según los núcleos libres).
 \item Demostración: \texttt{python trabajo-final/python/demo.py}.
+\item Recorrido de tres puntos: \texttt{python trabajo-final/python/fase4\_tres\_puntos.py} (unos 6 minutos con 20 procesos).
 \end{itemize}
-En MATLAB Online, \texttt{simular\_fase1} y \texttt{simular\_fase2\_control}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
+En MATLAB Online, \texttt{simular\_fase1}, \texttt{simular\_fase2\_control} y \texttt{simular\_fase4\_tres\_puntos}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
 
 \subsection{Figuras adicionales}
 

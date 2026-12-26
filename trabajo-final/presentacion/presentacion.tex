@@ -337,6 +337,23 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 {\small Con integral y red deseada, \(\omega_n=25\) da 0,05 mm con la mitad de sacudida en el par (0,068 contra 0,148 N$\cdot$m por paso). Se midió sólo sobre la planta real.}
 \end{frame}
 
+\begin{frame}{Recorrido de tres puntos: A \(\to\) B \(\to\) C}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}
+\figuraa{f4_tres_puntos_recorrido.png}{Vista desde arriba y error de la punta, planta nominal con carga.}{0.52}
+\end{column}
+\begin{column}{0.37\textwidth}
+{\small
+\begin{itemize}
+\item La cara de un integrante activa el recorrido; con otra persona, el robot no se mueve
+\item Agarra en A, suelta en B, vuelve a agarrar y deja la pieza en C
+\end{itemize}}
+\vspace{0.3em}
+\cifra{100 \%}{de 100 robots sueltan a menos de 5 mm en B y en C con el PID}
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{Demostración en simulación}
 \begin{columns}[c]
 \begin{column}{0.48\textwidth}
@@ -365,7 +382,7 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 \item El modelo dinámico en forma cerrada coincide con el álgebra del artículo; el artículo usa dos centros de masa para un mismo eslabón.
 \item El par calculado con \(\omega_n=40\) rad/s sigue la trayectoria: 4,4 mm de error máximo sobre la planta nominal.
 \item La red inversa reduce las iteraciones de DLS y las fallas; la red de residuo lleva 56,6 mm a 0,95 mm.
-\item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%.
+\item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%, también en A \(\to\) B \(\to\) C.
 \item Límite: una red identificada pertenece a su robot y se reentrena si el robot cambia.
 \end{itemize}
 \vspace{0.8em}
