@@ -2,7 +2,7 @@
 
 El docente puede preguntarle a cualquier integrante, no solo a quien expuso la lámina. Esta guía tiene dos partes:
 
-1. **Lo que todos deben saber.** Cinco ideas y diez cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
+1. **Lo que todos deben saber.** Cinco ideas y once cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
 2. **Una sección por integrante**, con sus láminas del [libreto](libreto.md), lo que debe poder explicar con sus palabras, las preguntas probables con una respuesta corta y la trampa de su tema: la respuesta tentadora que está mal.
 
 Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si alguien cambia el reparto del libreto, mover la sección con la lámina.
@@ -17,7 +17,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 4. **Las redes.** La IA A acelera la cinemática inversa (siembra DLS). La IA B aprende lo que el modelo no sabe (el residuo de par). Una red identificada vale para su robot: en otro robot empeora el resultado.
 5. **El sensor no es el límite.** El ruido del encoder casi no cambia el error al soltar, porque la planta lo filtra. Lo que hace es sacudir el par que llega al motor.
 
-### Diez cifras
+### Once cifras
 
 | Qué | Cifra |
 |---|---|
@@ -30,6 +30,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 | Monte Carlo, éxito | PD + G 0 %, par calculado 0 %, con red 24 %, PID 100 %, PID + red 100 % |
 | Monte Carlo, mediana al soltar del mejor | 0,27 mm (PID + red deseada) |
 | Red en otro robot | 160 mm de error máximo, contra 4,4 mm sin red |
+| Cámara simulada | detección 0,31 mm de media; punta al agarre 0,33 mm |
 | Demo en Python | pieza a 21,9 mm de B con PD + G; a 0,06 mm con PID + red |
 
 Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 1,9 mm con par calculado. Es otra comparación (planta nominal, sin red ni PID), por eso los números no son los de Python.
@@ -55,7 +56,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Meléndez García, Herbert Antonio
 
-**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 14 (demostración).
+**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 15 (demostración).
 
 **Debe poder explicar:**
 
@@ -112,7 +113,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Gutierrez Vilca, Adrian Jesus
 
-**Láminas:** 5 (tarea y planificación), 11 (estudio de robustez), 15 (visión artificial).
+**Láminas:** 5 (tarea y planificación), 11 (estudio de robustez), 14 (visión artificial).
 
 **Debe poder explicar:**
 
@@ -120,7 +121,6 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 - Por qué quínticas: un polinomio de grado 5 tiene seis coeficientes, justo para fijar posición, velocidad y aceleración en los dos extremos. Con aceleración continua no hay saltos de par. Una cúbica deja la aceleración discontinua.
 - Por qué la quíntica es articular y no cartesiana: es más simple, y la altura de paso de 0,22 m da holgura sobre el obstáculo (la punta no baja de 0,213 m en el traslado).
 - El Monte Carlo: 100 robots sorteados alrededor de la planta real (masas e inercias ±10 %, k y c ±20 %, fricción de 0,02 a 0,08 N·m, carga de 0 a 0,08 kg), con encoder de 12 bits, velocidad filtrada a 20 Hz y 1 ms de retardo. Éxito: pieza a menos de 5 mm de B, sin tocar el obstáculo y con saturación de 5 % del tiempo como máximo.
-
 - Visión artificial: cámara virtual cenital, seis marcadores, `cv2.findHomography` y umbral HSV. Error de detección 0,31 mm de media (máximo 0,55 mm, 100 piezas); error de la punta al agarre 0,33 mm (50 tareas, 100 % de éxito). Si se calibra en la mesa y no a la altura de la tapa, el paralaje da 12 mm de error.
 
 **Preguntas probables:**
@@ -162,11 +162,11 @@ Cada par se cubre mutuamente, porque sus temas se tocan:
 | Meléndez (resultados nominales, demo) | Koc |
 | Mancilla (modelo, IA A) | Paitan (verificación, IA B) |
 | Paitan | Mancilla |
-| Gutierrez (planificación, robustez) | Dávila |
+| Gutierrez (planificación, robustez, visión) | Dávila |
 | Dávila | Gutierrez |
 
 ## Ensayo sugerido
 
-1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 15 minutos.
+1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 16 minutos.
 2. Una ronda de preguntas cruzadas: cada integrante le hace a otro dos preguntas de esta guía que no sean de su propia sección.
 3. Probar el video y el respaldo de MATLAB en la computadora con la que se va a proyectar.

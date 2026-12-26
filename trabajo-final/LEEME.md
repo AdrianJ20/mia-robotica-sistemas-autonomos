@@ -1,6 +1,6 @@
 # Trabajo final — desarrollo
 
-Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada.
+Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada. La fase 4 agrega una cámara simulada que ubica la pieza.
 
 ## Fase 1: modelo dinámico
 
@@ -308,7 +308,7 @@ Figuras: `f4_vision_camara.png` (imagen con la detección), `f4_vision_error.png
 
 `control.tarea_pick_and_place(p, A=None, ik=None)` acepta ahora un punto de agarre y una inversa propios; sin argumentos devuelve la misma tarea de siempre.
 
-### Correr la fase 4
+### Correr la visión artificial
 
 ```powershell
 python trabajo-final/python/fase4_vision.py
@@ -331,6 +331,6 @@ Tarda unos 8 minutos con 2 procesos. Necesita `python/modelos/ik_red.npz` y `pyt
 - Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
 - Fase 4: la cámara (pinhole, 1,0 m de altura, \(f = 800\) px), su pose, el ruido de la imagen, el cubo de 0,04 m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 
-## Fases siguientes
+## Informe y presentación
 
-Informe final y presentación.
+El informe está en `informe/informe.pdf`, la presentación en `presentacion/presentacion.pdf` y el texto para exponerla en `presentacion/libreto.md`.
