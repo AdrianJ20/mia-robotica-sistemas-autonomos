@@ -371,6 +371,27 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 {\small Con integral y red deseada, \(\omega_n=25\) da 0,05 mm con la mitad de sacudida en el par (0,068 contra 0,148 N$\cdot$m por paso). Se midió sólo sobre la planta real.}
 \end{frame}
 
+\begin{frame}{Red robusta: reentrenar con robots sorteados}
+\figuraa{f4_red_robusta_montecarlo.png}{CT: par calculado; PID: par calculado PID; MLP: red de la IA B; rob.: red robusta; des.: con la referencia.}{0.5}
+\vspace{0.2em}
+{\small 40 robots sorteados para entrenar; los 100 del Monte Carlo no se vieron. Éxito: 27 \% contra 24 \% sin integral, 100 \% en ambos con integral. Sobre el robot identificado la red robusta es peor (error máximo de 0,13 a 1,32 mm). Sus entradas no distinguen un robot de otro: aprende la corrección media. La robustez la sigue dando la integral.}
+\end{frame}
+
+\begin{frame}{Visión artificial: la cámara encuentra la pieza}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\figuraa{f4_vision_camara.png}{Cámara virtual; la cruz verde marca la pieza detectada.}{0.5}
+\end{column}
+\begin{column}{0.44\textwidth}
+\cifra{0,31 mm}{error medio de detección (máximo 0,55 mm, 100 piezas)}
+\vspace{0.5em}
+\cifra{0,33 mm}{error de la punta al agarre, 50 tareas, 100 \% de éxito}
+\end{column}
+\end{columns}
+\vspace{0.4em}
+{\small Render con ruido y luz variable, calibración con marcadores y \texttt{cv2.findHomography}, umbral HSV. El punto entra a la inversa híbrida y al PID con red deseada. Supuesto: cámara y ruido simulados.}
+\end{frame}
+
 \begin{frame}{Demostración en simulación}
 \begin{columns}[c]
 \begin{column}{0.48\textwidth}
@@ -395,14 +416,15 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 
 \begin{frame}{Conclusiones}
 \begin{itemize}
-\setlength{\itemsep}{0.45em}
+\setlength{\itemsep}{0.3em}
 \item El modelo dinámico en forma cerrada coincide con el álgebra del artículo; el artículo usa dos centros de masa para un mismo eslabón.
-\item El par calculado con \(\omega_n=40\) rad/s sigue la trayectoria: 4,4 mm de error máximo sobre la planta nominal.
+\item El par calculado con \(\omega_n=40\) rad/s sigue la trayectoria: 4,4 mm de error máximo sobre la planta nominal. A 1 kHz, el lazo más exigente tiene 16 veces de margen.
 \item La red inversa reduce las iteraciones de DLS y las fallas; la red de residuo lleva 56,6 mm a 0,95 mm.
 \item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%.
+\item La cámara simulada ubica la pieza con 0,31 mm de error medio.
 \item Límite: una red identificada pertenece a su robot y se reentrena si el robot cambia.
 \end{itemize}
-\vspace{0.8em}
+\vspace{0.6em}
 \begin{center}{\large\bfseries\color{unirojo} Gracias. Preguntas.}\end{center}
 \end{frame}
 

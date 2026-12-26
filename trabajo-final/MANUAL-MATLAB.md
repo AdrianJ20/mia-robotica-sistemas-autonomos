@@ -4,7 +4,7 @@ Esta guía lleva paso a paso desde bajar los archivos hasta comprobar que MATLAB
 
 Tiempo: unos 15 minutos la primera vez.
 
-Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2 y la sección 9 la demo animada; las dos reusan la misma carpeta.
+Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2, la sección 9 la demo animada y la sección 10 el muestreo y el retenedor; todas reusan la misma carpeta.
 
 ## 1. Qué hace falta
 
@@ -357,4 +357,4 @@ La versión en Python (`python/demo.py`) muestra además el controlador con acci
 
 5. Las figuras quedan en `figuras/f4_01_plano_z.png` y `figuras/f4_02_radio_espectral.png`. Bájalas como en la sección 6.
 
-El PID de la fase 3 solo está en Python, así que el barrido no lineal de MATLAB cubre PD + G y par calculado. El análisis lineal sí incluye los tres.
+El barrido no lineal de este script cubre PD + G y par calculado; el del PID se corre en Python. El análisis lineal sí incluye los tres.
