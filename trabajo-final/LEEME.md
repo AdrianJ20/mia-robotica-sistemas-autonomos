@@ -1,6 +1,6 @@
 # Trabajo final — desarrollo
 
-Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada. La fase 4 agrega el recorrido de tres puntos A → B → C, que se activa con la cara de un integrante.
+Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada. La fase 4 agrega el recorrido de tres puntos A → B → C, que se activa con la cara de un integrante, el análisis del lazo discreto con retenedor, una red reentrenada con robots sorteados y una cámara simulada que ubica la pieza.
 
 ## Fase 1: modelo dinámico
 
@@ -103,7 +103,7 @@ Necesita numpy, y matplotlib para las figuras (`python/requirements.txt`). `pyth
 
 Pick and place con un obstáculo en el medio: home → sobre A → A (agarra 0,04 kg) → sobre A → sobre B → B (suelta) → sobre B → home. A = (0,32; 0,18; 0,06) m y B = (0,32; −0,18; 0,06) m. El traslado va a z = 0,22 m, por encima de la caja del obstáculo (x de 0,20 a 0,45 m, |y| < 0,05 m, z < 0,15 m). Cada tramo es una quíntica articular entre las inversas geométricas de los puntos (codo abajo), con velocidad y aceleración nulas en los extremos. Dura 8,5 s. La carga se modela como una masa puntual en la punta, fusionada al eslabón 3 con Steiner.
 
-El lazo es digital: el par se calcula cada 1 ms, se satura a ±5 N·m y queda constante durante el paso (retenedor de orden cero), mientras Runge–Kutta 4 integra la planta.
+El lazo es digital: el par se calcula cada 1 ms, se satura a ±5 N·m y queda constante durante el paso (retenedor de orden cero), mientras Runge–Kutta 4 integra la planta. La sección «Fase 4: lazo discreto y retenedor» lo analiza en el plano z.
 
 ### Controladores
 
@@ -255,7 +255,7 @@ La red sobre **otro** robot (la planta nominal, sin ruido), error al soltar / er
 
 1. **Lo que limita la precisión es el modelo, no el sensor.** El ruido del encoder casi no mueve el error al soltar: la planta filtra. Lo que sí hace es sacudir el par que llega al motor, y esa sacudida crece con \(\omega_n\) y con \(K_d\).
 2. **La acción integral es la que da robustez.** Sin integral, ningún controlador pasa del 24 % de éxito; con integral, los dos llegan al 100 %. La red suma precisión (mediana de 0,74 a 0,27 mm al soltar, y de 8,9 a 1,7 mm de error máximo), pero sola no alcanza.
-3. **Una red identificada es de ese robot.** Aplicada a otro, el par calculado + red empeora mucho: 160 mm, contra 4,4 mm sin red. La integral limita el daño (12 mm), pero la red hay que volver a identificarla si el robot cambia (por ejemplo, al cambiar la rigidez).
+3. **Una red identificada es de ese robot.** Aplicada a otro, el par calculado + red empeora mucho: 160 mm, contra 4,4 mm sin red. La integral limita el daño (12 mm), pero la red hay que volver a identificarla si el robot cambia (por ejemplo, al cambiar la rigidez). La fase 4 probó reentrenarla con robots sorteados: no resolvió el problema.
 4. **\(\omega_n = 40\) rad/s se sostiene.** Con la red y la integral, \(\omega_n = 25\) da la misma precisión (0,05 mm) con la mitad de sacudida en el par (0,068 contra 0,148 N·m por paso). Esto se midió sólo sobre la planta real, no en el Monte Carlo; queda como ajuste posible si el motor lo pide.
 5. **Al alimentar la red con la referencia, el ruido deja de entrar por la prealimentación.** Sobre la planta real, eso baja la sacudida del par de 0,118 a 0,067 N·m por paso. Con integral, la sacudida la domina \(K_d = 3\omega_n\).
 
@@ -278,6 +278,96 @@ python trabajo-final/python/demo.py
 ```
 
 El primero corre 535 simulaciones en paralelo: en una máquina de escritorio tarda de 5 a 35 minutos, según los núcleos que tenga libres. El segundo renderiza el video y el GIF en unos minutos. Ambos necesitan `python/modelos/residuo.npz`, que genera `fase2_identificacion.py`.
+
+## Fase 4: lazo discreto y retenedor
+
+El controlador calcula el par cada \(T = 1\) ms y el retenedor de orden cero (ZOH) lo mantiene constante entre muestras. Su función de transferencia es \(G_h(s) = (1 - e^{-sT})/s\), que equivale a un retardo de \(T/2\): con \(\omega_n = 40\) rad/s atrasa 1,15° a 1 ms.
+
+`python/discreto.py` sigue el procedimiento de `Softsensor1.m` de la Clase 11 (`[Ak,Bk] = c2d(A,B,dt)` y `x = Ak*x + Bk*u`):
+
+1. Linealiza el brazo en reposo en \(q_0\): \(D_0\,\delta\ddot q + c\,\delta\dot q + (K + \partial G/\partial q)\,\delta q = \delta\tau\).
+2. Lo discretiza con ZOH, que es exacto: \(A_k = e^{AT}\), \(B_k = \int_0^T e^{As}\,ds\,B\). Lo calcula con la matriz aumentada de Van Loan, igual que `c2d`.
+3. Arma el lazo cerrado de cada controlador linealizado. Opcionalmente agrega un paso de retardo del sensor, que en el PID se suma a su integral. Es estable si todos los polos cumplen \(|z| < 1\).
+
+| Controlador | max \(\lvert z\rvert\) a 1 ms | \(T\) límite (ms) | \(T\) límite con retardo (ms) |
+| --- | --- | --- | --- |
+| PD + G | 0,9968 | 27,6 | 18,2 |
+| Par calculado | 0,9683 | 78,1 | 36,8 |
+| Par calculado PID | 0,9749 | 16,1 | 6,7 |
+
+El límite es el menor entre home y A, con y sin la carga. En PD + G y en el par calculado sale del círculo un polo real por \(z = -1\): el modo rápido del amortiguamiento. En el PID sale un par complejo.
+
+Para comprobarlo sobre el robot completo, `control.simular_lazo` acepta un `periodo` de control múltiplo de `dt`. La ley se evalúa cada `periodo` y Runge–Kutta sigue avanzando cada 1 ms. Error máximo de la punta en la tarea con carga (mm):
+
+| T (ms) | 1 | 5 | 10 | 15 | 20 | 30 | 60 | 80 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PD + G | 64,4 | 64,7 | 64,9 | 65,2 | 65,4 | 65,9 | 73,9 | 100,4 |
+| Par calculado | 4,4 | 4,4 | 4,5 | 5,1 | 5,7 | 6,8 | 8,7 | 28,8 |
+| Par calculado PID | 1,0 | 1,0 | 1,1 | 1,2 | 27,1 | 58,3 | 105,5 | 178,7 |
+
+La simulación confirma el modelo discreto. El PID se rompe entre 15 y 20 ms; PD + G satura desde 40 ms y el par calculado se degrada cerca de 80 ms. A 1 kHz, el controlador más exigente tiene 16 veces de margen, o 6,7 veces con el retardo del sensor.
+
+```powershell
+python trabajo-final/python/fase4_discreto.py
+```
+
+Tarda unos 2 minutos. Escribe `python/resultados/discreto.json` y `python/figuras/f4_discreto_*.png`. La versión de MATLAB es `matlab/simular_fase4_discreto.m`: ver `MANUAL-MATLAB.md`, sección 10.
+
+## Fase 4: red robusta
+
+La fase 3 dejó una limitación: la red de la IA B es del robot donde se entrenó. Aquí se reentrena con robots sorteados y se mide con el mismo Monte Carlo, para ver si sirve a robots que no vio.
+
+### Planteamiento
+
+- Mismo formato que la IA B: MLP 10-64-64-3, entradas \((q, \dot q, \ddot q, \text{pinza})\), salida \(\Delta\tau = \tau_\text{planta} - \tau_\text{nominal}\).
+- Datos: 40 robots sorteados con `robustez.planta_perturbada` (las mismas tolerancias de la fase 3: masas e inercias ±10 %, \(k\) y \(c\) ±20 %, Coulomb U[0,02; 0,08] N·m, carga U[0; 0,08] kg). Cada robot aporta 6 trayectorias multiseno de 10 s a 50 Hz, la mitad con su propia carga: 120 000 muestras, con ruido de 0,01 N·m.
+- Semillas: el robot de entrenamiento \(i\) sale de \((1000, i)\) y el de validación de \((2000, i)\) (8 robots). El Monte Carlo usa \((0, i)\), así que sus 100 robots no se vieron.
+- La red no sabe qué robot es: sus entradas no incluyen la rigidez ni la fricción. Sólo puede aprender la corrección media.
+- Dos controladores nuevos, con las mismas leyes de la fase 3: par calculado + red robusta (con la medición) y par calculado PID + red robusta deseada (con la referencia).
+
+### Resultados
+
+Monte Carlo de 100 robots, mismas semillas y mismo sensor que la fase 3 (`python/fase4_red_robusta.py`; las filas sin "robusta" se leen de `resultados/robustez.json`):
+
+| Controlador | Éxito | Error al soltar: mediana / p95 (mm) | Error máximo de la punta: mediana / p95 (mm) | Saturación máxima |
+| --- | --- | --- | --- | --- |
+| Par calculado + red (IA B) | 24 % | 10,6 / 24,1 | 17,5 / 60,6 | 25,1 % |
+| Par calculado + red robusta | 27 % | 10,3 / 26,6 | 21,3 / 50,5 | 10,4 % |
+| Par calculado PID + red deseada (IA B) | 100 % | 0,27 / 0,50 | 1,7 / 3,8 | 0 % |
+| Par calculado PID + red robusta deseada | 100 % | 0,31 / 0,51 | 1,9 / 5,2 | 0 % |
+
+Error al soltar / error máximo (mm) en casos fijos, sin ruido salvo donde se indica:
+
+| Caso | Par calculado + red (IA B) | Par calculado + red robusta | PID + red deseada (IA B) | PID + red robusta deseada |
+| --- | --- | --- | --- | --- |
+| Planta real, sin ruido | 0,61 / 1,70 | 2,28 / 8,72 | 0,06 / 0,13 | 0,15 / 1,32 |
+| Planta real, encoder de 12 bits | 0,44 / 2,14 | 0,83 / 8,98 | 0,05 / 0,21 | 0,20 / 1,48 |
+| Planta nominal | 41,70 / 159,84 | 59,10 / 125,85 | 0,97 / 11,84 | 0,54 / 9,88 |
+
+RMSE del residuo (N·m por articulación), sin ruido, en 10 robots de prueba:
+
+| Datos | Sin red | Red IA B | Red robusta |
+| --- | --- | --- | --- |
+| Robots sorteados nuevos | 0,59 / 0,39 / 0,67 | 0,18 / 0,12 / 0,14 | 0,20 / 0,13 / 0,17 |
+| Robot identificado | 0,57 / 0,43 / 0,60 | 0,008 / 0,005 / 0,007 | 0,058 / 0,080 / 0,084 |
+
+### Lectura
+
+1. **El resultado es neutro.** El éxito del Monte Carlo casi no cambia (27 % contra 24 % sin integral; 100 % contra 100 % con integral). Con integral, la red robusta es un poco peor que la de la IA B en mediana (0,31 contra 0,27 mm) y en p95 del error máximo (5,2 contra 3,8 mm).
+2. **Pierde en el robot identificado y gana poco en otro.** En la planta real el error máximo sube de 0,13 a 1,32 mm con integral. En la planta nominal baja un poco el error máximo (de 159,84 a 125,85 mm sin integral y de 11,84 a 9,88 mm con ella), pero sin integral el error sigue siendo de decenas de milímetros. La saturación máxima baja de 25,1 % a 10,4 %.
+3. **La red sólo aprende la media.** Con las entradas \((q, \dot q, \ddot q, \text{pinza})\) no hay forma de saber si el robot es más rígido o menos. Cada robot pide una corrección distinta para el mismo punto, y la red promedia. Para que fuera mejor, la entrada tendría que informar del robot (por ejemplo, la rigidez medida).
+4. **La robustez la sigue dando la integral.** Con integral, los dos controladores llegan al 100 %.
+5. **La validación sube desde la primera época.** Con sólo 40 robots, la red memoriza lo propio de cada uno: la pérdida de entrenamiento baja de 0,121 a 0,042 en 40 épocas y la de validación sube de 0,156 a 0,237 (MSE normalizado). El entrenamiento conserva los pesos de mejor validación, que son los de la época 0, así que el modelo guardado es una red apenas entrenada. Una prueba con más robots de entrenamiento queda abierta.
+
+Figuras: `python/figuras/f4_red_robusta_montecarlo.png` (éxito y error al soltar; CT = par calculado, PID = par calculado PID, MLP = red de la IA B, "rob." = red robusta, "des." = alimentada con la referencia) y `python/figuras/f4_red_robusta_residuo.png` (curvas de entrenamiento y RMSE del residuo).
+
+### Correr la red robusta
+
+```powershell
+python trabajo-final/python/fase4_red_robusta.py
+```
+
+Necesita `python/modelos/residuo.npz` y `python/resultados/robustez.json`. Genera el dataset (unos 40 s), entrena y corre 100 robots con dos controladores más los casos fijos: unos 20 minutos en una máquina con pocos núcleos. Escribe `python/modelos/residuo_robusto.npz`, `python/resultados/red_robusta.json` y las figuras `f4_*`.
 
 ## Fase 4: recorrido de tres puntos
 
@@ -302,9 +392,46 @@ La pinza cierra de forma ideal: toma la pieza aunque la punta no esté justo enc
 python trabajo-final/python/fase4_tres_puntos.py
 ```
 
-Tarda unos 6 minutos con 20 procesos y necesita `python/modelos/residuo.npz`. Escribe `python/resultados/tres_puntos.json`, `python/figuras/f4_tres_puntos_*.png` y `demo/tres_puntos.mp4` y `.gif`. La versión de MATLAB es `matlab/simular_fase4_tres_puntos.m` (ver `MANUAL-MATLAB.md`, sección 10).
+Tarda unos 6 minutos con 20 procesos y necesita `python/modelos/residuo.npz`. Escribe `python/resultados/tres_puntos.json`, `python/figuras/f4_tres_puntos_*.png` y `demo/tres_puntos.mp4` y `.gif`. La versión de MATLAB es `matlab/simular_fase4_tres_puntos.m` (ver `MANUAL-MATLAB.md`, sección 11).
 
 Los esquemas de los anexos del informe están en `informe/esquemas/`, dibujados con TikZ.
+
+## Fase 4: visión artificial
+
+Una cámara virtual mira la mesa desde arriba, OpenCV encuentra la pieza roja y su posición en metros entra a la cinemática inversa y al control. Cierra el ciclo «ve, calcula, agarra». Código en `python/vision.py` y `python/fase4_vision.py`; salidas en `python/resultados/vision.json`, `python/figuras/f4_vision_*.png` y `demo/vision_pick.mp4` y `.gif`.
+
+### Cámara y calibración
+
+- Cámara pinhole sin distorsión, 640 × 480 px, \(f = 800\) px, a 1,0 m sobre la mesa y centrada en (0,32; 0) m. La pose real tiene 3° de guiñada y 1,5° de inclinación que el programa no conoce. Son supuestos, no medidas.
+- Imagen sintética: mesa, obstáculo, seis marcadores verdes y la pieza (cubo de 0,04 m con la tapa a \(z = 0{,}06\) m, la altura del punto A). Ruido gaussiano de 4 niveles, desenfoque de 0,8 px y luz distinta en cada imagen (ganancia de 0,7 a 1,25 y gradiente de hasta 20 %). Semilla fija.
+- Calibración: se detectan los marcadores y `cv2.findHomography` da la homografía píxel → metros. No usa la pose verdadera. Los marcadores están sobre una placa a la altura de la tapa, así que la homografía es la del plano que se mide. Si se calibra en la mesa (\(z = 0\)) y se aplica a la tapa, el error de paralaje es de 12 mm de media (17 mm como máximo): la altura de la pieza hay que tenerla en cuenta.
+- Detección: umbral en HSV (el rojo cruza el tono 0, se usan dos rangos), apertura, contorno de mayor área y centroide por momentos. Si se ven las caras laterales, más oscuras, se queda con la tapa (clase brillante de Otsu).
+
+### Resultados
+
+100 posiciones al azar de la pieza en \(x \in [0{,}25;\ 0{,}40]\) m, \(y \in [0{,}10;\ 0{,}26]\) m (lado de A, a más de 0,05 m del obstáculo), semilla 0.
+
+| Qué | Media | p95 | Máx |
+|---|---|---|---|
+| Error de detección (100 piezas) | 0,31 mm | 0,42 mm | 0,55 mm |
+| Error de la punta al agarre, contra la pieza verdadera (50 tareas) | 0,33 mm | 0,46 mm | 0,57 mm |
+| Error de la punta al soltar, contra B (50 tareas) | 0,06 mm | 0,09 mm | 0,10 mm |
+
+Las 50 tareas completas se corren con la inversa híbrida (red + DLS) y el par calculado PID con la red deseada sobre la planta real con encoder de 12 bits (el mejor de la fase 3). Éxito (< 5 mm al agarre): 100 %. Ninguna toca el obstáculo ni satura el par. La punta llega a 0,05 mm del punto detectado; casi todo el error del agarre es el de la cámara. Se corren 50 y no 100 tareas porque cada una tarda unos 20 s y el equipo se compartía; las 100 posiciones sí se usan en la detección.
+
+Límite: el resultado es de un render con ruido que nosotros definimos. Con una cámara real habría distorsión del lente, error de calibración y reflejos que aquí no están.
+
+Figuras: `f4_vision_camara.png` (imagen con la detección), `f4_vision_error.png` (histograma del error y efecto de calibrar en la mesa) y `f4_vision_agarre.png` (error de la cámara contra error de la punta). Demo: `demo/vision_pick.mp4` y `.gif`, con la imagen de la cámara junto al brazo.
+
+`control.tarea_pick_and_place(p, A=None, ik=None)` acepta ahora un punto de agarre y una inversa propios; sin argumentos devuelve la misma tarea de siempre.
+
+### Correr la visión artificial
+
+```powershell
+python trabajo-final/python/fase4_vision.py
+```
+
+Tarda unos 8 minutos con 2 procesos. Necesita `python/modelos/ik_red.npz` y `python/modelos/residuo.npz`.
 
 ## Supuestos
 
@@ -320,7 +447,8 @@ Los esquemas de los anexos del informe están en `informe/esquemas/`, dibujados 
 - Fase 3: las tolerancias del Monte Carlo (±10 % en masas e inercias, ±20 % en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del paper.
 - Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
 - Fase 4: el temario no da las coordenadas de los tres puntos ni dice si la pieza se suelta en B. C es una elección nuestra, y suponemos que en B la suelta y la vuelve a agarrar.
+- Fase 4: la cámara (pinhole, 1,0 m de altura, \(f = 800\) px), su pose, el ruido de la imagen, el cubo de 0,04 m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 
-## Fases siguientes
+## Informe y presentación
 
-Informe final y presentación.
+El informe está en `informe/informe.pdf`, la presentación en `presentacion/presentacion.pdf` y el texto para exponerla en `presentacion/libreto.md`.
