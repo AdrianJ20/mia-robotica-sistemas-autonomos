@@ -11,6 +11,8 @@
 \usepackage{enumitem}
 \usepackage{hyperref}
 \usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
 
 \hypersetup{
   colorlinks=true,
@@ -28,6 +30,17 @@
   \begin{figure}[htbp]
   \centering
   \includegraphics[width=#2\linewidth]{#1}
+  \caption{#3}
+  \label{#4}
+  \end{figure}}
+
+% Esquema TikZ de la carpeta esquemas: archivo, ancho relativo, pie y etiqueta.
+\newcommand{\esquema}[4]{%
+  \begin{figure}[htbp]
+  \centering
+  \shorthandoff{<>}%
+  \resizebox{#2\linewidth}{!}{\input{esquemas/#1}}%
+  \shorthandon{<>}
   \caption{#3}
   \label{#4}
   \end{figure}}
@@ -85,6 +98,7 @@ La tarea elegida es un pick and place con un obstáculo en el medio: el brazo to
 \item Diseñar la planificación y un control que lleve la pieza de A a B sin sobrepico y sin tocar el obstáculo, con ganancias justificadas por un criterio.
 \item Aplicar redes neuronales en dos puntos del problema: la cinemática inversa y la identificación de lo que el modelo no sabe.
 \item Evaluar cada controlador sobre 100 robots con tolerancias, ruido de sensor y retardo.
+\item Estacionar un robot móvil con una tabla de inferencia difusa y medir cuándo funciona y cuándo no.
 \item Mostrar la tarea en una simulación animada.
 \end{enumerate}
 
@@ -101,6 +115,8 @@ El modelo es rígido, con un resorte y un amortiguador concentrados por articula
 \paragraph{Control de manipuladores.} Para un brazo rígido, el control de regulación clásico es PD con compensación de gravedad, cuya estabilidad se prueba con una función de Lyapunov (Kelly y Santibáñez, 2003). Para seguir trayectorias se usa el par calculado, que cancela la dinámica con el modelo y deja un error lineal (Spong et al., 2006; Siciliano et al., 2009). Cuando el modelo falla, la acción integral del PID no lineal corrige el desajuste lento (Kelly y Santibáñez, 2003).
 
 \paragraph{Redes neuronales en robótica.} Duka (2014) resuelve la cinemática inversa de un brazo con una red neuronal y mide su error de seguimiento. La inversa también puede resolverse con mínimos cuadrados amortiguados (DLS), que se mantienen acotados cerca de las singularidades (Nakamura y Hanafusa, 1986; Wampler, 1986). Para la dinámica, aprender el modelo completo exige muchos datos y no entrega garantías. Optamos por aprender solo lo que el modelo no explica, es decir, el residuo del par. Su uso como prealimentación sigue la idea de la compensación deseada, en la que el regresor se evalúa sobre la trayectoria deseada y no sobre la medida (Sadegh y Horowitz, 1990).
+
+\paragraph{Lógica difusa.} Mamdani y Assilian (1975) mostraron que un controlador puede escribirse como reglas del tipo «si\dots\ entonces\dots» con palabras en lugar de números. Estacionar un vehículo en reversa es un caso de prueba clásico: Kong y Kosko (1992) compararon para esa maniobra un control difuso con uno neuronal, y reportan que el difuso siguió funcionando al quitarle cerca de la mitad de las reglas.
 
 \subsection{Modelado cinemático y dinámico}
 
@@ -467,11 +483,87 @@ Par calculado & Par calculado + red & Par calculado PID & PID + red deseada \\
 \item \textbf{Al alimentar la red con la referencia, el ruido deja de entrar por la prealimentación.} Sobre la planta real, la sacudida del par baja de 0,118 a 0,067~N\,m por paso. Con integral, la sacudida la domina \(K_d=3\omega_n\).
 \end{enumerate}
 
+\subsection{Estacionamiento del robot móvil con lógica difusa}
+\label{sec:movil}
+
+\subsubsection{Problema y modelo}
+
+Un robot móvil tipo auto, de \(0{,}40\times0{,}24\)~m, tiene que entrar en reversa en una cochera de \(0{,}40\)~m de ancho y \(0{,}50\)~m de fondo, con 8~cm libres a cada lado (figura~\ref{fig:esqcochera}). El estado es la posición \((x,y)\) del centro del eje trasero y el ángulo \(\varphi\) respecto del eje de la cochera. Con velocidad \(v\), negativa en reversa, dirección \(\delta\) y distancia entre ejes \(L=0{,}25\)~m, el modelo cinemático sin deslizamiento es
+\[
+\dot x=-v\sin\varphi,\qquad \dot y=v\cos\varphi,\qquad \dot\varphi=\frac{v}{L}\tan\delta .
+\]
+El volante llega a \(\pm30^\circ\), de modo que el radio mínimo de giro es \(L/\tan 30^\circ=0{,}43\)~m, más que el ancho de la cochera. El controlador trabaja cada 50~ms. El estacionamiento es correcto si el robot termina a menos de 3~cm del eje y a menos de \(5^\circ\), sin tocar el fondo ni los lugares vecinos.
+
+\subsubsection{Tabla de inferencia}
+
+La dirección sale de dos preguntas: cuánto está corrido el robot (\(x\)) y cuánto está girado (\(\varphi\)). Cada variable usa siete conjuntos triangulares, de negativo grande (NG) a positivo grande (PG), con CE para cero (figura~\ref{fig:difconj}). La tabla tiene \(7\times7=49\) reglas (figura~\ref{fig:diftabla}). La diagonal lleva CE: ahí el robot ya apunta con el ángulo que conviene a su corrimiento, y el volante va recto. A un lado de la diagonal gira a la izquierda y al otro a la derecha. En las dos esquinas la regla no es CE, porque un robot muy corrido y mirando hacia la cochera se alejaría sin límite. Una segunda tabla, de cuatro reglas, baja la rapidez de 0,20~m/s a cero según la distancia que falta.
+
+\fig{f4_difusa_conjuntos}{0.95}{Funciones de pertenencia de las entradas y de la salida. Los conjuntos se juntan cerca de cero, donde hace falta precisión.}{fig:difconj}
+
+\fig{f4_difusa_tabla}{0.98}{Izquierda: tabla de inferencia de la dirección, con el pico de cada conjunto. Derecha: ángulo del volante que resulta para cada posición y orientación.}{fig:diftabla}
+
+La inferencia es la de Mamdani: el «y» es el mínimo, las reglas se unen con el máximo y el número sale del centroide. Por ejemplo, con \(x=0{,}20\)~m y \(\varphi=-20^\circ\) se activan cuatro reglas:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Si \(\varphi\) es & y \(x\) es & entonces \(\delta\) es & Fuerza \\
+\midrule
+NM (0,455) & PP (0,600) & NG & 0,455 \\
+NM (0,455) & PM (0,400) & CE & 0,400 \\
+NP (0,545) & PP (0,600) & CE & 0,545 \\
+NP (0,545) & PM (0,400) & PG & 0,400 \\
+\bottomrule
+\end{tabular}
+\end{center}
+El centroide da \(\delta=-0{,}9^\circ\): el robot ya está casi en la dirección de aproximación y el volante queda casi recto.
+
+Si el robot llega a la boca corrido más de 5~cm o girado más de \(10^\circ\), no entra: sale hacia adelante mientras se endereza y vuelve a intentar (figura~\ref{fig:movtray}), como haría un conductor.
+
+\fig{f4_estacionamiento_trayectorias}{1}{Cuatro maniobras con la tabla difusa. En azul, reversa; en naranja, la salida para corregir.}{fig:movtray}
+
+\subsubsection{Evaluación}
+
+Probamos 300 posiciones iniciales al azar, con \(x\) entre \(\pm1{,}5\)~m, \(y\) entre 1 y 2,5~m y cualquier orientación. Para tener contra qué comparar usamos un control lineal saturado, \(\delta=3x+1{,}5\varphi\) (en radianes y metros), el mejor de 30 combinaciones de ganancias. Los picos de la tabla y las ganancias del lineal se ajustaron con otras posiciones, distintas de las 300 de la evaluación. La tercera condición agrega ruido de medición (1~cm y \(1^\circ\)) y un volante descalibrado en \(2^\circ\). La tabla~\ref{tab:movil} y la figura~\ref{fig:movmc} resumen los resultados.
+
+\begin{table}[htbp]
+\centering
+\caption{Estacionamiento desde 300 posiciones iniciales. Error lateral y tiempo sobre las maniobras logradas (mediana / percentil 95).}
+\label{tab:movil}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Control & Condición & Éxito & Choques & Correcciones & Error (mm) & Tiempo (s) \\
+\midrule
+Tabla difusa & Primer intento & 54\,\% & 137 & -- & 2,9 / 22,9 & 21 / 30 \\
+ & Con correcciones & \textbf{100\,\%} & 0 & 1,01 & 2,0 / 6,5 & 37 / 63 \\
+ & Con ruido y sesgo & \textbf{100\,\%} & 0 & 1,45 & 12,4 / 15,8 & 41 / 80 \\
+\midrule
+Lineal saturado & Primer intento & 69\,\% & 93 & -- & 1,4 / 8,2 & 22 / 32 \\
+ & Con correcciones & \textbf{100\,\%} & 0 & 0,57 & 0,9 / 2,2 & 31 / 54 \\
+ & Con ruido y sesgo & \textbf{100\,\%} & 0 & 0,72 & 11,6 / 14,3 & 32 / 54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{f4_estacionamiento_montecarlo}{1}{Izquierda: éxito de los dos controles. Centro: efecto de borrar reglas al azar, con correcciones y 100 maniobras por punto. Derecha: dónde tiene que empezar el robot para entrar al primer intento.}{fig:movmc}
+
+\begin{enumerate}
+\item \textbf{La tabla con correcciones estaciona desde todas las posiciones probadas}, incluso con ruido y con el volante descalibrado: 300 de 300, sin choques y con cuatro correcciones como máximo.
+\item \textbf{Al primer intento lo que falta es espacio.} Desde \(y\ge2{,}25\)~m el éxito es del 99\,\%; desde \(y\le1{,}25\)~m, del 14\,\%. Con un radio de giro de 0,43~m, de cerca no alcanza el recorrido para alinearse.
+\item \textbf{Dentro del rango en que se ajustó, el control lineal es mejor}: 69 contra 54\,\% al primer intento y cerca de la mitad de correcciones.
+\item \textbf{Fuera de ese rango, la tabla es mejor.} Con el doble de distancia (\(|x|\le3\)~m, \(y\le4\)~m) la tabla estaciona el 100\,\% y el lineal el 72\,\%, siempre con correcciones. Muy corrido, el lineal pide un ángulo de aproximación cada vez mayor y el robot gira en círculos. En la tabla los conjuntos extremos saturan, y ese ángulo nunca pasa de unos \(75^\circ\). Al lineal habría que agregarle ese límite a mano.
+\item \textbf{El límite de la tabla es el error de los sensores y del volante.} Con el doble de ruido y \(4^\circ\) de descalibración el éxito baja al 91\,\%, contra el 100\,\% del lineal. No choca, pero agota las seis correcciones y queda corrido unos milímetros más que los 3~cm admitidos.
+\item \textbf{La tabla tolera pocas reglas faltantes.} Sin 5 de las 49 el éxito baja al 92\,\%, y sin 20, al 48\,\%. No repetimos la tolerancia que reportan Kong y Kosko (1992). En nuestra partición solo se activan hasta cuatro reglas a la vez, así que cada una pesa mucho.
+\end{enumerate}
+
 \subsection{Demostración en simulación}
 
 El script \texttt{python/demo.py} anima dos brazos lado a lado sobre la planta real, con la carga y el encoder de 12 bits: PD + G contra el par calculado PID con red deseada. La pieza reposa en A, viaja con la pinza y queda donde la pinza la soltó. En el video, con PD + G la pieza cae a 21,9~mm de B (la punta suelta con 24,6~mm de error) y con el PID y la red cae sobre B (0,06~mm). Los archivos son \texttt{trabajo-final/demo/pick\_and\_place.mp4} y \texttt{pick\_and\_place.gif}. La figura~\ref{fig:demo} es un cuadro del video.
 
 Para mostrar en vivo en MATLAB Online hay una versión, \texttt{matlab/demo\_pick\_and\_place.m}, que compara PD + G con el par calculado de la fase 2. La red y el PID solo están en Python.
+
+El estacionamiento tiene su propio video, \texttt{demo/estacionamiento.mp4}, que muestra al mismo tiempo la maniobra y las reglas de la tabla que se activan. Las cuatro maniobras de la figura~\ref{fig:movtray} se repiten en MATLAB, sin toolbox, con el script
+\texttt{simular\_fase4\_estacionamiento.m}.
 
 \fig{demo_t75}{0.95}{Cuadro del video de la demostración en \(t=7{,}5\)~s. A la izquierda, PD + G; a la derecha, par calculado PID con red deseada. La pieza roja ya está sobre B en el segundo caso.}{fig:demo}
 
@@ -487,6 +579,8 @@ La acción integral la agregamos después del estudio de robustez, no antes. El 
 
 La compensación deseada nos pareció la decisión más barata de la evaluación. La red recibe la referencia en lugar de la medición, y el ruido deja de entrar por la prealimentación. No hubo que reentrenar nada y la sacudida del par bajó de 0,118 a 0,067~N\,m por paso. Quedó como el controlador final.
 
+Con la lógica difusa esperábamos que la tabla ganara, y no ganó. La primera versión, de 35 reglas, entraba al primer intento solo el 20\,\% de las veces. Comparar sus trayectorias con las de un control lineal nos mostró el motivo: cerca de la línea de aproximación el volante corregía poco. Con siete conjuntos por variable, y reglas a fondo fuera de la diagonal, subió al 54\,\%. El lineal ajustado siguió arriba, con 69\,\%. La ventaja de la tabla apareció al alejar el robot del rango de ajuste: ahí el lineal da vueltas y la tabla sigue estacionando. Nos quedamos con ella por eso y porque se corrige regla por regla, no porque sea más precisa.
+
 Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño. Y la planta real de la IA B es un escenario que elegimos, no una medición.
 
 \section{Conclusiones}
@@ -498,6 +592,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La red de la inversa tiene un error de la punta de 3,96~mm de media. No reemplaza a la inversa geométrica, pero como semilla de DLS reduce las iteraciones de 28,5 a 10,2 y las fallas de 232 a 38.
 \item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
+\item La tabla de inferencia difusa estaciona el robot móvil desde las 300 posiciones probadas, también con ruido, si puede corregir la maniobra. Sin correcciones lo logra en el 54\,\%, contra el 69\,\% de un control lineal ajustado, y casi siempre que empieza a 2,25~m o más. Desde el doble de distancia mantiene el 100\,\%, y el lineal baja al 72\,\%.
 \end{itemize}
 
 \paragraph{Limitaciones.}
@@ -507,6 +602,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La red falla fuera de su región de entrenamiento.
 \item Una red identificada es de ese robot: sobre otro, el par calculado con red llega a 160~mm de error. Hay que volver a identificarla si cambia la rigidez.
 \item El sensor ofrece un compromiso: más ganancia da más precisión, pero también más sacudida del par. La observación de \(\omega_n=25\)~rad/s se midió solo sobre la planta real.
+\item El robot móvil es un modelo cinemático sin deslizamiento, y su posición se supone medida. Las dimensiones y la tabla de inferencia son diseño nuestro.
 \item Las tolerancias del Monte Carlo, el encoder de 12 bits, el límite de 5~N\,m y la planta real de la IA B son supuestos nuestros, no datos del artículo. Todo es simulación.
 \end{itemize}
 
@@ -518,6 +614,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item Reidentificar la red cuando cambie la rigidez, que es la variable de diseño de este robot. Una opción es reentrenar con rigideces sorteadas, para que la red pueda leerla de la entrada.
 \item Ampliar la región de entrenamiento más allá del borde de \(q_2\), o limitar la compensación cerca de ese borde.
 \item Probar \(\omega_n=25\)~rad/s en el Monte Carlo antes de decidir un cambio, porque reduce la sacudida del par a la mitad.
+\item Para el robot móvil, empezar la reversa a 2,25~m o más de la pared del fondo, o planificar antes una salida que gane ese espacio.
 \item Pasar de la simulación al banco con las ganancias y el límite de par que permitan los motores reales.
 \end{enumerate}
 
@@ -532,6 +629,8 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item Glorot, X. y Bengio, Y. (2010). Understanding the difficulty of training deep feedforward neural networks. En \emph{Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics} (pp. 249--256). PMLR. \url{https://proceedings.mlr.press/v9/glorot10a.html}
 \item Kelly, R. y Santibáñez, V. (2003). \emph{Control de movimiento de robots manipuladores}. Pearson Prentice Hall.
 \item Kingma, D. P. y Ba, J. (2015). Adam: A method for stochastic optimization. \emph{3rd International Conference on Learning Representations (ICLR 2015)}. \url{https://arxiv.org/abs/1412.6980}
+\item Kong, S.-G. y Kosko, B. (1992). Adaptive fuzzy systems for backing up a truck-and-trailer. \emph{IEEE Transactions on Neural Networks, 3}(2), 211--223. \url{https://doi.org/10.1109/72.125862}
+\item Mamdani, E. H. y Assilian, S. (1975). An experiment in linguistic synthesis with a fuzzy logic controller. \emph{International Journal of Man-Machine Studies, 7}(1), 1--13. \url{https://doi.org/10.1016/S0020-7373(75)80002-2}
 \item Nakamura, Y. y Hanafusa, H. (1986). Inverse kinematic solutions with singularity robustness for robot manipulator control. \emph{Journal of Dynamic Systems, Measurement, and Control, 108}(3), 163--171. \url{https://doi.org/10.1115/1.3143764}
 \item Ramzy, M. R., Hammad, S. y Maged, S. A. (2024). Kinematic and dynamic modeling of 3DOF variable stiffness links manipulator with experimental validation. \emph{Applied Sciences, 14}(12), 5285. \url{https://doi.org/10.3390/app14125285}
 \item Reyes Vásquez, W. D. (2026). \emph{Robótica y sistemas autónomos: material de clase} [Diapositivas y scripts de MATLAB]. Universidad Nacional de Ingeniería.
@@ -560,7 +659,15 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item En el control nominal se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1~kHz. La evaluación agrega el sensor (encoder de 12 bits, velocidad filtrada, 1~ms de retardo) y mide su efecto.
 \item Las tolerancias del Monte Carlo (\(\pm 10\)\,\% en masas e inercias, \(\pm 20\)\,\% en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del artículo.
 \item La carga es una masa puntual de 0,04~kg en la punta. El desajuste de la planta real (rigidez \(\times 0{,}7\), amortiguamiento \(\times 1{,}4\), fricción de 0,05~N\,m) es un escenario elegido para la IA B, no una medición.
+\item El robot móvil (\(0{,}40\times0{,}24\)~m, 0,25~m entre ejes, volante de \(\pm30^\circ\), 0,20~m/s) y la cochera (\(0{,}40\times0{,}50\)~m) son medidas de un robot didáctico elegidas por nosotros. El temario no las da.
+\item La tabla de inferencia es de diseño propio, con el planteo clásico del vehículo en reversa. Si el docente entrega otra, se reemplaza en \texttt{python/estacionamiento.py} y en el script de MATLAB.
 \end{itemize}
+
+\subsection{Esquemas realizados}
+
+\esquema{cochera}{0.62}{Estacionamiento en reversa. El estado es la posición \((x,y)\) del centro del eje trasero y el ángulo \(\varphi\); \(\delta\) es la dirección de las ruedas delanteras. En el dibujo, \(x>0\) y \(\varphi<0\).}{fig:esqcochera}
+
+\esquema{inferencia_difusa}{1}{Lazo del robot móvil con las dos tablas de inferencia.}{fig:esqdifusa}
 
 \subsection{Cómo reproducir los resultados}
 
@@ -572,8 +679,10 @@ Desde la raíz del repositorio:
 \item IA B: \texttt{python trabajo-final/python/fase2\_identificacion.py}.
 \item Monte Carlo: \texttt{python trabajo-final/python/fase3\_robustez.py} (535 simulaciones en paralelo; de 5 a 35 minutos según los núcleos libres).
 \item Demostración: \texttt{python trabajo-final/python/demo.py}.
+\item Estacionamiento: \texttt{python trabajo-final/python/fase4\_estacionamiento.py} (unos cuatro minutos).
 \end{itemize}
-En MATLAB Online, \texttt{simular\_fase1} y \texttt{simular\_fase2\_control}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
+En MATLAB Online se corren tres scripts, como explica \texttt{MANUAL-MATLAB.md}: \texttt{simular\_fase1}, \texttt{simular\_fase2\_control} y
+\texttt{simular\_fase4\_estacionamiento}. Las redes se entrenan con semilla fija.
 
 \subsection{Figuras adicionales}
 

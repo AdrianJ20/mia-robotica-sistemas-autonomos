@@ -337,6 +337,25 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 {\small Con integral y red deseada, \(\omega_n=25\) da 0,05 mm con la mitad de sacudida en el par (0,068 contra 0,148 N$\cdot$m por paso). Se midió sólo sobre la planta real.}
 \end{frame}
 
+\begin{frame}{Robot móvil: estacionar con una tabla de inferencia}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\includegraphics[width=\linewidth]{f4_difusa_tabla.png}\\[0.2em]
+\includegraphics[width=\linewidth,trim=0 0 0 1.05cm,clip]{f4_estacionamiento_trayectorias.png}
+\end{column}
+\begin{column}{0.31\textwidth}
+\cifra{100 \%}{de 300 posiciones iniciales, también con ruido, corrigiendo la maniobra}
+\vspace{0.3em}
+{\small
+\begin{itemize}
+\item 49 reglas: corrimiento y ángulo dan el volante
+\item Al primer intento: 54 \%; desde 2,25 m, 99 \%
+\item Control lineal: 69 \%, pero desde lejos 72 \% contra 100 \% de la tabla
+\end{itemize}}
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{Demostración en simulación}
 \begin{columns}[c]
 \begin{column}{0.48\textwidth}
@@ -361,11 +380,12 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 
 \begin{frame}{Conclusiones}
 \begin{itemize}
-\setlength{\itemsep}{0.45em}
+\setlength{\itemsep}{0.35em}
 \item El modelo dinámico en forma cerrada coincide con el álgebra del artículo; el artículo usa dos centros de masa para un mismo eslabón.
 \item El par calculado con \(\omega_n=40\) rad/s sigue la trayectoria: 4,4 mm de error máximo sobre la planta nominal.
 \item La red inversa reduce las iteraciones de DLS y las fallas; la red de residuo lleva 56,6 mm a 0,95 mm.
 \item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%.
+\item La tabla difusa de 49 reglas estaciona el robot móvil desde las 300 posiciones probadas, si puede corregir.
 \item Límite: una red identificada pertenece a su robot y se reentrena si el robot cambia.
 \end{itemize}
 \vspace{0.8em}

@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Quince láminas. Tiempo hablado: 12 min 40 s (760 s) más la demostración de unos 2 min (la lámina 14 incluye el video), unos 15 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
+Sigue `presentacion.pdf`. Dieciséis láminas. Tiempo hablado: 13 min 50 s (830 s) más la demostración de unos 2 min (la lámina 15 incluye el video), unos 16 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
 
 La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo.
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (demostración, 120 s), 15 (50 s). Suma: 760 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (60 s), 15 (demostración, 120 s), 16 (60 s). Suma: 830 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -132,7 +132,19 @@ Tres: una red identificada pertenece a su robot. Aplicada a otro, el par calcula
 
 Y una observación honesta: con wn igual a 25, el PID con red deseada da la misma precisión con la mitad de sacudida en el par. Lo medimos solo sobre la planta real, no en el Monte Carlo.
 
-## 14. Demostración en simulación
+## 14. Robot móvil: estacionar con una tabla de inferencia
+
+Voz: Gutierrez. Unos 60 segundos. Señalar la diagonal gris de la tabla y después el 100 por ciento.
+
+El temario pide estacionar un robot móvil con una tabla de inferencia. El robot entra en reversa a una cochera con 8 centímetros libres a cada lado.
+
+La tabla responde a dos preguntas: cuánto está corrido y cuánto está girado. Son siete conjuntos por siete, 49 reglas. En la diagonal el robot ya apunta bien y el volante va recto. A cada lado gira para volver a esa diagonal.
+
+Si llega torcido a la boca, sale, se endereza y vuelve a intentar. Así estacionó desde las 300 posiciones que probamos, también con ruido. Al primer intento entra el 54 por ciento, y casi siempre si empieza a 2,25 metros o más: de cerca le falta espacio para girar.
+
+Un control lineal bien ajustado llega al 69 por ciento al primer intento. Pero desde el doble de distancia baja al 72 por ciento aun con correcciones, porque da vueltas en círculo. La tabla sigue en 100.
+
+## 15. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -142,13 +154,15 @@ Ahora cambiamos al video `trabajo-final/demo/pick_and_place.mp4` y lo reproducim
 
 Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red, cae a 0,06 milímetros de B.
 
+Si alcanza el tiempo, mostrar también `trabajo-final/demo/estacionamiento.mp4`, de unos 13 segundos: a la izquierda la maniobra y a la derecha las reglas que se activan.
+
 Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red y el PID solo están en Python; hay que decirlo.
 
-## 15. Conclusiones
+## 16. Conclusiones
 
-Voz: Mancilla. Unos 50 segundos.
+Voz: Mancilla. Unos 60 segundos.
 
-Cuatro ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Y con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento.
+Cinco ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Y con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento. Y la tabla difusa estaciona el robot móvil desde todas las posiciones probadas, si la dejamos corregir.
 
 El límite: una red identificada es de su robot y hay que reentrenarla si el robot cambia. Gracias. Quedamos atentos a las preguntas.
 
@@ -173,5 +187,11 @@ Cualquiera del grupo.
 **¿Qué son las fallas de DLS?** Son 38 de 4000 puntos desde la red, contra 232 desde home. Todas tienen el codo casi extendido, cerca de una singularidad: el jacobiano está casi singular y DLS se detiene con un residuo de unos 0,15 micrómetros, por encima de la tolerancia de 1 nanómetro.
 
 **¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos y da la misma tabla. La red y el PID están solo en Python, y la demostración de MATLAB no los incluye.
+
+**¿Cómo se calcula el volante con la tabla?** Con Mamdani. Se mide cuánto pertenece x y cuánto pertenece el ángulo a cada conjunto. Cada regla vale el mínimo de los dos, las salidas recortadas se unen con el máximo y el centroide da el ángulo. Por ejemplo, con x de 0,20 metros y menos 20 grados se activan cuatro reglas y el volante queda en menos 0,9 grados, casi recto.
+
+**¿Por qué lógica difusa si el lineal acierta más?** El lineal acierta más solo en el rango en que lo ajustamos: 69 contra 54 al primer intento, y así lo informamos. Desde el doble de distancia la tabla estaciona el 100 por ciento y el lineal el 72, porque los conjuntos extremos saturan y el robot siempre apunta a la cochera. Además, cada regla se entiende y se corrige por separado. Donde la tabla afloja es con el doble de ruido y 4 grados de descalibración: 91 por ciento, sin choques.
+
+**¿De dónde sale la tabla?** Es de diseño propio, con el planteo clásico de estacionar un vehículo en reversa que estudiaron Kong y Kosko en 1992. Los picos los ajustamos en simulación, con posiciones distintas de las que usamos para evaluar.
 
 **¿Qué supuestos hicieron?** El paper no da la gravedad, los motores, el reposo de los resortes ni las unidades de k y c. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables, no datos del artículo. La planta real de la IA B es un escenario elegido, no una medición.
