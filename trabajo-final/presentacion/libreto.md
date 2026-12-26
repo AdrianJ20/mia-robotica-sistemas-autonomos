@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Dieciséis láminas. Tiempo hablado: 13 min 50 s (830 s) más la demostración de unos 2 min (la lámina 15 incluye el video), unos 16 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
+Sigue `presentacion.pdf`. Veinte láminas. Tiempo hablado: 17 min 55 s (1075 s) más la demostración de unos 2 min (la lámina 19 incluye los videos), unos 20 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 7, 10, 12, 15 y 18 (300 s; queda en 14 min 55 s con la demostración) y responder sobre ellas si preguntan.
 
-La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo.
+La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo. Para prepararlas, ver [guia-de-estudio.md](guia-de-estudio.md).
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (60 s), 15 (demostración, 120 s), 16 (60 s). Suma: 830 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (60 s), 16 (55 s), 17 (60 s), 18 (70 s), 19 (demostración, 120 s), 20 (60 s). Suma: 1075 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -80,7 +80,17 @@ Sobre la planta nominal, con la carga, el par calculado sigue la trayectoria: er
 
 Al soltar en B el error es de 3,32 milímetros con el par calculado. Con el PD es de 7,23, pero en el recorrido el error de la punta llega a 64 milímetros. Ninguno satura. Las tablas de MATLAB y de Python coinciden.
 
-## 9. IA A: una red que siembra la cinemática inversa
+## 9. Lazo discreto y retenedor de orden cero
+
+Voz: Dávila. Unos 60 segundos. Señalar el bloque del retenedor, después la tabla y al final el 16.
+
+El controlador es un programa: calcula el par una vez por milisegundo. Entre dos cálculos, el retenedor de orden cero mantiene el par constante. Eso equivale a un retardo de medio periodo: a 1 milisegundo atrasa apenas 1,15 grados la fase del lazo.
+
+Para analizarlo hicimos lo mismo que el ejemplo de la Clase 11: linealizamos el brazo en reposo y lo discretizamos con c2d, que usa el retenedor. Queda x de k más 1 igual a A k por x de k más B k por u de k. El lazo cerrado es estable si todos sus polos están dentro del círculo unitario.
+
+La tabla da el periodo al que cada controlador se vuelve inestable. El más exigente es el PID: 16 milisegundos, o 6,7 si sumamos el retardo del sensor. A 1 kilohercio tenemos 16 veces de margen. Lo confirmamos en la simulación no lineal: el PID se rompe entre 15 y 20 milisegundos, como predice el modelo.
+
+## 10. IA A: una red que siembra la cinemática inversa
 
 Voz: Mancilla. Unos 60 segundos. Señalar los tres números.
 
@@ -90,7 +100,7 @@ Su valor está en sembrar el método de mínimos cuadrados amortiguados, DLS. Co
 
 Esas 38 fallas tienen el codo casi extendido, cerca de una singularidad. Ahí el jacobiano es casi singular y DLS se detiene con un residuo de unos 0,15 micrómetros, por encima de la tolerancia de 1 nanómetro. Es lo esperable.
 
-## 10. IA B: la red aprende lo que el modelo no sabe
+## 11. IA B: la red aprende lo que el modelo no sabe
 
 Voz: Paitan. Unos 65 segundos. Señalar la curva verde del gráfico.
 
@@ -100,7 +110,7 @@ Entrenamos una red 10-64-64-3 con 60 trayectorias generadas con el modelo dinám
 
 La red generaliza a cargas que no vio: 2,23 milímetros con 0,06 kilos. En el movimiento del artículo, que no es de la tarea, el pico es de 11,93 milímetros, cerca del borde de la región de entrenamiento. Interpola bien y extrapola peor.
 
-## 11. Estudio de robustez: 100 robots distintos
+## 12. Estudio de robustez: 100 robots distintos
 
 Voz: Gutierrez. Unos 55 segundos.
 
@@ -110,7 +120,7 @@ Un agarre es exitoso si la pieza cae a menos de 5 milímetros de B, no toca el o
 
 Agregamos dos controladores: el par calculado PID, con acción integral, y el PID con la red alimentada por la referencia, para que el ruido del sensor no entre por la red.
 
-## 12. Resultados de robustez
+## 13. Resultados de robustez
 
 Voz: Dávila. Unos 65 segundos. Señalar la línea roja de 5 milímetros y las barras verdes.
 
@@ -120,7 +130,7 @@ PD más gravedad: 0 por ciento. Par calculado: 0. Par calculado con la red de la
 
 La diferencia está en la acción integral. Los controladores sin integral no pasan del 24 por ciento. Con integral llegan al 100, y la red añade precisión.
 
-## 13. Hallazgos principales
+## 14. Hallazgos principales
 
 Voz: Koc. Unos 60 segundos. Señalar las tres tarjetas, de izquierda a derecha.
 
@@ -132,9 +142,31 @@ Tres: una red identificada pertenece a su robot. Aplicada a otro, el par calcula
 
 Y una observación honesta: con wn igual a 25, el PID con red deseada da la misma precisión con la mitad de sacudida en el par. Lo medimos solo sobre la planta real, no en el Monte Carlo.
 
-## 14. Robot móvil: estacionar con una tabla de inferencia
+## 15. Red robusta: reentrenar con robots sorteados
 
-Voz: Gutierrez. Unos 60 segundos. Señalar la diagonal gris de la tabla y después el 100 por ciento.
+Voz: Paitan. Unos 60 segundos. Señalar las barras verdes de la figura.
+
+Quedaba una pregunta: ¿sirve la red si la reentrenamos con muchos robots distintos? Sorteamos 40 robots con las mismas tolerancias y entrenamos la misma red. Los 100 robots del Monte Carlo no los vio.
+
+El resultado es neutro. Sin integral, el éxito pasa de 24 a 27 por ciento. Con integral, los dos llegan a 100, y la red robusta queda apenas peor: 0,31 milímetros de mediana contra 0,27. Sobre el robot identificado empeora: el error máximo sube de 0,13 a 1,32 milímetros. Sobre la planta nominal el error máximo baja un poco, de 11,8 a 9,9.
+
+La razón es que sus entradas no dicen qué robot es. Solo puede aprender la corrección media, y cada robot pide una distinta. La robustez la sigue dando la integral. Para que la red ayudara más, tendría que recibir la rigidez medida.
+
+## 16. Recorrido de tres puntos
+
+Voz: Gutierrez. Unos 55 segundos. Señalar A, B y C en la vista desde arriba.
+
+El recorrido completo lo activa una cara. Si el sistema reconoce a un integrante del grupo, el robot arranca. Si es otra persona, no se mueve.
+
+El robot agarra la pieza en A, la suelta en B, la vuelve a agarrar y la deja en C. Son dos pick and place seguidos, en 13 segundos.
+
+A la derecha está el error de la punta. En las zonas grises lleva la pieza. El par calculado, en azul, queda en unos 4 milímetros, porque no conoce el peso de la pieza. El PID no lineal, en verde, lo corrige.
+
+Lo repetimos con los 100 robots distintos. Con el PID, los 100 sueltan a menos de 5 milímetros en B y también en C.
+
+## 17. Robot móvil: estacionar con una tabla de inferencia
+
+Voz: Koc. Unos 60 segundos. Señalar la diagonal gris de la tabla y después el 100 por ciento.
 
 El temario pide estacionar un robot móvil con una tabla de inferencia. El robot entra en reversa a una cochera con 8 centímetros libres a cada lado.
 
@@ -144,7 +176,17 @@ Si llega torcido a la boca, sale, se endereza y vuelve a intentar. Así estacion
 
 Un control lineal bien ajustado llega al 69 por ciento al primer intento. Pero desde el doble de distancia baja al 72 por ciento aun con correcciones, porque da vueltas en círculo. La tabla sigue en 100.
 
-## 15. Demostración en simulación
+## 18. Visión artificial: la cámara encuentra la pieza
+
+Voz: Gutierrez. Unos 70 segundos. Señalar la cruz verde sobre la pieza.
+
+Hasta aquí la pieza estaba siempre en A. Ahora una cámara virtual mira la mesa desde arriba y la pieza aparece en un lugar al azar. Es un render con ruido de píxel y luz distinta en cada imagen.
+
+Con seis marcadores de posición conocida calculamos la homografía con OpenCV, y así pasamos de píxeles a metros. Detectamos la pieza por su color rojo en HSV y tomamos el centroide. Ese punto entra a la cinemática inversa híbrida y el par calculado PID con la red hace el resto.
+
+En 100 posiciones al azar, el error de detección es de 0,31 milímetros de media y 0,55 como máximo. En 50 tareas completas, la punta queda a 0,33 milímetros de la pieza verdadera y todas pasan el criterio de 5 milímetros. La cámara, la pose y el ruido son supuestos nuestros: con una cámara real habría más error.
+
+## 19. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -154,21 +196,25 @@ Ahora cambiamos al video `trabajo-final/demo/pick_and_place.mp4` y lo reproducim
 
 Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red, cae a 0,06 milímetros de B.
 
+Después reproducimos una vez `trabajo-final/demo/tres_puntos.mp4`, de 13 segundos: el mismo robot sigue de B a C. Con el PD la punta suelta a 33,5 milímetros de C; con el PID más la red, a menos de 0,1.
+
 Si alcanza el tiempo, mostrar también `trabajo-final/demo/estacionamiento.mp4`, de unos 13 segundos: a la izquierda la maniobra y a la derecha las reglas que se activan.
 
-Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red y el PID solo están en Python; hay que decirlo.
+Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red solo está en Python; hay que decirlo. Para mostrar el PID en MATLAB está `simular_fase4_tres_puntos` (sección 11).
 
-## 16. Conclusiones
+## 20. Conclusiones
 
 Voz: Mancilla. Unos 60 segundos.
 
-Cinco ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Y con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento. Y la tabla difusa estaciona el robot móvil desde todas las posiciones probadas, si la dejamos corregir.
+Cinco ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento. Y la tabla difusa estaciona el robot móvil desde todas las posiciones probadas, si la dejamos corregir.
 
-El límite: una red identificada es de su robot y hay que reentrenarla si el robot cambia. Gracias. Quedamos atentos a las preguntas.
+El límite: una red identificada es de su robot y hay que reentrenarla si el robot cambia; reentrenarla con robots sorteados, sin darle la rigidez, no lo resolvió. Gracias. Quedamos atentos a las preguntas.
 
 ## Si preguntan
 
 Cualquiera del grupo.
+
+**¿La cámara es real?** No: es un render con ruido que definimos nosotros, y la cámara, su pose y el ruido son supuestos. Con una cámara real habría distorsión del lente y error de calibración. El resultado mide la cadena imagen, homografía, inversa y control, no una cámara física.
 
 **¿Por qué ese centro de masa y no el del artículo?** Porque el artículo usa dos para el mismo eslabón: 0,447 metros en la inercia y 0,29 en la gravedad. Con los valores de la Tabla 2, el primero cae fuera del eslabón. Usamos uno medido desde la articulación anterior, el único que cae sobre el eslabón y es el mismo en la inercia y en la gravedad. Demostramos que el álgebra es la misma, con diferencia menor que 10 a la menos 15.
 
@@ -178,6 +224,8 @@ Cualquiera del grupo.
 
 **¿Qué pasa si cambia la rigidez?** La red no lo tolera. Un más o menos 20 por ciento en k son unos 0,3 newton metro que nadie compensa, y el error sube de 0,2 a 13 milímetros. Es serio porque el robot del artículo es de rigidez variable. La integral lo absorbe; la red hay que reidentificarla.
 
+**¿Y si se reentrena la red con robots sorteados?** Lo probamos con 40 robots: el éxito casi no cambia (27 contra 24 por ciento sin integral, 100 con integral) y sobre el robot identificado empeora. Sus entradas no distinguen un robot de otro y solo aprende la corrección media. Con 40 robots, además, memoriza: la validación sube desde la primera época.
+
 **¿Por qué la acción integral?** Anula el error permanente de un desajuste lento, como el de rigidez o fricción. Con los polos en menos wn no hay sobrepico, y deja de integrar cuando el motor satura, para evitar el windup. Es lo que lleva el éxito de 24 a 100 por ciento.
 
 **¿Cuál es el argumento de Lyapunov?** Para el PD más gravedad, la función es la energía cinética más la energía del resorte virtual. Con la antisimetría de la derivada de D menos 2C, la derivada es menos qdot transpuesta por (Kd más c) por qdot, menor o igual que cero. Por LaSalle, el error converge para una referencia fija. No garantiza seguimiento.
@@ -186,7 +234,13 @@ Cualquiera del grupo.
 
 **¿Qué son las fallas de DLS?** Son 38 de 4000 puntos desde la red, contra 232 desde home. Todas tienen el codo casi extendido, cerca de una singularidad: el jacobiano está casi singular y DLS se detiene con un residuo de unos 0,15 micrómetros, por encima de la tolerancia de 1 nanómetro.
 
-**¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos y da la misma tabla. La red y el PID están solo en Python, y la demostración de MATLAB no los incluye.
+**¿Por qué el retenedor equivale a un retardo de T/2?** Porque mantener una muestra constante durante T es, en promedio, entregarla medio periodo tarde. Su función de transferencia, 1 menos e a la menos sT, sobre s, tiene fase de menos omega por T sobre 2. Con wn igual a 40 y T de 1 milisegundo son 1,15 grados.
+
+**¿Por qué el PID aguanta menos periodo que el par calculado?** Sus ganancias son más altas: Kp es 3 veces y Kd 1,5 veces las del par calculado. Además, la integral agrega atraso de fase. Las dos cosas lo hacen más sensible al retardo del retenedor. Al crecer T sale del círculo un par complejo, una oscilación lenta. En PD más gravedad y en el par calculado, en cambio, sale un polo real por z igual a menos 1: el modo rápido del amortiguamiento, que cambia de signo en cada muestra.
+
+**¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos, y PD más gravedad y par calculado dan la misma tabla. La red está solo en Python. El PID también está en MATLAB, en `simular_fase4_tres_puntos`.
+
+**¿Qué pasa en B?** El robot suelta la pieza, espera medio segundo y la vuelve a agarrar. El temario pide tres puntos, pero no da las coordenadas ni dice si la suelta en B: lo elegimos nosotros. La pinza cierra de forma ideal en la simulación. Sobre la planta real, con el PID la punta llega a menos de 1 milímetro de la pieza; con PD más gravedad llega a 21,9 milímetros de A y en un robot real no la agarraría.
 
 **¿Cómo se calcula el volante con la tabla?** Con Mamdani. Se mide cuánto pertenece x y cuánto pertenece el ángulo a cada conjunto. Cada regla vale el mínimo de los dos, las salidas recortadas se unen con el máximo y el centroide da el ángulo. Por ejemplo, con x de 0,20 metros y menos 20 grados se activan cuatro reglas y el volante queda en menos 0,9 grados, casi recto.
 

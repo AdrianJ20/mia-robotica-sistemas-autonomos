@@ -53,13 +53,9 @@ def excitacion(t, rng):
     return q, qd, qdd
 
 
-def generar_dataset(n_tray, p, semilla, ruido=0.01, masa=MASA_CARGA):
-    """Muestras (q, qd, qdd, pinza) -> dtau de n_tray trayectorias multiseno.
-
-    La mitad de las trayectorias lleva la carga (pinza = 1). Al par medido se le suma
-    ruido gaussiano de desviacion 'ruido' N m."""
-    rng = np.random.default_rng(semilla)
-    pr = planta_real(p)
+def muestras_trayectorias(n_tray, p, pr, masa, rng):
+    """Muestras (q, qd, qdd, pinza) -> dtau sin ruido de n_tray trayectorias multiseno sobre la
+    planta pr (con la carga 'masa' cuando pinza = 1). La mitad lleva la carga."""
     prc = ct.con_carga(pr, masa)
     t = np.arange(0.0, DURACION, DT_MUESTREO)
     X, Y = [], []
@@ -72,7 +68,16 @@ def generar_dataset(n_tray, p, semilla, ruido=0.01, masa=MASA_CARGA):
             tn = dn.par(q[:, k], qd[:, k], qdd[:, k], p)
             X.append(np.concatenate([q[:, k], qd[:, k], qdd[:, k], [pinza]]))
             Y.append(tr - tn)
-    X, Y = np.array(X), np.array(Y)
+    return np.array(X), np.array(Y)
+
+
+def generar_dataset(n_tray, p, semilla, ruido=0.01, masa=MASA_CARGA):
+    """Muestras (q, qd, qdd, pinza) -> dtau de n_tray trayectorias multiseno.
+
+    La mitad de las trayectorias lleva la carga (pinza = 1). Al par medido se le suma
+    ruido gaussiano de desviacion 'ruido' N m."""
+    rng = np.random.default_rng(semilla)
+    X, Y = muestras_trayectorias(n_tray, p, planta_real(p), masa, rng)
     return X, Y + ruido * rng.standard_normal(Y.shape)
 
 
@@ -86,9 +91,9 @@ def entrenar_residuo(p, n_tray=60, n_val=12, epocas=300, semilla=0, lote=128, ta
 
 
 def compensacion_red(modelo, tarea):
-    """Hook para control.ley_par_calculado: pinza = 1 entre t_agarre y t_suelta."""
+    """Hook para control.ley_par_calculado: pinza = 1 mientras lleva la pieza."""
     def comp(t, q, qd, qdd_ref):
-        pinza = 1.0 if tarea["t_agarre"] <= t < tarea["t_suelta"] else 0.0
+        pinza = float(ct.en_carga(t, tarea))
         return modelo.predecir(np.concatenate([q, qd, qdd_ref, [pinza]]))
     return comp
 
@@ -98,7 +103,7 @@ def compensacion_deseada(modelo, tarea):
     medicion: el ruido del sensor no entra en la prealimentacion (fase 3)."""
     def comp(t, q, qd, qdd_ref):
         qr, qdr, qddr = ct.referencia(t, tarea)
-        pinza = 1.0 if tarea["t_agarre"] <= t < tarea["t_suelta"] else 0.0
+        pinza = float(ct.en_carga(t, tarea))
         return modelo.predecir(np.concatenate([qr, qdr, qddr, [pinza]]))
     return comp
 
@@ -115,4 +120,4 @@ def planta_en_tarea(pr, tarea, masa=None):
     """p_planta(t) de la planta real con la carga 'masa' (por defecto la de la tarea)."""
     masa = tarea["masa_carga"] if masa is None else masa
     prc = ct.con_carga(pr, masa)
-    return lambda t: prc if tarea["t_agarre"] <= t < tarea["t_suelta"] else pr
+    return lambda t: prc if ct.en_carga(t, tarea) else pr

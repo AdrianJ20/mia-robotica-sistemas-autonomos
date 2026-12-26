@@ -4,7 +4,7 @@ Esta guía lleva paso a paso desde bajar los archivos hasta comprobar que MATLAB
 
 Tiempo: unos 15 minutos la primera vez.
 
-Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2 y la sección 9 la demo animada; las dos reusan la misma carpeta. La sección 10 es el estacionamiento del robot móvil y no depende de las otras.
+Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2, la sección 9 la demo animada, la sección 10 el muestreo y el retenedor, y la sección 11 el recorrido de tres puntos; todas reusan la misma carpeta. La sección 12 es el estacionamiento del robot móvil y no depende de las otras.
 
 ## 1. Qué hace falta
 
@@ -227,7 +227,7 @@ Si el par en reposo sale `1.2`, `2.854`, `-2.22`, es la versión vieja del archi
 `simular_fase2_control` corre la tarea de pick and place con los dos controladores (PD + gravedad y par calculado) y la carga de 0,04 kg. Tampoco necesita toolboxes.
 
 1. Deja en la carpeta `final` los nueve `.m` de la fase 1 (secciones 2 y 3). La fase 2 usa `parametros_final`, `modelo_dinamico`, `par_motor`, `aceleracion`, `quintica` y `punta_robot`.
-2. Sube a la misma carpeta los nueve `.m` de la fase 2, que también están en `trabajo-final/matlab/`:
+2. Sube a la misma carpeta los diez `.m` de la fase 2, que también están en `trabajo-final/matlab/`:
 
    | Archivo | Para qué sirve |
    | --- | --- |
@@ -239,9 +239,10 @@ Si el par en reposo sale `1.2`, `2.854`, `-2.22`, es la versión vieja del archi
    | `ley_pd_g.m` | Controlador PD + gravedad |
    | `ley_par_calculado.m` | Controlador de par calculado |
    | `simular_lazo.m` | Lazo digital a 1 kHz con saturación y Runge–Kutta 4 |
+   | `en_carga.m` | Indica si la pinza lleva la pieza en cada instante (la usa `simular_lazo`) |
    | `metricas_control.m` | Errores, par máximo, saturación y energía |
 
-3. Comprueba que están los dieciocho:
+3. Comprueba que están los diecinueve:
 
    ```matlab
    ls *.m
@@ -292,7 +293,7 @@ Las dos redes neuronales (la inversa y la identificación de la dinámica) sólo
 
 `demo_pick_and_place` anima los dos brazos lado a lado, con PD + gravedad y con par calculado, sobre la tarea con la carga. Es la demo para mostrar en vivo en la exposición.
 
-1. Tienen que estar en `final` los dieciocho `.m` de las secciones 3 y 8.
+1. Tienen que estar en `final` los diecinueve `.m` de las secciones 3 y 8.
 2. Sube `demo_pick_and_place.m`, que está en `trabajo-final/matlab/`.
 3. Ejecuta:
 
@@ -321,7 +322,84 @@ Si la animación se ve a saltos en el navegador, es MATLAB Online dibujando. Usa
 
 La versión en Python (`python/demo.py`) muestra además el controlador con acción integral y la red, sobre la planta con desajuste y con ruido de sensores. Ya está renderizada en `trabajo-final/demo/pick_and_place.mp4`.
 
-## 10. El estacionamiento del robot móvil (lógica difusa)
+## 10. La parte discreta y el retenedor
+
+`simular_fase4_discreto` hace con el brazo lo mismo que `Softsensor1.m` de la Clase 11: linealiza el modelo, lo discretiza con retenedor de orden cero (lo que hace `c2d`) y estudia el lazo cerrado en el plano z. Después barre el periodo de muestreo sobre la tarea no lineal. Solo usa MATLAB base: la discretización sale de `expm`. Si la cuenta tiene Control System Toolbox, además la compara con `c2d`.
+
+1. Tienen que estar en `final` los diecinueve `.m` de las secciones 3 y 8. La versión nueva de `simular_lazo.m` acepta un séptimo argumento, `periodo`; vuelve a subirla.
+2. Sube `simular_fase4_discreto.m`, que está en `trabajo-final/matlab/`.
+3. Ejecuta con registro:
+
+   ```matlab
+   diary salida_fase4.txt
+   simular_fase4_discreto
+   diary off
+   ```
+
+   Tarda uno o dos minutos: el barrido corre diez simulaciones de la tarea.
+4. Los números tienen que coincidir con `python/fase4_discreto.py` (`python/resultados/discreto.json`):
+
+   ```text
+   1. Modelo lineal en home: polos de la planta sola (1/s): [-505.5 -240.3 -56.32 -1.284 -1.281 -0.708]
+
+      Lazo cerrado a T = 1 ms (home, sin carga): radio espectral max |z|
+                           |z| max    |z| retardo       T lim (ms)  T lim ret. (ms)
+   PD + G                   0.9968         0.9968             27.6             18.2
+   Par calculado            0.9683         0.9768             78.1             36.8
+   Par calculado PID        0.9749         0.9786             16.1              6.7
+   ```
+
+   Con Control System Toolbox aparece además una línea `c2d de MATLAB contra Van Loan` con diferencias del orden de 1e-15. El barrido tiene que dar, en milímetros:
+
+   | T (ms) | 1 | 10 | 20 | 40 | 80 |
+   | --- | --- | --- | --- | --- | --- |
+   | PD + G | 64,4 | 64,9 | 65,4 | 67,7 | 100,4 |
+   | Par calculado | 4,4 | 4,5 | 5,7 | 7,6 | 28,8 |
+
+5. Las figuras quedan en `figuras/f4_01_plano_z.png` y `figuras/f4_02_radio_espectral.png`. Bájalas como en la sección 6.
+
+El barrido no lineal de este script cubre PD + G y par calculado; el del PID se corre en Python. El análisis lineal sí incluye los tres.
+
+## 11. El recorrido de tres puntos
+
+`simular_fase4_tres_puntos` hace el recorrido A → B → C con PD + gravedad, par calculado y PID no lineal, y al final anima el robot con el PID.
+
+1. Tienen que estar en `final` los diecinueve `.m` de las secciones 3 y 8. Si ya tenías subido `simular_lazo.m`, vuelve a subirlo: cambió.
+2. Sube estos tres, que están en `trabajo-final/matlab/`:
+
+   | Archivo | Para qué sirve |
+   | --- | --- |
+   | `simular_fase4_tres_puntos.m` | El script que se corre |
+   | `tarea_tres_puntos.m` | Puntos, tiempos y viajes de la pieza |
+   | `ley_par_calculado_pid.m` | El PID no lineal (par calculado con integral) |
+
+3. Ejecuta:
+
+   ```matlab
+   simular_fase4_tres_puntos
+   ```
+
+   Son tres simulaciones de 13 000 pasos; puede tardar un par de minutos. Después se abre la animación, que dura 13 s.
+4. La tabla tiene que coincidir con esta, que es la que imprime `python/fase4_tres_puntos.py`. Pueden aparecer diferencias en el cuarto decimal:
+
+   ```text
+   Metrica                                  PD + G      Par calculado  Par calculado PID
+   RMSE error punta (mm)                   24.7626             2.9500             0.1338
+   Max error punta (mm)                    64.4303             4.4061             0.9854
+   Error al soltar en B (mm)                7.2346             3.3231             0.0663
+   Error al soltar en C (mm)                7.7829             3.1316             0.0652
+   Max |tau1| (N m)                         2.5564             2.6752             2.6729
+   Max |tau2| (N m)                         3.1344             3.1385             3.1385
+   Max |tau3| (N m)                         2.9340             3.1077             3.0916
+   Tiempo saturado (%)                      0.0000             0.0000             0.0000
+   Energia (J)                              7.9798             7.7652             7.6900
+   ```
+
+5. Quedan dos figuras en `figuras/`: `f4_tres_puntos_recorrido.png` y `f4_tres_puntos_demo.png`. Bájalas junto con la tabla, como en la sección 6.
+
+`animacion = false`, al principio del archivo, omite la animación.
+
+## 12. El estacionamiento del robot móvil (lógica difusa)
 
 `simular_fase4_estacionamiento` estaciona el robot móvil con la tabla de inferencia. Es un solo archivo: no necesita los demás `.m` ni el Fuzzy Logic Toolbox.
 

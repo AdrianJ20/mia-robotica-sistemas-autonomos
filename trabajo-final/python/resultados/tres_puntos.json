@@ -1,0 +1,210 @@
+{
+  "puntos": {
+    "A": [
+      0.32,
+      0.18,
+      0.06
+    ],
+    "B": [
+      0.32,
+      -0.18,
+      0.06
+    ],
+    "C": [
+      0.12,
+      -0.32,
+      0.06
+    ]
+  },
+  "duracion_s": 13.0,
+  "cargas_s": [
+    [
+      2.5,
+      6.0
+    ],
+    [
+      6.5,
+      10.0
+    ]
+  ],
+  "n": 100,
+  "semilla": 0,
+  "exito": "error al soltar < 5 mm en B y en C, punta fuera del obstaculo, saturacion <= 5 %",
+  "nominal": {
+    "pd_g": {
+      "rmse_q_deg": 2.5792787215637993,
+      "max_q_deg": 10.030264881796127,
+      "rmse_punta_mm": 24.762608235532,
+      "max_punta_mm": 64.43028072629583,
+      "error_suelta_mm": 7.782877811011617,
+      "max_tau": [
+        2.5563848997019543,
+        3.134426001538372,
+        2.9340341867168247
+      ],
+      "frac_saturacion": 0.0,
+      "energia_J": 7.979756597457078,
+      "errores_suelta_mm": [
+        7.234645140563985,
+        7.782877811011617
+      ]
+    },
+    "ct": {
+      "rmse_q_deg": 0.3663186481005097,
+      "max_q_deg": 0.9849549983631364,
+      "rmse_punta_mm": 2.9500024700727456,
+      "max_punta_mm": 4.406076403407534,
+      "error_suelta_mm": 3.1316470699835435,
+      "max_tau": [
+        2.6752054602437347,
+        3.138548533038725,
+        3.1076643802972566
+      ],
+      "frac_saturacion": 0.0,
+      "energia_J": 7.765195158955838,
+      "errores_suelta_mm": [
+        3.323122249831132,
+        3.1316470699835435
+      ]
+    },
+    "ct_pid": {
+      "rmse_q_deg": 0.01507201930435945,
+      "max_q_deg": 0.18686484578168097,
+      "rmse_punta_mm": 0.133844488265425,
+      "max_punta_mm": 0.9853624780739466,
+      "error_suelta_mm": 0.06523076046730102,
+      "max_tau": [
+        2.67290413230577,
+        3.138495326850896,
+        3.0916211334098853
+      ],
+      "frac_saturacion": 0.0,
+      "energia_J": 7.690002539915351,
+      "errores_suelta_mm": [
+        0.066340799989481,
+        0.06523076046730102
+      ]
+    }
+  },
+  "montecarlo": {
+    "pd_g": {
+      "suelta_b_mediana_mm": 25.166616452319353,
+      "suelta_b_p95_mm": 45.95352831163054,
+      "suelta_c_mediana_mm": 35.501403907387456,
+      "suelta_c_p95_mm": 54.11355293639076,
+      "max_punta_mediana_mm": 99.79979931794048,
+      "max_punta_p95_mm": 111.67804280902297,
+      "exito_pct": 0.0,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct": {
+      "suelta_b_mediana_mm": 41.61541600119366,
+      "suelta_b_p95_mm": 62.89803981031976,
+      "suelta_c_mediana_mm": 44.45715828547732,
+      "suelta_c_p95_mm": 67.71407213631421,
+      "max_punta_mediana_mm": 57.84747762086296,
+      "max_punta_p95_mm": 78.60964847760053,
+      "exito_pct": 0.0,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_mlp": {
+      "suelta_b_mediana_mm": 10.546501215976402,
+      "suelta_b_p95_mm": 24.082425716347494,
+      "suelta_c_mediana_mm": 11.472719672026336,
+      "suelta_c_p95_mm": 23.71578988144649,
+      "max_punta_mediana_mm": 17.477295523011463,
+      "max_punta_p95_mm": 60.22168568447765,
+      "exito_pct": 21.0,
+      "saturacion_max_pct": 24.621182985924158,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_pid": {
+      "suelta_b_mediana_mm": 0.7355698077291313,
+      "suelta_b_p95_mm": 1.2993692489163278,
+      "suelta_c_mediana_mm": 0.7664231219775957,
+      "suelta_c_p95_mm": 1.309606813690035,
+      "max_punta_mediana_mm": 8.91563179271909,
+      "max_punta_p95_mm": 14.179046592019525,
+      "exito_pct": 100.0,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    },
+    "ct_pid_mlp": {
+      "suelta_b_mediana_mm": 0.2711434015197161,
+      "suelta_b_p95_mm": 0.5026015095761442,
+      "suelta_c_mediana_mm": 0.26414648972922494,
+      "suelta_c_p95_mm": 0.5094779663512591,
+      "max_punta_mediana_mm": 1.742561204577258,
+      "max_punta_p95_mm": 3.773217796150969,
+      "exito_pct": 100.0,
+      "saturacion_max_pct": 0.0,
+      "corridas_con_obstaculo": 0
+    }
+  },
+  "planta_real": {
+    "pd_g": {
+      "rmse_q_deg": 7.091956723234276,
+      "max_q_deg": 16.68297674110802,
+      "rmse_punta_mm": 54.215910792676524,
+      "max_punta_mm": 100.04867786000577,
+      "error_suelta_mm": 33.50169905481775,
+      "max_tau": [
+        2.598086278951714,
+        3.159237767171541,
+        2.543076801780118
+      ],
+      "frac_saturacion": 0.0,
+      "energia_J": 8.490986013851197,
+      "errores_suelta_mm": [
+        24.59133654203754,
+        33.50169905481775
+      ]
+    },
+    "ct_pid_mlp": {
+      "rmse_q_deg": 0.00988585777397388,
+      "max_q_deg": 0.043793310115794154,
+      "rmse_punta_mm": 0.06949794124701814,
+      "max_punta_mm": 0.1754228078434075,
+      "error_suelta_mm": 0.04959039413062108,
+      "max_tau": [
+        2.7548045448620604,
+        3.2937510039213316,
+        2.673630739632074
+      ],
+      "frac_saturacion": 0.0,
+      "energia_J": 9.013393384573897,
+      "errores_suelta_mm": [
+        0.07453517356550302,
+        0.04959039413062108
+      ]
+    }
+  },
+  "comprobaciones": {
+    "distancia_al_agarrar_mm": {
+      "pd_g": [
+        21.87456237766736,
+        35.29626221817952
+      ],
+      "ct_pid": [
+        0.8339757810767155,
+        0.1984105003143101
+      ],
+      "ct_pid_mlp": [
+        0.04446267514645193,
+        0.058768157806003564
+      ]
+    },
+    "pd_g_sin_ruido_errores_suelta_mm": {
+      "real": [
+        24.671871250292646,
+        33.56360537085216
+      ],
+      "rigidez_exacta": [
+        15.085070479258704,
+        16.363642582253384
+      ]
+    }
+  }
+}
