@@ -36,13 +36,16 @@ def posiciones(q, p):
     return np.array([[0.0, 0.0, 0.0], [0.0, 0.0, p["l1"]], [c1 * r2, s1 * r2, z2], dn.punta(q, p)])
 
 
-def pieza(t, xyz_punta, tarea, xyz_soltada):
-    """Posicion de la pieza: en A antes del agarre, en la pinza, y donde se solto despues."""
-    if t < tarea["t_agarre"]:
-        return np.asarray(tarea["xyz"]["A"], dtype=float)
-    if t < tarea["t_suelta"]:
+def pieza(t, xyz_punta, tarea, xyz_soltadas):
+    """Posicion de la pieza: en A antes del primer agarre, en la pinza mientras la lleva, y
+    donde se solto por ultima vez. xyz_soltadas: un punto por cada viaje de la pieza."""
+    lugar = np.asarray(tarea["xyz"]["A"], dtype=float)
+    if ct.en_carga(t, tarea):
         return np.asarray(xyz_punta, dtype=float)
-    return np.asarray(xyz_soltada, dtype=float)
+    for (_, suelta), xyz in zip(ct.intervalos_carga(tarea), np.reshape(xyz_soltadas, (-1, 3))):
+        if t >= suelta:
+            lugar = np.asarray(xyz, dtype=float)
+    return lugar
 
 
 def _caja(ax, ob):
@@ -70,17 +73,19 @@ def animar(series, tarea, p, ruta, fps=25, dpi=100, vista=VISTA, tiempos=None):
     for _, res in series:
         xyz = np.array([dn.punta(q, p) for q in res["q"]])
         xyz_ref = np.array([dn.punta(q, p) for q in res["q_ref"]])
-        i_suelta = min(int(np.searchsorted(t, tarea["t_suelta"])), len(t) - 1)
-        soltada = xyz[i_suelta].copy()
-        soltada[2] = tarea["xyz"]["B"][2]  # cae sobre la mesa a la altura de B
-        datos.append((res["q"], xyz, np.linalg.norm(xyz - xyz_ref, axis=1) * 1e3, soltada))
+        soltadas = []
+        for (_, suelta), destino in zip(ct.intervalos_carga(tarea), tarea.get("destinos", ["B"])):
+            soltada = xyz[min(int(np.searchsorted(t, suelta)), len(t) - 1)].copy()
+            soltada[2] = tarea["xyz"][destino][2]  # cae sobre la mesa a la altura del destino
+            soltadas.append(soltada)
+        datos.append((res["q"], xyz, np.linalg.norm(xyz - xyz_ref, axis=1) * 1e3, soltadas))
 
     fig = plt.figure(figsize=(5.2 * len(series), 5.2))
     artistas = []
     for k, (titulo, _) in enumerate(series):
         ax = fig.add_subplot(1, len(series), k + 1, projection="3d")
         _caja(ax, tarea["obstaculo"])
-        for nombre in ("A", "B"):
+        for nombre in ["A"] + tarea.get("destinos", ["B"]):
             a = tarea["xyz"][nombre]
             ax.scatter(*a, marker="x", color="k", s=40)
             ax.text(a[0], a[1], a[2] - 0.04, nombre)
@@ -90,18 +95,18 @@ def animar(series, tarea, p, ruta, fps=25, dpi=100, vista=VISTA, tiempos=None):
         traza, = ax.plot([], [], [], "-", lw=1.2, color="tab:orange")
         caja_pieza, = ax.plot([], [], [], "s", color="tab:red", markersize=8)
         texto = ax.text2D(0.02, 0.95, "", transform=ax.transAxes, fontsize=9)
-        ax.set(xlim=(-0.05, 0.5), ylim=(-0.3, 0.3), zlim=(0.0, 0.45),
+        ax.set(xlim=(-0.05, 0.5), ylim=(-0.4 if "C" in tarea["xyz"] else -0.3, 0.3), zlim=(0.0, 0.45),
                xlabel="x (m)", ylabel="y (m)", zlabel="z (m)", title=titulo)
         ax.view_init(elev=vista[0], azim=vista[1])
         artistas.append((brazo, traza, caja_pieza, texto))
 
     def dibujar(n):
         i = marcos[n]
-        for (q, xyz, err, soltada), (brazo, traza, caja_pieza, texto) in zip(datos, artistas):
+        for (q, xyz, err, soltadas), (brazo, traza, caja_pieza, texto) in zip(datos, artistas):
             pos = posiciones(q[i], p)
             brazo.set_data_3d(pos[:, 0], pos[:, 1], pos[:, 2])
             traza.set_data_3d(xyz[:i + 1:10, 0], xyz[:i + 1:10, 1], xyz[:i + 1:10, 2])
-            pz = pieza(t[i], xyz[i], tarea, soltada)
+            pz = pieza(t[i], xyz[i], tarea, soltadas)
             caja_pieza.set_data_3d([pz[0]], [pz[1]], [pz[2]])
             texto.set_text("t = %.2f s   error de la punta = %.1f mm" % (t[i], err[i]))
         return [a for grupo in artistas for a in grupo]

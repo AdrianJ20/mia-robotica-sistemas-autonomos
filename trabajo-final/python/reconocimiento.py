@@ -141,7 +141,7 @@ def respuesta_robot(reconocido, tarea, p, dt=1e-3):
         n = int(round(tarea["tf"] / dt)) + 1
         t = np.arange(n) * dt
         home = np.tile(tarea["puntos"][0], (n, 1))
-        quieta = dict(tarea, t_agarre=np.inf, t_suelta=np.inf)
+        quieta = dict(tarea, t_agarre=np.inf, t_suelta=np.inf, cargas=[])
         return {"t": t, "q": home, "qd": np.zeros((n, 3)), "q_ref": home.copy(),
                 "tau": np.zeros((n, 3))}, quieta
     g = ct.ganancias(p, tarea)
@@ -150,5 +150,6 @@ def respuesta_robot(reconocido, tarea, p, dt=1e-3):
 
 
 def parametros_robot():
+    """(parametros, tarea) del robot que activa la cara: el recorrido A -> B -> C."""
     p = dn.parametros()
-    return p, ct.tarea_pick_and_place(p)
+    return p, ct.tarea_tres_puntos(p)

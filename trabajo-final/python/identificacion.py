@@ -86,9 +86,9 @@ def entrenar_residuo(p, n_tray=60, n_val=12, epocas=300, semilla=0, lote=128, ta
 
 
 def compensacion_red(modelo, tarea):
-    """Hook para control.ley_par_calculado: pinza = 1 entre t_agarre y t_suelta."""
+    """Hook para control.ley_par_calculado: pinza = 1 mientras lleva la pieza."""
     def comp(t, q, qd, qdd_ref):
-        pinza = 1.0 if tarea["t_agarre"] <= t < tarea["t_suelta"] else 0.0
+        pinza = float(ct.en_carga(t, tarea))
         return modelo.predecir(np.concatenate([q, qd, qdd_ref, [pinza]]))
     return comp
 
@@ -98,7 +98,7 @@ def compensacion_deseada(modelo, tarea):
     medicion: el ruido del sensor no entra en la prealimentacion (fase 3)."""
     def comp(t, q, qd, qdd_ref):
         qr, qdr, qddr = ct.referencia(t, tarea)
-        pinza = 1.0 if tarea["t_agarre"] <= t < tarea["t_suelta"] else 0.0
+        pinza = float(ct.en_carga(t, tarea))
         return modelo.predecir(np.concatenate([qr, qdr, qddr, [pinza]]))
     return comp
 
@@ -115,4 +115,4 @@ def planta_en_tarea(pr, tarea, masa=None):
     """p_planta(t) de la planta real con la carga 'masa' (por defecto la de la tarea)."""
     masa = tarea["masa_carga"] if masa is None else masa
     prc = ct.con_carga(pr, masa)
-    return lambda t: prc if tarea["t_agarre"] <= t < tarea["t_suelta"] else pr
+    return lambda t: prc if ct.en_carga(t, tarea) else pr

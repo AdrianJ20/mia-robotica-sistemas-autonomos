@@ -98,7 +98,9 @@ def _ley(controlador, tarea, p, g, modelo):
 
 
 def evaluar_corrida(controlador, p, tarea, planta, masa, g, modelo, rng, ruido=True, dt=1e-3):
-    """Una simulacion: metricas S13 mas variacion_par, obstaculo y exito."""
+    """Una simulacion: metricas S13 mas variacion_par, obstaculo, errores_suelta_mm y exito.
+
+    El exito exige que todas las sueltas de la pieza queden dentro de la tolerancia."""
     ley = _ley(controlador, tarea, p, g, modelo)
     if ruido:
         ley = con_sensor(ley, dt, rng)
@@ -106,7 +108,8 @@ def evaluar_corrida(controlador, p, tarea, planta, masa, g, modelo, rng, ruido=T
     m = ct.metricas(res, tarea, p)
     m["variacion_par"] = variacion_par(res["tau"])
     m["obstaculo"] = dentro_obstaculo(res["q"][::10], tarea, p)
-    m["exito"] = bool(m["error_suelta_mm"] < TOL_SUELTA_MM and not m["obstaculo"]
+    m["errores_suelta_mm"] = ct.errores_suelta(res, tarea, p)
+    m["exito"] = bool(max(m["errores_suelta_mm"]) < TOL_SUELTA_MM and not m["obstaculo"]
                       and m["frac_saturacion"] <= MAX_SATURACION)
     return m
 

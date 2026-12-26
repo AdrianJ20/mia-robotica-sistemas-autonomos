@@ -5,8 +5,8 @@ Correr desde la raiz del repositorio (antes, fase4_caras.py tiene que haber entr
 
 1. Preprocesa la foto como mario2.m (Haar, fondo blanco, gris, CLAHE, pixelado, umbral).
 2. La red de Neuronreconocecaras.m elige al integrante de salida mayor.
-3. Si esa salida alcanza el umbral, el robot hace el pick and place con el par calculado
-   PID. Si no la alcanza, o si no hay una cara de frente, el robot no se mueve.
+3. Si esa salida alcanza el umbral, el robot hace el recorrido A -> B -> C con el par
+   calculado PID. Si no la alcanza, o si no hay una cara de frente, el robot no se mueve.
 Guarda la animacion en SALIDA (por defecto CARPETA_FOTOS/activacion_<foto>.gif).
 """
 
@@ -52,7 +52,7 @@ def main():
     if integrante is None:
         titulo = "No reconocido: el robot no se mueve"
     else:
-        titulo = "Reconocido: %s - el robot hace la tarea" % integrante
+        titulo = "Reconocido: %s - el robot va de A a B y a C" % integrante
     print("%s (%s)" % (titulo, motivo))
     demo.animar([(titulo, res)], tarea_vista, p, salida, fps=10, dpi=70)
     print("Animacion guardada en", salida)
