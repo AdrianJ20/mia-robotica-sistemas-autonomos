@@ -2,7 +2,8 @@
 % Correr en la carpeta 'final' junto a las funciones de la fase 1 y la fase 2. Solo MATLAB base.
 % Planta nominal con la carga de 0.04 kg (la misma de simular_fase2_control). La pieza reposa
 % en A, viaja con la pinza entre t_agarre y t_suelta, y queda donde la pinza la solto.
-% Espejo de python/demo.py (que ademas muestra el controlador PID con la red, solo en Python).
+% Espejo de python/demo.py (que ademas usa la red, solo en Python).
+% El PID no lineal en MATLAB esta en simular_fase4_tres_puntos.m.
 % Al final siempre guarda el ultimo cuadro en figuras/f3_demo_matlab.png.
 % guardar = true escribe ademas demo_pick_and_place.avi (Motion JPEG, funciona en MATLAB Online).
 clear; clc; close all

@@ -2,7 +2,7 @@ function res = simular_lazo(ley, tarea, p, dt, tau_max, p_planta)
 %SIMULAR_LAZO Lazo digital con retenedor de orden cero y RK4 de paso fijo.
 % En cada paso n: tau = saturar(ley(t_n, x_n)), constante durante el paso; la planta usa
 % p_planta(t_n) en todo el paso. ley: handle @(t, x) -> tau 3x1. Por defecto la planta
-% lleva la carga entre t_agarre y t_suelta. Espejo de control.simular_lazo.
+% lleva la carga mientras la pinza lleva la pieza (en_carga). Espejo de control.simular_lazo.
 % res: t (1xN), q, qd, q_ref, tau (3xN, tau ya saturado).
 if nargin < 4 || isempty(dt), dt = 1e-3; end
 if nargin < 5 || isempty(tau_max), tau_max = 5; end
@@ -40,7 +40,7 @@ res.tau = tau;
 end
 
 function pp = params_planta(t, tarea, p, p_carga)
-if tarea.t_agarre <= t && t < tarea.t_suelta
+if en_carga(t, tarea)
     pp = p_carga;
 else
     pp = p;
