@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Dieciséis láminas. Tiempo hablado: 13 min 40 s (820 s) más la demostración de unos 2 min (la lámina 15 incluye el video), unos 16 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos.
+Sigue `presentacion.pdf`. Diecisiete láminas. Tiempo hablado: 14 min 50 s (890 s) más la demostración de unos 2 min (la lámina 16 incluye el video), unos 17 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 11 y 14 (115 s; queda en 14 min 55 s con la demostración) y responder sobre ellas si preguntan.
 
 La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo. Para prepararlas, ver [guia-de-estudio.md](guia-de-estudio.md).
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (60 s), 15 (demostración, 120 s), 16 (50 s). Suma: 820 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (60 s), 15 (70 s), 16 (demostración, 120 s), 17 (50 s). Suma: 890 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -142,7 +142,17 @@ El resultado es neutro. Sin integral, el éxito pasa de 24 a 27 por ciento. Con 
 
 La razón es que sus entradas no dicen qué robot es. Solo puede aprender la corrección media, y cada robot pide una distinta. La robustez la sigue dando la integral. Para que la red ayudara más, tendría que recibir la rigidez medida.
 
-## 15. Demostración en simulación
+## 15. Visión artificial: la cámara encuentra la pieza
+
+Voz: Gutierrez. Unos 70 segundos. Señalar la cruz verde sobre la pieza.
+
+Hasta aquí la pieza estaba siempre en A. Ahora una cámara virtual mira la mesa desde arriba y la pieza aparece en un lugar al azar. Es un render con ruido de píxel y luz distinta en cada imagen.
+
+Con seis marcadores de posición conocida calculamos la homografía con OpenCV, y así pasamos de píxeles a metros. Detectamos la pieza por su color rojo en HSV y tomamos el centroide. Ese punto entra a la cinemática inversa híbrida y el par calculado PID con la red hace el resto.
+
+En 100 posiciones al azar, el error de detección es de 0,31 milímetros de media y 0,55 como máximo. En 50 tareas completas, la punta queda a 0,33 milímetros de la pieza verdadera y todas pasan el criterio de 5 milímetros. La cámara, la pose y el ruido son supuestos nuestros: con una cámara real habría más error.
+
+## 16. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -154,7 +164,7 @@ Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red
 
 Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red y el PID solo están en Python; hay que decirlo.
 
-## 16. Conclusiones
+## 17. Conclusiones
 
 Voz: Mancilla. Unos 50 segundos.
 
@@ -165,6 +175,8 @@ El límite: una red identificada es de su robot y hay que reentrenarla si el rob
 ## Si preguntan
 
 Cualquiera del grupo.
+
+**¿La cámara es real?** No: es un render con ruido que definimos nosotros, y la cámara, su pose y el ruido son supuestos. Con una cámara real habría distorsión del lente y error de calibración. El resultado mide la cadena imagen, homografía, inversa y control, no una cámara física.
 
 **¿Por qué ese centro de masa y no el del artículo?** Porque el artículo usa dos para el mismo eslabón: 0,447 metros en la inercia y 0,29 en la gravedad. Con los valores de la Tabla 2, el primero cae fuera del eslabón. Usamos uno medido desde la articulación anterior, el único que cae sobre el eslabón y es el mismo en la inercia y en la gravedad. Demostramos que el álgebra es la misma, con diferencia menor que 10 a la menos 15.
 

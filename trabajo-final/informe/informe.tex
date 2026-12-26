@@ -85,6 +85,7 @@ La tarea elegida es un pick and place con un obstáculo en el medio: el brazo to
 \item Diseñar la planificación y un control que lleve la pieza de A a B sin sobrepico y sin tocar el obstáculo, con ganancias justificadas por un criterio.
 \item Aplicar redes neuronales en dos puntos del problema: la cinemática inversa y la identificación de lo que el modelo no sabe.
 \item Evaluar cada controlador sobre 100 robots con tolerancias, ruido de sensor y retardo.
+\item Ubicar la pieza con una cámara simulada y usar esa medida para agarrarla.
 \item Mostrar la tarea en una simulación animada.
 \end{enumerate}
 
@@ -514,6 +515,18 @@ Además, con 40 robots la red memoriza lo propio de cada uno. La pérdida de ent
 
 \fig{f4_red_robusta_residuo}{0.95}{Curvas de entrenamiento de la red robusta y RMSE del residuo en robots nuevos y en el robot identificado.}{fig:robusta-res}
 
+\subsection{Visión artificial: la cámara encuentra la pieza}
+
+Para cerrar el ciclo ``ve, calcula, agarra'', una cámara virtual mira la mesa desde arriba y la pieza aparece en un lugar al azar, no siempre en A. El código está en \texttt{python/vision.py} y \texttt{python/fase4\_vision.py}.
+
+\paragraph{Cámara y calibración.} La cámara es un modelo pinhole sin distorsión de 640\(\times\)480~px, con \(f=800\)~px, a 1,0~m sobre la mesa. Su pose real tiene 3° de guiñada y 1,5° de inclinación que el programa no conoce; son supuestos, no medidas. La imagen sintética incluye la mesa, el obstáculo, seis marcadores verdes y la pieza roja (un cubo de 0,04~m con la tapa a 0,06~m, la altura del punto A), con ruido de píxel, desenfoque y luz distinta en cada imagen. La calibración detecta los marcadores, de posición conocida, y obtiene la homografía píxel \(\to\) metros con \texttt{cv2.findHomography}; no usa la pose verdadera. Los marcadores están sobre una placa a la altura de la tapa: si se calibra en la mesa y se aplica a la tapa, el paralaje produce 12~mm de error medio.
+
+\paragraph{Detección.} Se umbraliza en HSV (el rojo cruza el tono 0, por eso son dos rangos), se toma el contorno de mayor área y su centroide por momentos. El punto en metros pasa por la homografía y entra a la inversa híbrida (red más DLS) de la IA A; el par calculado PID con red deseada, sobre la planta real y con el encoder de 12 bits, hace el resto.
+
+\paragraph{Resultados.} Con 100 posiciones al azar en el lado de A, a más de 0,05~m del obstáculo (semilla fija), el error de detección tiene media 0,31~mm, p95 0,42~mm y máximo 0,55~mm. En 50 tareas completas con el punto detectado, la punta queda a 0,33~mm de la pieza verdadera al agarrar (p95 0,46~mm, máximo 0,57~mm) y a 0,06~mm de B al soltar; el éxito (menos de 5~mm) es del 100\,\%, sin tocar el obstáculo. La punta llega a 0,05~mm del punto detectado: casi todo el error del agarre es el de la cámara. Se corrieron 50 tareas y no 100 porque cada una tarda unos 20~s y el equipo se compartía. Es un render con el ruido que definimos nosotros: una cámara real añadiría distorsión del lente, error de calibración y reflejos. La figura~\ref{fig:vision} muestra la imagen y la detección; el video está en \texttt{demo/vision\_pick.mp4}.
+
+\fig{f4_vision_camara}{0.7}{Imagen de la cámara virtual con la pieza detectada (cruz verde) y los marcadores de calibración (círculos).}{fig:vision}
+
 \subsection{Demostración en simulación}
 
 El script \texttt{python/demo.py} anima dos brazos lado a lado sobre la planta real, con la carga y el encoder de 12 bits: PD + G contra el par calculado PID con red deseada. La pieza reposa en A, viaja con la pinza y queda donde la pinza la soltó. En el video, con PD + G la pieza cae a 21,9~mm de B (la punta suelta con 24,6~mm de error) y con el PID y la red cae sobre B (0,06~mm). Los archivos son \texttt{trabajo-final/demo/pick\_and\_place.mp4} y \texttt{pick\_and\_place.gif}. La figura~\ref{fig:demo} es un cuadro del video.
@@ -545,6 +558,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item La red de la inversa tiene un error de la punta de 3,96~mm de media. No reemplaza a la inversa geométrica, pero como semilla de DLS reduce las iteraciones de 28,5 a 10,2 y las fallas de 232 a 38.
 \item La red del residuo baja el error de la punta de 56,6 a 0,95~mm sobre la planta real, y generaliza a otras masas. Falla cerca del borde de la región de entrenamiento: en el movimiento del paper el pico es de 11,93~mm.
 \item Sobre 100 robots, ni PD + G ni el par calculado completan la tarea, y la red de la IA B lo logra en el 24\,\%. La acción integral lleva el éxito al 100\,\%, y la red con la referencia como entrada deja la mediana del error al soltar en 0,27~mm.
+\item La cámara simulada ubica la pieza con 0,31~mm de error medio, y la punta llega a 0,33~mm de ella en 50 tareas completas. Es un render: con una cámara real el error sería mayor.
 \end{itemize}
 
 \paragraph{Limitaciones.}
@@ -606,6 +620,7 @@ Dos cosas no las presentaríamos como si fueran del banco. Las tolerancias del M
 \item Par máximo de \(\pm 5\)~N\,m por motor, 1,5 veces el máximo nominal de la tarea (3,39~N\,m). El artículo no da los motores.
 \item En el control nominal se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1~kHz. La evaluación agrega el sensor (encoder de 12 bits, velocidad filtrada, 1~ms de retardo) y mide su efecto.
 \item Las tolerancias del Monte Carlo (\(\pm 10\)\,\% en masas e inercias, \(\pm 20\)\,\% en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del artículo.
+\item La cámara (pinhole, 1,0~m de altura, \(f=800\)~px), su pose, el ruido de la imagen, la pieza de 0,04~m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 \item La carga es una masa puntual de 0,04~kg en la punta. El desajuste de la planta real (rigidez \(\times 0{,}7\), amortiguamiento \(\times 1{,}4\), fricción de 0,05~N\,m) es un escenario elegido para la IA B, no una medición.
 \end{itemize}
 
@@ -620,6 +635,7 @@ Desde la raíz del repositorio:
 \item Monte Carlo: \texttt{python trabajo-final/python/fase3\_robustez.py} (535 simulaciones en paralelo; de 5 a 35 minutos según los núcleos libres).
 \item Red robusta: \texttt{python trabajo-final/python/fase4\_red\_robusta.py} (unos 20 minutos).
 \item Demostración: \texttt{python trabajo-final/python/demo.py}.
+\item Visión artificial: \texttt{python trabajo-final/python/fase4\_vision.py} (unos 8 minutos).
 \end{itemize}
 En MATLAB Online, \texttt{simular\_fase1} y \texttt{simular\_fase2\_control}, según \texttt{MANUAL-MATLAB.md}. Las redes se entrenan con semilla fija.
 
