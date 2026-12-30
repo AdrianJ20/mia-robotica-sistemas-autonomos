@@ -688,7 +688,7 @@ La simulación supone un cierre ideal: la pinza toma la pieza aunque la punta no
 \subsection{Control monoarticular en Simulink}
 \label{sec:simulink}
 
-Por recomendación del docente, el control de posición del recorrido A \(\to\) B \(\to\) C también está armado como diagrama de Simulink (figura~\ref{fig:simulink}). El script \texttt{simular\_fase4\_simulink.m} crea el modelo \texttt{control\_monoarticular.slx} bloque por bloque y lo simula con \texttt{ode4} y paso de 1~ms.
+Por recomendación del docente, el control de posición del recorrido A \(\to\) B \(\to\) C también está armado como diagrama de Simulink (figura~\ref{fig:simulink}; el modelo abierto está en la figura~\ref{fig:simulinkmodelo}). El script \texttt{simular\_fase4\_simulink.m} crea el modelo \texttt{control\_monoarticular.slx} bloque por bloque y lo simula con \texttt{ode4} y paso de 1~ms.
 
 \esquema{simulink}{1}{Diagrama del modelo de Simulink. En azul, el control digital; en naranja, el robot; en verde, la señal de la cara, la cinemática directa y el visor.}{fig:simulink}
 
@@ -744,7 +744,9 @@ Articulación & \(\theta\) & \(d\) (m) & \(a\) (m) & \(\alpha\) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Comprobación.} Repetimos el diagrama bloque por bloque en Python. Las posiciones articulares coinciden con las del lazo de la sección~\ref{sec:trespuntos} hasta \(10^{-12}\)~rad, y la punta por Denavit--Hartenberg, con la ecuación~\eqref{eq:directa}. El modelo se ejecutó en MATLAB Online (R2026b) y dio los mismos errores, los de la última columna del cuadro~\ref{tab:trespuntos}: 1,40~mm como máximo y 0,07~mm al soltar en B y en C.
+\paragraph{Comprobación.} Repetimos el diagrama bloque por bloque en Python. Las posiciones articulares coinciden con las del lazo de la sección~\ref{sec:trespuntos} hasta \(10^{-12}\)~rad, y la punta por Denavit--Hartenberg, con la ecuación~\eqref{eq:directa}. El modelo se ejecutó en MATLAB Online (R2026b, figura~\ref{fig:simulinkres}) y dio los mismos errores, los de la última columna del cuadro~\ref{tab:trespuntos}: 1,40~mm como máximo y 0,07~mm al soltar en B y en C.
+
+\fig{f4_simulink}{0.95}{Resultado del modelo de Simulink en MATLAB Online. A la izquierda, la referencia y la posición de cada articulación, casi superpuestas; a la derecha, el error de la punta. Los picos aparecen al agarrar y al soltar la pieza.}{fig:simulinkres}
 
 \subsection{Estacionamiento del robot móvil con lógica difusa}
 \label{sec:movil}
@@ -1041,6 +1043,8 @@ En MATLAB Online se corren siete scripts, como explica \texttt{MANUAL-MATLAB.md}
 Las redes se entrenan con semilla fija.
 
 \subsection{Figuras adicionales}
+
+\fig{f4_simulink_modelo}{1}{Modelo \texttt{control\_monoarticular.slx} abierto en Simulink (captura de MATLAB Online).}{fig:simulinkmodelo}
 
 \fig{f2_04_error_punta}{0.72}{Error de la punta en la tarea, PD + G y par calculado (MATLAB Online).}{fig:errpunta}
 
