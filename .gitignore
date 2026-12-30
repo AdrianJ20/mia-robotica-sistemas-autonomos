@@ -7,3 +7,10 @@ trabajo-clase/*
 !trabajo-final/
 .DS_Store
 __pycache__/
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
