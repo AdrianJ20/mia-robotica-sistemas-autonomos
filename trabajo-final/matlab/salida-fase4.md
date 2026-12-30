@@ -4,6 +4,8 @@ Corrida del 2026-12-29 con `correr_todo` en MATLAB R2026b Update 2 (`GUIA-RAPIDA
 
 Simulink mostró además una advertencia sobre el paquete de Raspberry Pi de MATLAB (`rpiutils.internal.getLinuxRoot`). Es de la instalación de MATLAB Online y no cambia el resultado.
 
+El modelo que generó esta corrida es `control_monoarticular.slx`. Para abrirlo y pulsar **Run**, los `.m` de esta carpeta tienen que estar junto a él.
+
 ## `simular_fase4_discreto`
 
 ```text
