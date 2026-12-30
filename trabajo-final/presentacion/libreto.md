@@ -232,6 +232,8 @@ Cualquiera del grupo.
 
 **Si es control de posición, ¿por qué hay una trayectoria?** El robot se detiene en cada punto. Entre puntos movemos la referencia de a poco. Con el salto directo de A a B los motores saturan el 40 por ciento del tiempo y el hombro se pasa 31 grados: la punta golpea la mesa.
 
+**¿Por qué después de B parece que vuelve a A?** No vuelve. Levanta la pieza 16 centímetros justo encima de B, la traslada por arriba y baja en C. Si fuera directo, la punta iría todo el camino a 6 centímetros de altura, casi rozando la mesa. A esa altura todavía está a 22,6 centímetros de A. Los puntos de trabajo son solo A, B y C, y el título del visor dice en qué tramo va.
+
 **¿Cómo entra la cara a Simulink?** Python escribe un 1 si reconoce a un integrante y un 0 si no. El modelo lee ese valor en el bloque Cara reconocida. Con 0, el robot se queda en home.
 
 **¿Qué da la tabla en los límites?** Con x en 50 y el ángulo en 90, cero: volante recto. Con x en 0 y 90 grados, 50 a un lado; con x en 100, 50 al otro. En menos 90 grados con x en 0 da 9,8, y en 270 con x en 100, menos 9,7. Más allá del último pico de x la pertenencia queda en 1, así que siempre hay una regla activa.
