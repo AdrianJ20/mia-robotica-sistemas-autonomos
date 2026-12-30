@@ -2,7 +2,7 @@
 
 El docente puede preguntarle a cualquier integrante, no solo a quien expuso la lámina. Esta guía tiene dos partes:
 
-1. **Lo que todos deben saber.** Cinco ideas y doce cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
+1. **Lo que todos deben saber.** Cinco ideas y trece cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
 2. **Una sección por integrante**, con sus láminas del [libreto](libreto.md), lo que debe poder explicar con sus palabras, las preguntas probables con una respuesta corta y la trampa de su tema: la respuesta tentadora que está mal.
 
 Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si alguien cambia el reparto del libreto, mover la sección con la lámina.
@@ -17,7 +17,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 4. **Las redes.** La IA A acelera la cinemática inversa (siembra DLS). La IA B aprende lo que el modelo no sabe (el residuo de par). Una red identificada vale para su robot: en otro robot empeora el resultado.
 5. **El sensor no es el límite.** El ruido del encoder casi no cambia el error al soltar, porque la planta lo filtra. Lo que hace es sacudir el par que llega al motor.
 
-### Doce cifras
+### Trece cifras
 
 | Qué | Cifra |
 |---|---|
@@ -31,6 +31,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 | Monte Carlo, mediana al soltar del mejor | 0,27 mm (PID + red deseada) |
 | Red en otro robot | 160 mm de error máximo, contra 4,4 mm sin red |
 | Red robusta (40 robots sorteados) | éxito 27 % (sin integral) y 100 % (con integral); mediana al soltar 0,31 mm contra 0,27 mm de la IA B |
+| Muestreo (T límite del PID) | 16 ms, o 6,7 ms con el retardo del sensor; el lazo corre a 1 ms |
 | Cámara simulada | detección 0,31 mm de media; punta al agarre 0,33 mm |
 | Demo en Python | pieza a 21,9 mm de B con PD + G; a 0,06 mm con PID + red |
 
@@ -38,26 +39,26 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Koc Góngora, Luis Enrique
 
-**Láminas:** 1 (portada), 7 (criterio de ganancias), 13 (hallazgos).
+**Láminas:** 1 (portada), 7 (criterio de ganancias), 14 (hallazgos).
 
 **Debe poder explicar:**
 
 - Por qué todas las ganancias salen de un solo número, ωn: con el par calculado el error cumple ë + Kd ė + Kp e = 0, y con Kp = ωn², Kd = 2ζωn queda un sistema de segundo orden con frecuencia ωn y amortiguamiento ζ.
 - Por qué ζ = 1: amortiguamiento crítico, la respuesta más rápida sin sobrepico. Un sobrepico al bajar a A o a B puede golpear la pieza.
 - El barrido: error máximo de la punta del par calculado 30,3 mm con ωn = 15; 11,2 con 25; 4,4 con 40; 2,0 con 60; 1,1 con 80. Se eligió el menor que baja de 5 mm.
-- Los tres hallazgos de la lámina 13.
+- Los tres hallazgos de la lámina 14.
 
 **Preguntas probables:**
 
 - *¿Por qué no usaron ωn = 80 si da menos error?* Porque más ganancia amplifica el ruido del sensor y sacude el par. Con 40 ya se cumple el objetivo y el par máximo no cambia ni satura.
-- *¿El muestreo de 1 kHz alcanza?* Sí: ωn/2π ≈ 6,4 Hz, y 1000 Hz es 157 veces eso.
+- *¿El muestreo de 1 kHz alcanza?* Sí: ωn/2π ≈ 6,4 Hz, y 1000 Hz es 157 veces eso. Además, el análisis discreto (lámina 9) muestra que el lazo más exigente aguanta hasta 16 ms.
 - *¿Qué pasa con ωn = 25?* Con el PID y la red deseada da la misma precisión con la mitad de sacudida en el par (0,068 contra 0,148 N·m por paso). Solo se midió sobre la planta real, no en el Monte Carlo; por eso no cambiamos el valor.
 
 **Trampa:** decir que ωn = 40 "es el óptimo". No es un óptimo: es el menor valor del barrido que cumple el objetivo de 5 mm.
 
 ## Meléndez García, Herbert Antonio
 
-**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 16 (demostración).
+**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 17 (demostración).
 
 **Debe poder explicar:**
 
@@ -76,7 +77,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Mancilla Antay, Alex Felipe
 
-**Láminas:** 3 (modelado dinámico), 9 (IA A), 17 (conclusiones).
+**Láminas:** 3 (modelado dinámico), 10 (IA A), 18 (conclusiones).
 
 **Debe poder explicar:**
 
@@ -95,11 +96,11 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Paitan Cano, Dennis Jack
 
-**Láminas:** 4 (verificación contra el artículo), 10 (IA B), 14 (red robusta).
+**Láminas:** 4 (verificación contra el artículo), 11 (IA B), 15 (red robusta).
 
 **Debe poder explicar:**
 
-- La red robusta (lámina 14): 40 robots sorteados, mismas tolerancias que el Monte Carlo, semillas distintas; resultado neutro y por qué.
+- La red robusta (lámina 15): 40 robots sorteados, mismas tolerancias que el Monte Carlo, semillas distintas; resultado neutro y por qué.
 - La inconsistencia del artículo: en la matriz de inercia (Apéndice A) el centro de masa del eslabón 2 está a 0,447 m (0,29 + 0,157) y el del eslabón 3 a 0,365 m (0,24 + 0,125), fuera de los eslabones. En la gravedad (ecuación 22) la masa está en la punta. Un cuerpo no puede tener dos centros de masa.
 - La decisión: un solo centro de masa a X desde la articulación anterior (0,157 y 0,125 m), igual en D y en G.
 - La prueba de que el método coincide: con el centro de masa del artículo, nuestra álgebra da su mismo resultado, con diferencia menor que 10⁻¹⁵.
@@ -109,14 +110,14 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 - *¿Entonces el artículo está mal?* El álgebra es correcta; lo inconsistente es dónde pone la masa. Además corregimos erratas del Apéndice A (por ejemplo, un término de M32 dimensionalmente incorrecto).
 - *¿Por qué aprender el residuo y no toda la dinámica?* El modelo físico ya es correcto en lo que sabe. Lo que falta es pequeño: la red lo aprende con un error de 0,005 a 0,008 N·m y se conserva la estructura física.
-- *¿Y si se reentrena con robots sorteados?* Se probó con 40 robots (lámina 14). El éxito casi no cambia: 27 % contra 24 % sin integral y 100 % en ambos con integral. En el robot identificado empeora (error máximo de 0,13 a 1,32 mm con PID + red). Sus entradas no dicen qué robot es, así que solo aprende la corrección media. La validación sube desde la primera época: con 40 robots memoriza.
+- *¿Y si se reentrena con robots sorteados?* Se probó con 40 robots (lámina 15). El éxito casi no cambia: 27 % contra 24 % sin integral y 100 % en ambos con integral. En el robot identificado empeora (error máximo de 0,13 a 1,32 mm con PID + red). Sus entradas no dicen qué robot es, así que solo aprende la corrección media. La validación sube desde la primera época: con 40 robots memoriza.
 - *¿La red generaliza?* A cargas que no vio sí (2,23 mm con 0,06 kg). Al movimiento del artículo, fuera de la región de entrenamiento, peor: 11,93 mm. Interpola bien y extrapola peor.
 
 **Trampa:** decir que la red "aprende el robot". Aprende la diferencia entre un robot concreto y el modelo. En otro robot esa diferencia es otra.
 
 ## Gutierrez Vilca, Adrian Jesus
 
-**Láminas:** 5 (tarea y planificación), 11 (estudio de robustez), 15 (visión artificial).
+**Láminas:** 5 (tarea y planificación), 12 (estudio de robustez), 16 (visión artificial).
 
 **Debe poder explicar:**
 
@@ -138,18 +139,22 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Dávila Anaya, Nicolás Sebastián
 
-**Láminas:** 6 (dos controladores), 12 (resultados de robustez).
+**Láminas:** 6 (dos controladores), 9 (lazo discreto y retenedor), 13 (resultados de robustez).
 
 **Debe poder explicar:**
 
 - PD + gravedad: τ = Kp e + Kd ė + G(q) + kq. El argumento de Lyapunov: V = energía cinética + ½eᵀKp e. Con Ḋ − 2C antisimétrica, V̇ = −q̇ᵀ(Kd + c)q̇ ≤ 0, y por LaSalle el error converge para una referencia fija. No garantiza seguimiento de trayectorias.
 - Par calculado: τ = D(q)(q̈d + Kd ė + Kp e) + Cq̇ + G + kq + cq̇. Cancela la dinámica y deja un error lineal y desacoplado.
 - El PID de la fase 3: polos triples en −ωn, o sea (s + ωn)³ = s³ + 3ωn s² + 3ωn² s + ωn³, de donde Kd = 3ωn, Kp = 3ωn², Ki = ωn³. Anti-windup: deja de integrar cuando algún par satura.
-- La tabla de la lámina 12 y por qué la diferencia la hace la integral.
+- El retenedor de orden cero (lámina 9): el par se calcula cada T = 1 ms y se mantiene constante hasta la muestra siguiente. Equivale a un retardo de T/2: 1,15° de atraso con ωn = 40 rad/s.
+- La estabilidad discreta: se linealiza el brazo en reposo, se discretiza con retenedor, como `c2d` en la Clase 11, y el lazo es estable si todos los polos cumplen |z| < 1.
+- La tabla de la lámina 13 y por qué la diferencia la hace la integral.
 
 **Preguntas probables:**
 
 - *Si el par calculado sigue la trayectoria, ¿por qué da 0 % en el Monte Carlo?* Porque cancela con el modelo nominal y cada robot sorteado es distinto. El desajuste lento (rigidez, fricción, carga) deja un error permanente que sin integral nadie corrige: mediana de 41,6 mm al soltar.
+- *¿Hasta qué periodo aguanta cada controlador?* PD + G 27,6 ms, par calculado 78,1 ms y PID 16,1 ms. Con un paso de retardo del sensor: 18,2, 36,8 y 6,7 ms. La simulación no lineal lo confirma: el PID se rompe entre 15 y 20 ms.
+- *¿Por qué el PID aguanta menos?* Tiene ganancias más altas (Kp 3 veces y Kd 1,5 veces las del par calculado) y la integral agrega atraso de fase.
 - *¿Por qué la red alimentada con la referencia ("deseada")?* Si la red recibe la medición, el ruido del encoder entra por la red y sacude el par. Con la referencia no hay ruido. Bajó la sacudida de 0,118 a 0,067 N·m por paso en la prueba previa.
 - *¿Para qué la red si el PID ya da 100 %?* Precisión: la mediana al soltar baja de 0,74 a 0,27 mm y el p95 del error máximo de 14,2 a 3,8 mm.
 
@@ -166,10 +171,10 @@ Cada par se cubre mutuamente, porque sus temas se tocan:
 | Mancilla (modelo, IA A) | Paitan (verificación, IA B) |
 | Paitan | Mancilla |
 | Gutierrez (planificación, robustez, visión) | Dávila |
-| Dávila | Gutierrez |
+| Dávila (controladores, lazo discreto) | Gutierrez |
 
 ## Ensayo sugerido
 
-1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 17 minutos.
+1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 18 minutos.
 2. Una ronda de preguntas cruzadas: cada integrante le hace a otro dos preguntas de esta guía que no sean de su propia sección.
 3. Probar el video y el respaldo de MATLAB en la computadora con la que se va a proyectar.
