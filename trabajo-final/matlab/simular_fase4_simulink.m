@@ -18,7 +18,7 @@ tiempo_real = true;     % frena la simulacion al ritmo del reloj (R2019b o poste
 %% Senal del reconocimiento de caras
 activar = 1;
 if isfile('activacion.txt')
-    activar = double(readmatrix('activacion.txt') == 1);
+    activar = double(isequal(readmatrix('activacion.txt'), 1));
     fprintf('activacion.txt: %d\n', activar);
 else
     fprintf('No hay activacion.txt: se usa activar = 1\n');
@@ -307,7 +307,11 @@ if ~exist('figuras', 'dir')
     mkdir('figuras')
 end
 exportgraphics(fig, fullfile('figuras', 'f4_simulink.png'), 'Resolution', 150)
-print(['-s' modelo], '-dpng', '-r150', fullfile('figuras', 'f4_simulink_modelo.png'))
+try
+    print(['-s' modelo], '-dpng', '-r150', fullfile('figuras', 'f4_simulink_modelo.png'))
+catch e
+    warning('No se pudo guardar la imagen del diagrama: %s', e.message)
+end
 fprintf('\nFiguras guardadas en figuras/\n');
 
 %% Funciones locales

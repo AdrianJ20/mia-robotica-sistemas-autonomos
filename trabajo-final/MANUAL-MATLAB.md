@@ -481,6 +481,7 @@ Son dos scripts, cada uno en un solo archivo: no necesitan los demás `.m` ni el
 4. Tiene que imprimir (pueden aparecer diferencias en el cuarto decimal):
 
    ```text
+   No hay activacion.txt: se usa activar = 1
    Ganancias: Kp = 4800 1/s^2, Kd = 120 1/s, Ki = 64000 1/s^3
    Equivalentes en par en home, D(i,i) Kp: 25.831, 107.165, 14.544 N m/rad
 
