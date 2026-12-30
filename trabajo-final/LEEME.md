@@ -1,6 +1,6 @@
 # Trabajo final — desarrollo
 
-Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada. La fase 4 agrega el recorrido de tres puntos A → B → C, que se activa con la cara de un integrante, el análisis del lazo discreto con retenedor, una red reentrenada con robots sorteados y una cámara simulada que ubica la pieza.
+Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada. La fase 4 agrega el recorrido de tres puntos A → B → C, que se activa con la cara de un integrante, el análisis del lazo discreto con retenedor, una red reentrenada con robots sorteados, el estacionamiento de un robot móvil con lógica difusa y una cámara simulada que ubica la pieza.
 
 ## Fase 1: modelo dinámico
 
@@ -396,6 +396,61 @@ Tarda unos 6 minutos con 20 procesos y necesita `python/modelos/residuo.npz`. Es
 
 Los esquemas de los anexos del informe están en `informe/esquemas/`, dibujados con TikZ.
 
+## Fase 4: estacionamiento del robot móvil con lógica difusa
+
+El temario del final pide «ejecutar la tabla de inferencia para el correcto estacionamiento del robot móvil». Un robot tipo auto de 0,40 × 0,24 m entra en reversa en una cochera de 0,40 × 0,50 m. Tiene 8 cm libres a cada lado y un radio mínimo de giro de 0,43 m.
+
+- `python/difusa.py`: motor de inferencia de Mamdani en numpy, sin toolbox. Conjuntos triangulares, mínimo, máximo y centroide.
+- `python/estacionamiento.py`: modelo de Ackermann, choques, las dos tablas y la maniobra con correcciones.
+- `python/fase4_estacionamiento.py`: evaluación, figuras y video.
+- `matlab/simular_fase4_estacionamiento.m`: lo mismo en MATLAB base, en un solo archivo (`MANUAL-MATLAB.md`, sección 12).
+
+### La tabla
+
+Filas: ángulo del robot respecto de la cochera. Columnas: corrimiento, de izquierda a derecha. Salida: dirección del volante (NG = −30°, NP = −15°, CE = 0, PP = 15°, PG = 30°).
+
+| φ \ x | NG (−1 m) | NM (−0,35) | NP (−0,10) | CE (0) | PP (0,10) | PM (0,35) | PG (1 m) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **NG (−90°)** | NG | NG | NG | NG | NG | NG | NP |
+| **NM (−32°)** | NG | NG | NG | NG | NG | CE | PG |
+| **NP (−10°)** | NG | NG | NG | NP | CE | PG | PG |
+| **CE (0°)** | NG | NG | NP | CE | PP | PG | PG |
+| **PP (10°)** | NG | NG | CE | PP | PG | PG | PG |
+| **PM (32°)** | NG | CE | PG | PG | PG | PG | PG |
+| **PG (90°)** | PP | PG | PG | PG | PG | PG | PG |
+
+En la diagonal el robot ya apunta con el ángulo que corresponde a su corrimiento y el volante va recto; a cada lado gira para volver a ella. Una segunda tabla, de 4 reglas, baja la rapidez de 0,20 m/s a cero según la distancia que falta. Si el robot llega a la boca corrido más de 5 cm o girado más de 10°, sale hacia adelante enderezándose y vuelve a intentar.
+
+### Resultados
+
+300 posiciones iniciales al azar (x de −1,5 a 1,5 m, y de 1 a 2,5 m, cualquier orientación). Éxito: a menos de 3 cm del eje y de 5°, sin tocar nada. Se compara con un control lineal saturado, el mejor de 30 combinaciones de ganancias. Los picos y las ganancias se ajustaron con otras posiciones.
+
+| Control | Condición | Éxito | Choques | Correcciones (media) | Error lateral: mediana / p95 (mm) |
+| --- | --- | --- | --- | --- | --- |
+| Tabla difusa | Primer intento | 54 % | 137 | – | 2,9 / 22,9 |
+| Tabla difusa | Con correcciones | **100 %** | 0 | 1,01 | 2,0 / 6,5 |
+| Tabla difusa | Correcciones, ruido (1 cm, 1°) y volante descalibrado 2° | **100 %** | 0 | 1,45 | 12,4 / 15,8 |
+| Lineal | Primer intento | 69 % | 93 | – | 1,4 / 8,2 |
+| Lineal | Con correcciones | **100 %** | 0 | 0,57 | 0,9 / 2,2 |
+| Lineal | Correcciones, ruido y descalibración | **100 %** | 0 | 0,72 | 11,6 / 14,3 |
+
+1. **La tabla con correcciones estaciona desde las 300 posiciones**, también con ruido.
+2. **Al primer intento lo que falta es espacio**: 99 % desde y ≥ 2,25 m y 14 % desde y ≤ 1,25 m.
+3. **Dentro del rango en que se ajustó, el lineal es mejor**: más éxito al primer intento y menos correcciones.
+4. **Fuera de ese rango, la tabla es mejor.** Con el doble de distancia (|x| ≤ 3 m, y ≤ 4 m), 100 % contra 72 %. Muy corrido, el lineal pide un ángulo cada vez mayor y el robot gira en círculos. La tabla satura en unos 75° y sigue apuntando a la cochera.
+5. **Su límite es el error de los sensores y del volante.** Con el doble de ruido y 4° de descalibración baja al 91 % (el lineal, 100 %). No choca: queda corrida apenas más de los 3 cm admitidos.
+6. **La tabla tolera pocas reglas faltantes**: sin 5 de las 49, 92 %; sin 10, 78 %; sin 20, 48 %.
+
+Figuras: `python/figuras/f4_difusa_*.png` y `f4_estacionamiento_*.png`. Video: `demo/estacionamiento.mp4` (y `.gif`), con la maniobra y las reglas activas a la vez.
+
+### Correr el estacionamiento
+
+```powershell
+python trabajo-final/python/fase4_estacionamiento.py
+```
+
+Tarda unos cuatro minutos.
+
 ## Fase 4: visión artificial
 
 Una cámara virtual mira la mesa desde arriba, OpenCV encuentra la pieza roja y su posición en metros entra a la cinemática inversa y al control. Cierra el ciclo «ve, calcula, agarra». Código en `python/vision.py` y `python/fase4_vision.py`; salidas en `python/resultados/vision.json`, `python/figuras/f4_vision_*.png` y `demo/vision_pick.mp4` y `.gif`.
@@ -447,6 +502,7 @@ Tarda unos 8 minutos con 2 procesos. Necesita `python/modelos/ik_red.npz` y `pyt
 - Fase 3: las tolerancias del Monte Carlo (±10 % en masas e inercias, ±20 % en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del paper.
 - Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
 - Fase 4: el temario no da las coordenadas de los tres puntos ni dice si la pieza se suelta en B. C es una elección nuestra, y suponemos que en B la suelta y la vuelve a agarrar.
+- Fase 4: las medidas del robot móvil y de la cochera son de un robot didáctico elegido por nosotros, porque el temario no las da. La posición se supone medida y no hay deslizamiento. La tabla de inferencia es de diseño propio; si el docente entrega otra, se cambia `_TABLA` en `python/estacionamiento.py` y `tabla` en el script de MATLAB.
 - Fase 4: la cámara (pinhole, 1,0 m de altura, \(f = 800\) px), su pose, el ruido de la imagen, el cubo de 0,04 m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 
 ## Informe y presentación

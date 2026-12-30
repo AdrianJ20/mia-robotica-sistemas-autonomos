@@ -2,7 +2,7 @@
 
 El docente puede preguntarle a cualquier integrante, no solo a quien expuso la lámina. Esta guía tiene dos partes:
 
-1. **Lo que todos deben saber.** Cinco ideas y catorce cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
+1. **Lo que todos deben saber.** Cinco ideas y quince cifras. Si alguien del grupo no puede decirlas, el grupo pierde puntos aunque la exposición salga bien.
 2. **Una sección por integrante**, con sus láminas del [libreto](libreto.md), lo que debe poder explicar con sus palabras, las preguntas probables con una respuesta corta y la trampa de su tema: la respuesta tentadora que está mal.
 
 Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si alguien cambia el reparto del libreto, mover la sección con la lámina.
@@ -17,7 +17,7 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 4. **Las redes.** La IA A acelera la cinemática inversa (siembra DLS). La IA B aprende lo que el modelo no sabe (el residuo de par). Una red identificada vale para su robot: en otro robot empeora el resultado.
 5. **El sensor no es el límite.** El ruido del encoder casi no cambia el error al soltar, porque la planta lo filtra. Lo que hace es sacudir el par que llega al motor.
 
-### Catorce cifras
+### Quince cifras
 
 | Qué | Cifra |
 |---|---|
@@ -34,13 +34,14 @@ Las cifras salen de `trabajo-final/LEEME.md` y de `python/resultados/*.json`. Si
 | Muestreo (T límite del PID) | 16 ms, o 6,7 ms con el retardo del sensor; el lazo corre a 1 ms |
 | Tres puntos A → B → C | 13 s; PID y PID + red, 100 % de éxito en B y en C |
 | Cámara simulada | detección 0,31 mm de media; punta al agarre 0,33 mm |
+| Robot móvil, tabla de 49 reglas | 54 % al primer intento (69 % el lineal); 100 % con correcciones |
 | Demo en Python | pieza a 21,9 mm de B con PD + G; a 0,06 mm con PID + red |
 
 Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 1,9 mm con par calculado. Es otra comparación (planta nominal, sin red ni PID), por eso los números no son los de Python.
 
 ## Koc Góngora, Luis Enrique
 
-**Láminas:** 1 (portada), 7 (criterio de ganancias), 14 (hallazgos).
+**Láminas:** 1 (portada), 7 (criterio de ganancias), 14 (hallazgos), 17 (robot móvil).
 
 **Debe poder explicar:**
 
@@ -48,18 +49,21 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 - Por qué ζ = 1: amortiguamiento crítico, la respuesta más rápida sin sobrepico. Un sobrepico al bajar a A o a B puede golpear la pieza.
 - El barrido: error máximo de la punta del par calculado 30,3 mm con ωn = 15; 11,2 con 25; 4,4 con 40; 2,0 con 60; 1,1 con 80. Se eligió el menor que baja de 5 mm.
 - Los tres hallazgos de la lámina 14.
+- El robot móvil (lámina 17): mide la distancia x a la línea de aproximación y el ángulo φ. Cada variable tiene siete conjuntos y la tabla de 7 × 7 (49 reglas) da el volante. Mamdani: mínimo para cada regla, máximo para unirlas y centroide para el ángulo.
 
 **Preguntas probables:**
 
 - *¿Por qué no usaron ωn = 80 si da menos error?* Porque más ganancia amplifica el ruido del sensor y sacude el par. Con 40 ya se cumple el objetivo y el par máximo no cambia ni satura.
 - *¿El muestreo de 1 kHz alcanza?* Sí: ωn/2π ≈ 6,4 Hz, y 1000 Hz es 157 veces eso. Además, el análisis discreto (lámina 9) muestra que el lazo más exigente aguanta hasta 16 ms.
 - *¿Qué pasa con ωn = 25?* Con el PID y la red deseada da la misma precisión con la mitad de sacudida en el par (0,068 contra 0,148 N·m por paso). Solo se midió sobre la planta real, no en el Monte Carlo; por eso no cambiamos el valor.
+- *¿Por qué lógica difusa si el control lineal acierta más?* Acierta más solo en el rango donde se ajustó: 69 % contra 54 % al primer intento. Desde el doble de distancia la tabla mantiene el 100 % y el lineal baja al 72 %, porque da vueltas.
+- *¿De dónde salió la tabla?* Es de diseño propio, con el planteo clásico del vehículo en reversa (Kong y Kosko, 1992). El temario no trae una.
 
 **Trampa:** decir que ωn = 40 "es el óptimo". No es un óptimo: es el menor valor del barrido que cumple el objetivo de 5 mm.
 
 ## Meléndez García, Herbert Antonio
 
-**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 18 (demostración).
+**Láminas:** 2 (planteamiento), 8 (resultados con la planta nominal), 19 (demostración).
 
 **Debe poder explicar:**
 
@@ -78,7 +82,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Mancilla Antay, Alex Felipe
 
-**Láminas:** 3 (modelado dinámico), 10 (IA A), 19 (conclusiones).
+**Láminas:** 3 (modelado dinámico), 10 (IA A), 20 (conclusiones).
 
 **Debe poder explicar:**
 
@@ -118,7 +122,7 @@ Si preguntan por la demo de MATLAB: la pieza queda a 5,8 mm de B con PD + G y a 
 
 ## Gutierrez Vilca, Adrian Jesus
 
-**Láminas:** 5 (tarea y planificación), 12 (estudio de robustez), 16 (tres puntos), 17 (visión artificial).
+**Láminas:** 5 (tarea y planificación), 12 (estudio de robustez), 16 (tres puntos), 18 (visión artificial).
 
 **Debe poder explicar:**
 
@@ -168,7 +172,7 @@ Cada par se cubre mutuamente, porque sus temas se tocan:
 
 | Si falta | Cubre |
 |---|---|
-| Koc (ganancias) | Dávila (controladores) |
+| Koc (ganancias, robot móvil) | Dávila (controladores) |
 | Meléndez (resultados nominales, demo) | Koc |
 | Mancilla (modelo, IA A) | Paitan (verificación, IA B) |
 | Paitan | Mancilla |
@@ -177,6 +181,6 @@ Cada par se cubre mutuamente, porque sus temas se tocan:
 
 ## Ensayo sugerido
 
-1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 19 minutos.
+1. Una pasada completa con reloj, cada uno con su lámina. Objetivo: unos 20 minutos.
 2. Una ronda de preguntas cruzadas: cada integrante le hace a otro dos preguntas de esta guía que no sean de su propia sección.
 3. Probar el video y el respaldo de MATLAB en la computadora con la que se va a proyectar.

@@ -1,0 +1,25 @@
+% Geometria del estacionamiento: estado (x, y, fi) del eje trasero, direccion delta y cochera.
+\begin{tikzpicture}[>=stealth,font=\small,scale=5]
+  \fill[black!10] (-1,0) rectangle (-0.2,0.5); \fill[black!10] (0.2,0) rectangle (1.35,0.5);
+  \draw[very thick] (-1,0.5) -- (-0.2,0.5) -- (-0.2,0) -- (0.2,0) -- (0.2,0.5) -- (1.35,0.5);
+  \draw[dashed,black!60] (0,0) -- (0,1.75) node[above] {eje de la cochera (\(x=0\))};
+  \draw[->] (-0.85,0) -- (-0.6,0) node[right] {\(x\)}; \draw[->] (-0.85,0) -- (-0.85,0.25) node[right] {\(y\)};
+  \draw[<->] (-0.2,-0.07) -- node[below] {0,40 m} (0.2,-0.07);
+  \draw[<->] (0.27,0) -- node[right] {0,50 m} (0.27,0.5);
+  \begin{scope}[shift={(0.65,1.0)},rotate=-28]
+    \draw[fill=blue!12,thick] (-0.12,-0.08) rectangle (0.12,0.32);
+    \foreach \s in {-0.12,0.12} \fill (\s-0.018,-0.045) rectangle (\s+0.018,0.045);
+    \foreach \s in {-0.12,0.12} \fill[shift={(\s,0.25)},rotate=24] (-0.018,-0.045) rectangle (0.018,0.045);
+    \draw (-0.12,0) -- (0.12,0) (-0.12,0.25) -- (0.12,0.25);
+    \draw[dashed] (0,0) -- (0,0.66);
+    \draw[->,red!70!black,thick] (0,0.25) -- ++(114:0.27);
+    \draw[red!70!black] (0,0.45) arc (90:114:0.2); \node[red!70!black] at (-0.05,0.53) {\(\delta\)};
+    \fill (0,0) circle (0.013);
+  \end{scope}
+  \draw[dashed,black!60] (0.65,1.0) -- (0.65,1.62);
+  \draw[->] (0.65,1.45) arc (90:62:0.45); \node at (0.76,1.52) {\(\varphi\)};
+  \draw[<->,blue!70!black] (0,0.86) -- node[below] {\(x\)} (0.65,0.86); \draw[blue!70!black,dotted] (0.65,1.0) -- (0.65,0.86);
+  \draw[<->,blue!70!black] (1.2,0) -- node[right,pos=0.75] {\(y\)} (1.2,1.0); \draw[blue!70!black,dotted] (0.65,1.0) -- (1.2,1.0);
+  \draw[->,very thick,orange!85!black] (0.58,0.87) to[out=242,in=90] (0.02,0.2);
+  \node[orange!85!black,align=center] at (0.2,0.72) {reversa};
+\end{tikzpicture}

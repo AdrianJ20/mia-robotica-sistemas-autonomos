@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Diecinueve láminas. Tiempo hablado: 16 min 45 s (1005 s) más la demostración de unos 2 min (la lámina 18 incluye los videos), unos 19 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 7, 10, 12 y 15 (230 s; queda en 14 min 55 s con la demostración) y responder sobre ellas si preguntan.
+Sigue `presentacion.pdf`. Veinte láminas. Tiempo hablado: 17 min 55 s (1075 s) más la demostración de unos 2 min (la lámina 19 incluye los videos), unos 20 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 7, 10, 12, 15 y 18 (300 s; queda en 14 min 55 s con la demostración) y responder sobre ellas si preguntan.
 
 La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo. Para prepararlas, ver [guia-de-estudio.md](guia-de-estudio.md).
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (60 s), 16 (55 s), 17 (70 s), 18 (demostración, 120 s), 19 (50 s). Suma: 1005 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (60 s), 16 (55 s), 17 (60 s), 18 (70 s), 19 (demostración, 120 s), 20 (60 s). Suma: 1075 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -164,7 +164,19 @@ A la derecha está el error de la punta. En las zonas grises lleva la pieza. El 
 
 Lo repetimos con los 100 robots distintos. Con el PID, los 100 sueltan a menos de 5 milímetros en B y también en C.
 
-## 17. Visión artificial: la cámara encuentra la pieza
+## 17. Robot móvil: estacionar con una tabla de inferencia
+
+Voz: Koc. Unos 60 segundos. Señalar la diagonal gris de la tabla y después el 100 por ciento.
+
+El temario pide estacionar un robot móvil con una tabla de inferencia. El robot entra en reversa a una cochera con 8 centímetros libres a cada lado.
+
+La tabla responde a dos preguntas: cuánto está corrido y cuánto está girado. Son siete conjuntos por siete, 49 reglas. En la diagonal el robot ya apunta bien y el volante va recto. A cada lado gira para volver a esa diagonal.
+
+Si llega torcido a la boca, sale, se endereza y vuelve a intentar. Así estacionó desde las 300 posiciones que probamos, también con ruido. Al primer intento entra el 54 por ciento, y casi siempre si empieza a 2,25 metros o más: de cerca le falta espacio para girar.
+
+Un control lineal bien ajustado llega al 69 por ciento al primer intento. Pero desde el doble de distancia baja al 72 por ciento aun con correcciones, porque da vueltas en círculo. La tabla sigue en 100.
+
+## 18. Visión artificial: la cámara encuentra la pieza
 
 Voz: Gutierrez. Unos 70 segundos. Señalar la cruz verde sobre la pieza.
 
@@ -174,7 +186,7 @@ Con seis marcadores de posición conocida calculamos la homografía con OpenCV, 
 
 En 100 posiciones al azar, el error de detección es de 0,31 milímetros de media y 0,55 como máximo. En 50 tareas completas, la punta queda a 0,33 milímetros de la pieza verdadera y todas pasan el criterio de 5 milímetros. La cámara, la pose y el ruido son supuestos nuestros: con una cámara real habría más error.
 
-## 18. Demostración en simulación
+## 19. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -186,13 +198,15 @@ Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red
 
 Después reproducimos una vez `trabajo-final/demo/tres_puntos.mp4`, de 13 segundos: el mismo robot sigue de B a C. Con el PD la punta suelta a 33,5 milímetros de C; con el PID más la red, a menos de 0,1.
 
+Si alcanza el tiempo, mostrar también `trabajo-final/demo/estacionamiento.mp4`, de unos 13 segundos: a la izquierda la maniobra y a la derecha las reglas que se activan.
+
 Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red solo está en Python; hay que decirlo. Para mostrar el PID en MATLAB está `simular_fase4_tres_puntos` (sección 11).
 
-## 19. Conclusiones
+## 20. Conclusiones
 
-Voz: Mancilla. Unos 50 segundos.
+Voz: Mancilla. Unos 60 segundos.
 
-Cuatro ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Y con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento.
+Cinco ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento. Y la tabla difusa estaciona el robot móvil desde todas las posiciones probadas, si la dejamos corregir.
 
 El límite: una red identificada es de su robot y hay que reentrenarla si el robot cambia; reentrenarla con robots sorteados, sin darle la rigidez, no lo resolvió. Gracias. Quedamos atentos a las preguntas.
 
@@ -227,5 +241,11 @@ Cualquiera del grupo.
 **¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos, y PD más gravedad y par calculado dan la misma tabla. La red está solo en Python. El PID también está en MATLAB, en `simular_fase4_tres_puntos`.
 
 **¿Qué pasa en B?** El robot suelta la pieza, espera medio segundo y la vuelve a agarrar. El temario pide tres puntos, pero no da las coordenadas ni dice si la suelta en B: lo elegimos nosotros. La pinza cierra de forma ideal en la simulación. Sobre la planta real, con el PID la punta llega a menos de 1 milímetro de la pieza; con PD más gravedad llega a 21,9 milímetros de A y en un robot real no la agarraría.
+
+**¿Cómo se calcula el volante con la tabla?** Con Mamdani. Se mide cuánto pertenece x y cuánto pertenece el ángulo a cada conjunto. Cada regla vale el mínimo de los dos, las salidas recortadas se unen con el máximo y el centroide da el ángulo. Por ejemplo, con x de 0,20 metros y menos 20 grados se activan cuatro reglas y el volante queda en menos 0,9 grados, casi recto.
+
+**¿Por qué lógica difusa si el lineal acierta más?** El lineal acierta más solo en el rango en que lo ajustamos: 69 contra 54 al primer intento, y así lo informamos. Desde el doble de distancia la tabla estaciona el 100 por ciento y el lineal el 72, porque los conjuntos extremos saturan y el robot siempre apunta a la cochera. Además, cada regla se entiende y se corrige por separado. Donde la tabla afloja es con el doble de ruido y 4 grados de descalibración: 91 por ciento, sin choques.
+
+**¿De dónde sale la tabla?** Es de diseño propio, con el planteo clásico de estacionar un vehículo en reversa que estudiaron Kong y Kosko en 1992. Los picos los ajustamos en simulación, con posiciones distintas de las que usamos para evaluar.
 
 **¿Qué supuestos hicieron?** El paper no da la gravedad, los motores, el reposo de los resortes ni las unidades de k y c. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables, no datos del artículo. La planta real de la IA B es un escenario elegido, no una medición.

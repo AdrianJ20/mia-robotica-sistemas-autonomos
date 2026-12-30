@@ -394,6 +394,25 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 \end{columns}
 \end{frame}
 
+\begin{frame}{Robot móvil: estacionar con una tabla de inferencia}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\includegraphics[width=\linewidth]{f4_difusa_tabla.png}\\[0.2em]
+\includegraphics[width=\linewidth,trim=0 0 0 1.05cm,clip]{f4_estacionamiento_trayectorias.png}
+\end{column}
+\begin{column}{0.31\textwidth}
+\cifra{100 \%}{de 300 posiciones iniciales, también con ruido, corrigiendo la maniobra}
+\vspace{0.3em}
+{\small
+\begin{itemize}
+\item 49 reglas: corrimiento y ángulo dan el volante
+\item Al primer intento: 54 \%; desde 2,25 m, 99 \%
+\item Control lineal: 69 \%, pero desde lejos 72 \% contra 100 \% de la tabla
+\end{itemize}}
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{Visión artificial: la cámara encuentra la pieza}
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}
@@ -433,15 +452,16 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 
 \begin{frame}{Conclusiones}
 \begin{itemize}
-\setlength{\itemsep}{0.25em}
+\setlength{\itemsep}{0.15em}
 \item El modelo dinámico en forma cerrada coincide con el álgebra del artículo; el artículo usa dos centros de masa para un mismo eslabón.
 \item El par calculado con \(\omega_n=40\) rad/s sigue la trayectoria: 4,4 mm de error máximo sobre la planta nominal. A 1 kHz, el lazo más exigente tiene 16 veces de margen.
 \item La red inversa reduce las iteraciones de DLS y las fallas; la red de residuo lleva 56,6 mm a 0,95 mm.
 \item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%, también en A \(\to\) B \(\to\) C.
+\item La tabla difusa de 49 reglas estaciona el robot móvil desde las 300 posiciones probadas, si puede corregir.
 \item La cámara simulada ubica la pieza con 0,31 mm de error medio.
 \item Límite: una red identificada pertenece a su robot y se reentrena si el robot cambia.
 \end{itemize}
-\vspace{0.6em}
+\vspace{0.3em}
 \begin{center}{\large\bfseries\color{unirojo} Gracias. Preguntas.}\end{center}
 \end{frame}
 

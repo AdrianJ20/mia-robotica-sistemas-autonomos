@@ -1,0 +1,18 @@
+% Lazo del estacionamiento: de la medicion al volante pasando por la tabla de inferencia.
+\begin{tikzpicture}[>=stealth,font=\small,
+  paso/.style={draw,rounded corners=2pt,align=center,minimum height=1.5cm,text width=2.5cm,fill=blue!6}]
+  \node[paso] (med) at (0,0) {Medición\\\(x,\ y,\ \varphi\)\\cada 50 ms};
+  \node[paso] (fuz) at (3.4,0) {Fusificación: 7 conjuntos para \(x\) y 7 para \(\varphi\)};
+  \node[paso] (reg) at (6.8,0) {Tabla de inferencia: 49 reglas\\(mínimo)};
+  \node[paso] (agr) at (10.2,0) {Unión de las salidas recortadas\\(máximo)};
+  \node[paso] (cen) at (13.6,0) {Centroide:\\ángulo \(\delta\)\\del volante};
+  \node[paso,fill=orange!15] (rob) at (13.6,-2.7) {Robot móvil\\(modelo de Ackermann)};
+  \node[paso,fill=blue!6] (vel) at (6.8,-2.7) {Tabla de velocidad: 4 reglas según la distancia};
+  \node[draw,diamond,aspect=2.4,align=center,inner sep=1pt,fill=green!10] (dec) at (1.2,-2.7) {¿torcido antes\\de la boca?};
+  \foreach \a/\b in {med/fuz,fuz/reg,reg/agr,agr/cen,cen/rob} \draw[->] (\a) -- (\b);
+  \draw[->] (vel) -- node[above] {rapidez \(v\)} (rob);
+  \draw[->] (rob.south) -- ++(0,-1.75) -| (-2.2,0) -- (med.west);
+  \draw[->] (med.south -| dec.north) -- (dec.north);
+  \draw[->] (dec) -- node[above] {no} (vel);
+  \draw[->] (dec.south) -- ++(0,-0.3) node[below,align=center] {sí: sale hacia adelante,\\se endereza y reintenta};
+\end{tikzpicture}

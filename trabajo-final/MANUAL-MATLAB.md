@@ -4,7 +4,7 @@ Esta guía lleva paso a paso desde bajar los archivos hasta comprobar que MATLAB
 
 Tiempo: unos 15 minutos la primera vez.
 
-Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2, la sección 9 la demo animada, la sección 10 el muestreo y el retenedor, y la sección 11 el recorrido de tres puntos; todas reusan la misma carpeta.
+Las secciones 1 a 6 son de la fase 1 (modelo dinámico). La sección 8 agrega el control de la fase 2, la sección 9 la demo animada, la sección 10 el muestreo y el retenedor, y la sección 11 el recorrido de tres puntos; todas reusan la misma carpeta. La sección 12 es el estacionamiento del robot móvil y no depende de las otras.
 
 ## 1. Qué hace falta
 
@@ -398,3 +398,36 @@ El barrido no lineal de este script cubre PD + G y par calculado; el del PID se 
 5. Quedan dos figuras en `figuras/`: `f4_tres_puntos_recorrido.png` y `f4_tres_puntos_demo.png`. Bájalas junto con la tabla, como en la sección 6.
 
 `animacion = false`, al principio del archivo, omite la animación.
+
+## 12. El estacionamiento del robot móvil (lógica difusa)
+
+`simular_fase4_estacionamiento` estaciona el robot móvil con la tabla de inferencia. Es un solo archivo: no necesita los demás `.m` ni el Fuzzy Logic Toolbox.
+
+1. Sube `simular_fase4_estacionamiento.m`, que está en `trabajo-final/matlab/`, a la carpeta `final`.
+2. Ejecuta:
+
+   ```matlab
+   simular_fase4_estacionamiento
+   ```
+
+3. Tiene que imprimir lo que sigue. Los números salen de la versión en Python; si la última cifra de una columna cambia en una unidad, es redondeo.
+
+   ```text
+   Inferencia en x = 0.20 m, fi = -20 grados
+     SI fi es NM Y x es PP ENTONCES delta es NG   (fuerza 0.455)
+     SI fi es NM Y x es PM ENTONCES delta es CE   (fuerza 0.400)
+     SI fi es NP Y x es PP ENTONCES delta es CE   (fuerza 0.545)
+     SI fi es NP Y x es PM ENTONCES delta es PG   (fuerza 0.400)
+     centroide: delta = -0.88 grados
+
+   Inicio                    Exito   Choque  Correcciones   Tiempo (s)   Error x (mm)
+   x = 1.0, fi = 0               1        0             1        36.75         0.9159
+   x = -1.2, fi = -120           1        0             1        46.15         2.2275
+   x = 0.6, muy cerca            1        0             2        47.80         1.1476
+   de frente a la cochera        1        0             1        41.35         1.9303
+
+   Figuras guardadas en figuras/
+   ```
+
+4. Las figuras quedan en `figuras/`: `f4_estacionamiento.png` (las cuatro maniobras: azul en reversa, naranja hacia adelante) y `f4_superficie_difusa.png` (el ángulo del volante para cada posición y orientación).
+5. Para probar otra posición inicial, cambia una fila de `inicios`: x, y en metros y el ángulo en radianes. Para probar otra tabla, cambia las celdas de `tabla`.
