@@ -1,6 +1,6 @@
 # Cómo pide el profesor el parcial y el final
 
-Sale de las transcripciones `mia-ro-sis-au-01.txt` a `mia-ro-sis-au-08.txt` y de `tips-trabajo-parcial-final.txt`. El enunciado escrito del parcial sigue en `01-enunciado.md`. Acá va lo que él dice en clase sobre cómo desarrollarlo.
+Sale de las transcripciones `mia-ro-sis-au-01.txt` a `mia-ro-sis-au-08.txt`, de `tips-trabajo-parcial-final.txt`, de la grabación del PD con precompensación, que está dos veces, en `mia-ro-sis-au-11.txt` y en `mia-ro-sis-au-12.txt`, y de `mia-ro-sis-au-13.txt` y `mia-ro-sis-au-14.txt`. El enunciado escrito del parcial sigue en `01-enunciado.md`. El PDF del trabajo final que dice subir a Información general no está en esta carpeta. Acá va lo que él dice en clase sobre cómo desarrollarlo.
 
 El audio es de reconocimiento de voz. Donde una frase no se entiende, queda marcada y no se convierte en puntaje, fecha ni fórmula. La clase 4 no indica cómo hacer el trabajo: ahí «parcial» es la derivada parcial del Jacobiano.
 
@@ -66,6 +66,14 @@ Los puntajes no se entienden. Se oye una cuenta que termina en 20. No la paso a 
 En algunas clases, y en las tres últimas semanas, suspende la actividad y entra a cada grupo. Pregunta cómo va el final, da retroalimentación y encamina. Dice que no lo hace por ellos.
 
 En la clase 6 la rúbrica del parcial es, por ahora, otra. El final sigue siendo el trabajo de exposición.
+
+En la clase del PD con precompensación deja la asignación del modelo dinámico. Es el manipulador de 3 grados de libertad escogido. Video de 10 a 15 minutos. Solo lo sube un integrante. Pide la matriz \(M\), la matriz \(C\) y el vector \(G\), en simbólico, sin datos. Dice que después esos valores se cambian con `subs` y `eval`, y que el control necesita el modelo simbólico. Si el paper no trae los tensores, en la sala dice que se puede asumir el centro de masa en el centro del eslabón y completar la diagonal. No pide Simulink en esa entrega. La siguiente clase, dice, empieza la parte de inteligencia artificial: sacar el modelo, alimentar con data y armar el dataset.
+
+En la clase de visión dice que el trabajo final incluye reconocer una cara del grupo y que ese reconocimiento active el pick and place. El movimiento se hace con el PID no lineal de control de posición. Acepta un paquete ya hecho u otra técnica, incluido el aprendizaje por refuerzo, si explican qué hay detrás del código. La foto del grupo, con fondo blanco, es parte del final, no la actividad de esa noche. Al cierre pide que cada grupo le diga la técnica de reconocimiento, y dice que esa técnica ya no se cambia. En esa misma clase dice que la identificación con el modelo dinámico sí la van a utilizar.
+
+En la clase siguiente cierra el encargo en dos puntos. Primero, la foto de un integrante activa al manipulador de 3 grados de libertad, que va a tres puntos A, B y C del área de trabajo con control de posición. No pide una trayectoria. Los tres puntos son los mismos para cualquier integrante. Recomienda, sin obligar, que A sea el home. La imagen no va colocada en uno de esos puntos. Si la foto no es de un integrante, el robot no se mueve. En la exposición pide las ganancias del control de posición de A a B y de B a C. Segundo, llenar la tabla de inferencias del estacionamiento del robot móvil; él va a pedir valores, también en los límites, y eso entra al informe. La identificación la deja fuera: dice que la vio muy extensa.
+
+El modelo puede ir en MATLAB o en Python. El PID no lineal lo pide en Simulink. Si el código está en Python, la señal de activación igual entra a Simulink, y hay que agregar la cinemática directa con MATLAB Function para ver el recorrido. Dice que sube el trabajo final a Información general y que la rúbrica está en el sílabo. Un estudiante pregunta si la entrega es el martes siguiente; él dice que no, que falta una clase y que es el martes siguiente todavía. Cuando el estudiante dice 5 de enero, responde que sí.
 
 ## Qué tiene que traer el paper
 
