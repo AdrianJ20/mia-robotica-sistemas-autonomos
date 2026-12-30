@@ -377,12 +377,12 @@ Las fotos van en `fotos-caras/`, que no se sube: una carpeta por persona. Las qu
 
 | Prueba, con fotos que la red no vio | Resultado |
 | --- | --- |
-| Elige al integrante correcto | 23 de 24 |
-| Lo elige bien y supera el umbral (0,79) | 18 de 24 |
-| Rechaza a un integrante que no estuvo en el entrenamiento | 23 de 24 |
+| Elige al integrante correcto | 26 de 26 |
+| Lo elige bien y supera el umbral (0,84) | 20 de 26 |
+| Rechaza a un integrante que no estuvo en el entrenamiento | 25 de 26 |
 | Rechaza a la persona ajena que no estuvo en el entrenamiento | 0 de 2 |
 
-El umbral se eligió con esas mismas salidas, así que las tasas son algo optimistas. Solo hay fotos de una persona ajena: con sus fotos en el entrenamiento la red la rechaza, pero a otro desconocido lo puede aceptar.
+El umbral se eligió con esas mismas salidas, así que las tasas son algo optimistas. También ayuda que varias fotos de una misma persona sean de la misma sesión, con luz parecida. Solo hay fotos de una persona ajena: con sus fotos en el entrenamiento la red la rechaza, pero a otro desconocido lo puede aceptar.
 
 ```powershell
 python trabajo-final/python/fase4_caras.py

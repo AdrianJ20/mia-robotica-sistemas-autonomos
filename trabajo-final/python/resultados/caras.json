@@ -10,7 +10,7 @@
     "adrian": 6,
     "alex": 7,
     "jack": 4,
-    "luis": 4,
+    "luis": 6,
     "sebastian": 3
   },
   "personas_ajenas": 1,
@@ -22,21 +22,21 @@
     "bias": true,
     "eta": 0.5,
     "iteraciones": 10000,
-    "J_inicial": 294.9673227340934,
-    "J_final": 0.2839044304783531
+    "J_inicial": 310.15728847064156,
+    "J_final": 0.3473144973036236
   },
   "bloque": 20,
   "factor": 0.85,
   "aumentos_por_foto": 20,
-  "umbral": 0.7857167885939527,
+  "umbral": 0.8389971219255329,
   "foto_no_vista": {
-    "total": 24,
-    "elige_bien": 23,
-    "aceptadas": 18
+    "total": 26,
+    "elige_bien": 26,
+    "aceptadas": 20
   },
   "persona_no_vista": {
-    "integrantes_total": 24,
-    "integrantes_rechazados": 23,
+    "integrantes_total": 26,
+    "integrantes_rechazados": 25,
     "ajenos_total": 2,
     "ajenos_rechazados": 0
   }
