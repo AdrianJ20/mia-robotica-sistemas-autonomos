@@ -463,7 +463,7 @@ Son dos scripts, cada uno en un solo archivo: no necesitan los demás `.m` ni el
 
 `simular_fase4_simulink` arma el modelo `control_monoarticular.slx` bloque por bloque, lo simula y muestra el brazo en 3D mientras va de A (home) a B y a C. Necesita Simulink, que viene en MATLAB Online si la licencia lo incluye. Para saberlo, ejecuta `ver simulink`: tiene que aparecer la versión.
 
-**Este script todavía no se ejecutó en MATLAB.** Sus números esperados salen de repetir el mismo diagrama en Python (`python/test_simulink.py`). Si da un error, copia el mensaje completo.
+Se ejecutó en MATLAB R2026b el 29 de diciembre de 2026 y dio estos números ([salida](matlab/salida-fase4.md)). Puede mostrar una advertencia sobre `rpiutils.internal.getLinuxRoot`: es de la instalación de MATLAB Online y no cambia el resultado.
 
 1. Tienen que estar en `final` los archivos de las secciones 3, 8 y 11.
 2. Sube estos dos, que están en `trabajo-final/matlab/`:

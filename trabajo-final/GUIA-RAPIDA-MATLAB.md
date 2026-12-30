@@ -48,7 +48,7 @@ simular_fase4_estacionamiento    OK         .. s
 simular_fase4_simulink           OK         .. s
 ```
 
-Las fases 1 y 2 ya se ejecutaron en MATLAB el 14 de diciembre de 2026. Los cinco scripts de la fase 4 todavía no, así que un `ERROR` ahí es posible.
+En la corrida del 29 de diciembre de 2026 (MATLAB R2026b) los siete dieron `OK` en unos dos minutos y medio. La salida está en [`matlab/salida-fase4.md`](matlab/salida-fase4.md). Simulink puede mostrar una advertencia sobre `rpiutils.internal.getLinuxRoot`; se puede ignorar.
 
 ## 4. Comparar los números
 
@@ -64,10 +64,11 @@ Están en la ventana de comandos y en `resultado_matlab.txt`. Puede cambiar el �
 
 ## 5. Mostrar que la cara activa el robot
 
-1. Abre `control_monoarticular.slx`.
-2. Pulsa **Run**: el brazo va de A (home) a B y a C.
-3. Doble clic en el bloque **Cara reconocida**, cambia el valor a `0` y pulsa **Run**: el brazo se queda en home.
-4. Vuelve a poner `activar`.
+1. Al terminar `correr_todo`, el modelo queda abierto. Si lo cerraste, abre `control_monoarticular.slx` con doble clic en el panel de archivos, desde la carpeta `final_matlab`.
+2. En la pestaña **Simulation** pulsa **Run**. El brazo se ve en la figura **Visor 3D**, que puede quedar detrás del modelo: va de A (home) a B y a C en unos 10 s.
+3. Doble clic en el bloque **Cara reconocida**, abajo a la izquierda. En **Constant value** cambia `activar` por `0` y pulsa **OK**.
+4. Pulsa **Run** otra vez: el brazo se queda quieto en home.
+5. Vuelve a escribir `activar` en el bloque. Si MATLAB pregunta al cerrar, no guardes los cambios.
 
 Con la foto de una persona, `python/activar_robot.py` escribe ese 1 o 0 en `activacion.txt`. Los pasos están en la sección 13 del manual.
 
