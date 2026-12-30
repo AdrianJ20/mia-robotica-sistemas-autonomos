@@ -1,6 +1,6 @@
 # Trabajo final — desarrollo
 
-Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada. La fase 4 agrega una cámara simulada que ubica la pieza, una red reentrenada con robots sorteados y el análisis del lazo discreto con retenedor.
+Mismo robot del parcial: el brazo de 3 GDL de Ramzy, Hammad y Maged (2024), con los parámetros de la Tabla 2. Esta carpeta lleva el trabajo final por fases. La fase 1 deja el modelo dinámico integrado, simulado y validado, en MATLAB y en Python. La fase 2 agrega el control dinámico sobre una tarea de pick and place y dos aplicaciones de redes neuronales. La fase 3 evalúa la robustez de los controladores y deja una demo animada. La fase 4 agrega el recorrido de tres puntos A → B → C, que se activa con la cara de un integrante, el análisis del lazo discreto con retenedor, una red reentrenada con robots sorteados y una cámara simulada que ubica la pieza.
 
 ## Fase 1: modelo dinámico
 
@@ -265,7 +265,7 @@ Figuras: `python/figuras/f3_robustez_montecarlo.png` (diagrama de cajas y tasa d
 
 `python/demo.py` anima dos brazos lado a lado sobre la planta real, con la carga y el encoder de 12 bits: PD + G contra el par calculado PID + red deseada. La pieza reposa en A, viaja con la pinza y queda donde la pinza la soltó. En el video se ve que con PD + G la pieza cae a 21,9 mm de B (la punta suelta con 24,6 mm de error) y con el PID + red cae sobre B (0,06 mm). Salidas: `demo/pick_and_place.mp4` y `demo/pick_and_place.gif`.
 
-`matlab/demo_pick_and_place.m` es la versión para mostrar en vivo en MATLAB Online, con PD + G contra el par calculado de la fase 2. La red y el PID sólo están en Python. Ver `MANUAL-MATLAB.md`, sección 9.
+`matlab/demo_pick_and_place.m` es la versión para mostrar en vivo en MATLAB Online, con PD + G contra el par calculado de la fase 2. La red sólo está en Python; el PID también está en MATLAB, en `simular_fase4_tres_puntos.m`. Ver `MANUAL-MATLAB.md`, secciones 9 y 10.
 
 ### Correr la fase 3
 
@@ -369,6 +369,33 @@ python trabajo-final/python/fase4_red_robusta.py
 
 Necesita `python/modelos/residuo.npz` y `python/resultados/robustez.json`. Genera el dataset (unos 40 s), entrena y corre 100 robots con dos controladores más los casos fijos: unos 20 minutos en una máquina con pocos núcleos. Escribe `python/modelos/residuo_robusto.npz`, `python/resultados/red_robusta.json` y las figuras `f4_*`.
 
+## Fase 4: recorrido de tres puntos
+
+El temario pide que, al reconocer a un integrante del grupo, el robot haga un pick and place de tres puntos. El robot agarra en A, suelta en B, espera 0,5 s, vuelve a agarrar y deja la pieza en C = (0,12; −0,32; 0,06) m. Dura 13 s. Hasta la suelta en B es la tarea de la fase 2, que no cambió.
+
+- `control.tarea_tres_puntos` define el recorrido. `cargas` lista los intervalos en los que la pinza lleva la pieza, y `errores_suelta` mide el error en cada suelta.
+- `activar_robot.py FOTO` lo dispara: si la red reconoce la cara, el robot va de A a B y a C; si no, no se mueve.
+
+Monte Carlo con los mismos 100 robots y el mismo ruido de la fase 3. El éxito exige soltar a menos de 5 mm en B y en C. Errores en mm, mediana / p95:
+
+| Controlador | Éxito | Al soltar en B | Al soltar en C | Máx. de la punta |
+| --- | --- | --- | --- | --- |
+| PD + G | 0 % | 25,2 / 46,0 | 35,5 / 54,1 | 99,8 / 111,7 |
+| Par calculado | 0 % | 41,6 / 62,9 | 44,5 / 67,7 | 57,8 / 78,6 |
+| Par calculado + red (IA B) | 21 % | 10,6 / 24,1 | 11,5 / 23,7 | 17,5 / 60,2 |
+| Par calculado PID | **100 %** | 0,74 / 1,30 | 0,77 / 1,31 | 8,9 / 14,2 |
+| PID + red deseada | **100 %** | **0,27 / 0,50** | **0,26 / 0,51** | **1,7 / 3,8** |
+
+La pinza cierra de forma ideal: toma la pieza aunque la punta no esté justo encima. Sobre la planta real con el encoder, con el PID la punta llega a menos de 1 mm de la pieza; con PD + G llega a 21,9 mm de A, y en un robot real no la agarraría.
+
+```powershell
+python trabajo-final/python/fase4_tres_puntos.py
+```
+
+Tarda unos 6 minutos con 20 procesos y necesita `python/modelos/residuo.npz`. Escribe `python/resultados/tres_puntos.json`, `python/figuras/f4_tres_puntos_*.png` y `demo/tres_puntos.mp4` y `.gif`. La versión de MATLAB es `matlab/simular_fase4_tres_puntos.m` (ver `MANUAL-MATLAB.md`, sección 11).
+
+Los esquemas de los anexos del informe están en `informe/esquemas/`, dibujados con TikZ.
+
 ## Fase 4: visión artificial
 
 Una cámara virtual mira la mesa desde arriba, OpenCV encuentra la pieza roja y su posición en metros entra a la cinemática inversa y al control. Cierra el ciclo «ve, calcula, agarra». Código en `python/vision.py` y `python/fase4_vision.py`; salidas en `python/resultados/vision.json`, `python/figuras/f4_vision_*.png` y `demo/vision_pick.mp4` y `.gif`.
@@ -419,6 +446,7 @@ Tarda unos 8 minutos con 2 procesos. Necesita `python/modelos/ik_red.npz` y `pyt
 - Fase 2: se miden \(q\) y \(\dot q\) sin ruido ni cuantización, y el controlador corre a 1 kHz. La fase 3 agrega el sensor (encoder de 12 bits, velocidad filtrada, 1 ms de retardo) y mide su efecto.
 - Fase 3: las tolerancias del Monte Carlo (±10 % en masas e inercias, ±20 % en \(k\) y \(c\)) y el encoder de 12 bits son supuestos razonables para un brazo de este tamaño, no datos del paper.
 - Fase 2: la carga es una masa puntual de 0,04 kg en la punta. El desajuste de la planta real (rigidez ×0,7, amortiguamiento ×1,4, fricción de 0,05 N·m) es un escenario elegido para la IA B, no una medición.
+- Fase 4: el temario no da las coordenadas de los tres puntos ni dice si la pieza se suelta en B. C es una elección nuestra, y suponemos que en B la suelta y la vuelve a agarrar.
 - Fase 4: la cámara (pinhole, 1,0 m de altura, \(f = 800\) px), su pose, el ruido de la imagen, el cubo de 0,04 m y los marcadores a la altura de la tapa son supuestos de un render, no datos medidos.
 
 ## Informe y presentación

@@ -377,6 +377,23 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 {\small 40 robots sorteados para entrenar; los 100 del Monte Carlo no se vieron. Éxito: 27 \% contra 24 \% sin integral, 100 \% en ambos con integral. Sobre el robot identificado la red robusta es peor (error máximo de 0,13 a 1,32 mm). Sus entradas no distinguen un robot de otro: aprende la corrección media. La robustez la sigue dando la integral.}
 \end{frame}
 
+\begin{frame}{Recorrido de tres puntos: A \(\to\) B \(\to\) C}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}
+\figuraa{f4_tres_puntos_recorrido.png}{Vista desde arriba y error de la punta, planta nominal con carga.}{0.52}
+\end{column}
+\begin{column}{0.37\textwidth}
+{\small
+\begin{itemize}
+\item La cara de un integrante activa el recorrido; con otra persona, el robot no se mueve
+\item Agarra en A, suelta en B, vuelve a agarrar y deja la pieza en C
+\end{itemize}}
+\vspace{0.3em}
+\cifra{100 \%}{de 100 robots sueltan a menos de 5 mm en B y en C con el PID}
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{Visión artificial: la cámara encuentra la pieza}
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}
@@ -416,11 +433,11 @@ Pieza a menos de 5 mm de B, sin entrar al obstáculo y con saturación menor que
 
 \begin{frame}{Conclusiones}
 \begin{itemize}
-\setlength{\itemsep}{0.3em}
+\setlength{\itemsep}{0.25em}
 \item El modelo dinámico en forma cerrada coincide con el álgebra del artículo; el artículo usa dos centros de masa para un mismo eslabón.
 \item El par calculado con \(\omega_n=40\) rad/s sigue la trayectoria: 4,4 mm de error máximo sobre la planta nominal. A 1 kHz, el lazo más exigente tiene 16 veces de margen.
 \item La red inversa reduce las iteraciones de DLS y las fallas; la red de residuo lleva 56,6 mm a 0,95 mm.
-\item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%.
+\item Con 100 robots distintos, sólo los dos controladores con integral llegan al 100 \%, también en A \(\to\) B \(\to\) C.
 \item La cámara simulada ubica la pieza con 0,31 mm de error medio.
 \item Límite: una red identificada pertenece a su robot y se reentrena si el robot cambia.
 \end{itemize}

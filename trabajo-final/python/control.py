@@ -40,6 +40,36 @@ def tarea_pick_and_place(p, A=None, ik=None):
             "obstaculo": {"x": (0.2, 0.45), "y": (-0.05, 0.05), "z": (-np.inf, 0.15)}}
 
 
+def tarea_tres_puntos(p):
+    """Tarea de tres puntos A -> B -> C (temario del trabajo final), con dos viajes de la pieza.
+
+    home, sobreA, A (agarra), sobreA, sobreB, B (suelta, espera 0.5 s y vuelve a agarrar),
+    sobreB, sobreC, C (suelta), sobreC, home. Hasta la suelta en B es tarea_pick_and_place.
+    cargas: intervalos [agarre, suelta) en los que la pinza lleva la pieza; destinos: el punto
+    donde la deja en cada uno. t_agarre y t_suelta son el primer agarre y la ultima suelta."""
+    ab = tarea_pick_and_place(p)
+    xyz = dict(ab["xyz"], sobreC=np.array([0.12, -0.32, 0.22]), C=np.array([0.12, -0.32, 0.06]))
+    sobre_c, c = (ci.inversa(xyz[k], p, codo=-1, cintura=1) for k in ("sobreC", "C"))
+    q_home, sobre_b, b = ab["puntos"][0], ab["puntos"][4], ab["puntos"][5]
+    puntos = np.vstack([ab["puntos"][:6], b, sobre_b, sobre_c, c, sobre_c, q_home])
+    duraciones = np.array([1.5, 1.0, 1.0, 1.5, 1.0, 0.5, 1.0, 1.5, 1.0, 1.0, 2.0])
+    t_tramos = np.concatenate([[0.0], np.cumsum(duraciones)])
+    cargas = [(float(t_tramos[2]), float(t_tramos[5])), (float(t_tramos[6]), float(t_tramos[9]))]
+    return dict(ab, xyz=xyz, puntos=puntos, duraciones=duraciones, t_tramos=t_tramos,
+                tf=float(t_tramos[-1]), cargas=cargas, destinos=["B", "C"],
+                t_agarre=cargas[0][0], t_suelta=cargas[-1][1])
+
+
+def intervalos_carga(tarea):
+    """Intervalos [agarre, suelta) de la pieza: tarea['cargas'], o el unico viaje A -> B."""
+    return tarea.get("cargas", [(tarea["t_agarre"], tarea["t_suelta"])])
+
+
+def en_carga(t, tarea):
+    """True si la pinza lleva la pieza en el instante t."""
+    return any(agarre <= t < suelta for agarre, suelta in intervalos_carga(tarea))
+
+
 def referencia(t, tarea):
     """(q_d, qd_d, qdd_d) en el instante t: quintica por tramo; se queda en el final."""
     tb = tarea["t_tramos"]
@@ -67,8 +97,8 @@ def con_carga(p, masa):
 
 
 def params_planta(t, tarea, p):
-    """Parametros de la planta en t: con carga entre t_agarre y t_suelta."""
-    if tarea["t_agarre"] <= t < tarea["t_suelta"]:
+    """Parametros de la planta en t: con carga mientras la pinza lleva la pieza."""
+    if en_carga(t, tarea):
         return con_carga(p, tarea["masa_carga"])
     return p
 
@@ -158,7 +188,7 @@ def simular_lazo(ley, tarea, p, dt=1e-3, tau_max=TAU_MAX, p_planta=None, x0=None
             raise ValueError("periodo debe ser un multiplo entero de dt")
     if p_planta is None:
         p_carga = con_carga(p, tarea["masa_carga"])
-        p_planta = lambda t: p_carga if tarea["t_agarre"] <= t < tarea["t_suelta"] else p
+        p_planta = lambda t: p_carga if en_carga(t, tarea) else p
     n_pasos = int(round(tarea["tf"] / dt))
     t = np.arange(n_pasos + 1) * dt
     if x0 is None:
@@ -196,3 +226,12 @@ def metricas(res, tarea, p, tau_max=TAU_MAX):
             "max_tau": [float(v) for v in np.max(np.abs(res["tau"]), axis=0)],
             "frac_saturacion": float(np.mean(sat)),
             "energia_J": float(dt * (np.sum(pot) - 0.5 * (pot[0] + pot[-1])))}
+
+
+def errores_suelta(res, tarea, p):
+    """Error de la punta (mm) en cada suelta de la pieza, en el orden de intervalos_carga."""
+    errores = []
+    for _, suelta in intervalos_carga(tarea):
+        i = int(np.argmin(np.abs(res["t"] - suelta)))
+        errores.append(float(1e3 * np.linalg.norm(dn.punta(res["q"][i], p) - dn.punta(res["q_ref"][i], p))))
+    return errores

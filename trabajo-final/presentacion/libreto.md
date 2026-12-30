@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Dieciocho láminas. Tiempo hablado: 15 min 50 s (950 s) más la demostración de unos 2 min (la lámina 17 incluye el video), unos 18 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 7, 12 y 15 (170 s; queda en 15 min con la demostración) y responder sobre ellas si preguntan.
+Sigue `presentacion.pdf`. Diecinueve láminas. Tiempo hablado: 16 min 45 s (1005 s) más la demostración de unos 2 min (la lámina 18 incluye los videos), unos 19 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 7, 10, 12 y 15 (230 s; queda en 14 min 55 s con la demostración) y responder sobre ellas si preguntan.
 
 La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo. Para prepararlas, ver [guia-de-estudio.md](guia-de-estudio.md).
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (60 s), 16 (70 s), 17 (demostración, 120 s), 18 (50 s). Suma: 950 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (60 s), 11 (65 s), 12 (55 s), 13 (65 s), 14 (60 s), 15 (60 s), 16 (55 s), 17 (70 s), 18 (demostración, 120 s), 19 (50 s). Suma: 1005 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -152,7 +152,19 @@ El resultado es neutro. Sin integral, el éxito pasa de 24 a 27 por ciento. Con 
 
 La razón es que sus entradas no dicen qué robot es. Solo puede aprender la corrección media, y cada robot pide una distinta. La robustez la sigue dando la integral. Para que la red ayudara más, tendría que recibir la rigidez medida.
 
-## 16. Visión artificial: la cámara encuentra la pieza
+## 16. Recorrido de tres puntos
+
+Voz: Gutierrez. Unos 55 segundos. Señalar A, B y C en la vista desde arriba.
+
+El recorrido completo lo activa una cara. Si el sistema reconoce a un integrante del grupo, el robot arranca. Si es otra persona, no se mueve.
+
+El robot agarra la pieza en A, la suelta en B, la vuelve a agarrar y la deja en C. Son dos pick and place seguidos, en 13 segundos.
+
+A la derecha está el error de la punta. En las zonas grises lleva la pieza. El par calculado, en azul, queda en unos 4 milímetros, porque no conoce el peso de la pieza. El PID no lineal, en verde, lo corrige.
+
+Lo repetimos con los 100 robots distintos. Con el PID, los 100 sueltan a menos de 5 milímetros en B y también en C.
+
+## 17. Visión artificial: la cámara encuentra la pieza
 
 Voz: Gutierrez. Unos 70 segundos. Señalar la cruz verde sobre la pieza.
 
@@ -162,7 +174,7 @@ Con seis marcadores de posición conocida calculamos la homografía con OpenCV, 
 
 En 100 posiciones al azar, el error de detección es de 0,31 milímetros de media y 0,55 como máximo. En 50 tareas completas, la punta queda a 0,33 milímetros de la pieza verdadera y todas pasan el criterio de 5 milímetros. La cámara, la pose y el ruido son supuestos nuestros: con una cámara real habría más error.
 
-## 17. Demostración en simulación
+## 18. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -172,9 +184,11 @@ Ahora cambiamos al video `trabajo-final/demo/pick_and_place.mp4` y lo reproducim
 
 Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red, cae a 0,06 milímetros de B.
 
-Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red y el PID solo están en Python; hay que decirlo.
+Después reproducimos una vez `trabajo-final/demo/tres_puntos.mp4`, de 13 segundos: el mismo robot sigue de B a C. Con el PD la punta suelta a 33,5 milímetros de C; con el PID más la red, a menos de 0,1.
 
-## 18. Conclusiones
+Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red solo está en Python; hay que decirlo. Para mostrar el PID en MATLAB está `simular_fase4_tres_puntos` (sección 11).
+
+## 19. Conclusiones
 
 Voz: Mancilla. Unos 50 segundos.
 
@@ -210,6 +224,8 @@ Cualquiera del grupo.
 
 **¿Por qué el PID aguanta menos periodo que el par calculado?** Sus ganancias son más altas: Kp es 3 veces y Kd 1,5 veces las del par calculado. Además, la integral agrega atraso de fase. Las dos cosas lo hacen más sensible al retardo del retenedor. Al crecer T sale del círculo un par complejo, una oscilación lenta. En PD más gravedad y en el par calculado, en cambio, sale un polo real por z igual a menos 1: el modo rápido del amortiguamiento, que cambia de signo en cada muestra.
 
-**¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos y da la misma tabla. La red y el PID están solo en Python, y la demostración de MATLAB no los incluye.
+**¿Por qué Python para la IA?** Escribimos las redes en numpy, sin librerías de aprendizaje, y generamos los datos con la misma forma cerrada que usa MATLAB. El control sí corre en las dos, y PD más gravedad y par calculado dan la misma tabla. La red está solo en Python. El PID también está en MATLAB, en `simular_fase4_tres_puntos`.
+
+**¿Qué pasa en B?** El robot suelta la pieza, espera medio segundo y la vuelve a agarrar. El temario pide tres puntos, pero no da las coordenadas ni dice si la suelta en B: lo elegimos nosotros. La pinza cierra de forma ideal en la simulación. Sobre la planta real, con el PID la punta llega a menos de 1 milímetro de la pieza; con PD más gravedad llega a 21,9 milímetros de A y en un robot real no la agarraría.
 
 **¿Qué supuestos hicieron?** El paper no da la gravedad, los motores, el reposo de los resortes ni las unidades de k y c. Las tolerancias del Monte Carlo y el encoder de 12 bits son supuestos razonables, no datos del artículo. La planta real de la IA B es un escenario elegido, no una medición.
