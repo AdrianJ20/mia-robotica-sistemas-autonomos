@@ -1,10 +1,10 @@
 # Libreto de la exposición final
 
-Sigue `presentacion.pdf`. Dieciséis láminas. Tiempo hablado: 13 min 50 s (830 s) más la demostración de unos 2 min (la lámina 15 incluye el video), unos 16 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se puede pasar sin exponer la lámina 11 (55 s; queda en 14 min 55 s con la demostración) y responder sobre ella si preguntan.
+Sigue `presentacion.pdf`. Diecisiete láminas. Tiempo hablado: 14 min 50 s (890 s) más la demostración de unos 2 min (la lámina 16 incluye el video), unos 17 minutos en total. Ritmo orientativo para ensayar; el docente no fijó una duración en el material que leímos. Si pide 15 minutos, se pueden pasar sin exponer las láminas 11 y 14 (115 s; queda en 14 min 55 s con la demostración) y responder sobre ellas si preguntan.
 
 La voz de cada lámina es una propuesta. El docente puede preguntarle a cualquiera, así que las respuestas del final las tiene que poder decir todo el grupo. Para prepararlas, ver [guia-de-estudio.md](guia-de-estudio.md).
 
-Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (70 s), 15 (demostración, 120 s), 16 (50 s). Suma: 830 s hablados más 120 s de demostración.
+Tiempos por lámina: 1 (20 s), 2 (55 s), 3 (55 s), 4 (60 s), 5 (50 s), 6 (60 s), 7 (55 s), 8 (50 s), 9 (60 s), 10 (65 s), 11 (55 s), 12 (65 s), 13 (60 s), 14 (60 s), 15 (70 s), 16 (demostración, 120 s), 17 (50 s). Suma: 890 s hablados más 120 s de demostración.
 
 ## 1. Portada
 
@@ -132,7 +132,17 @@ Tres: una red identificada pertenece a su robot. Aplicada a otro, el par calcula
 
 Y una observación honesta: con wn igual a 25, el PID con red deseada da la misma precisión con la mitad de sacudida en el par. Lo medimos solo sobre la planta real, no en el Monte Carlo.
 
-## 14. Visión artificial: la cámara encuentra la pieza
+## 14. Red robusta: reentrenar con robots sorteados
+
+Voz: Paitan. Unos 60 segundos. Señalar las barras verdes de la figura.
+
+Quedaba una pregunta: ¿sirve la red si la reentrenamos con muchos robots distintos? Sorteamos 40 robots con las mismas tolerancias y entrenamos la misma red. Los 100 robots del Monte Carlo no los vio.
+
+El resultado es neutro. Sin integral, el éxito pasa de 24 a 27 por ciento. Con integral, los dos llegan a 100, y la red robusta queda apenas peor: 0,31 milímetros de mediana contra 0,27. Sobre el robot identificado empeora: el error máximo sube de 0,13 a 1,32 milímetros. Sobre la planta nominal el error máximo baja un poco, de 11,8 a 9,9.
+
+La razón es que sus entradas no dicen qué robot es. Solo puede aprender la corrección media, y cada robot pide una distinta. La robustez la sigue dando la integral. Para que la red ayudara más, tendría que recibir la rigidez medida.
+
+## 15. Visión artificial: la cámara encuentra la pieza
 
 Voz: Gutierrez. Unos 70 segundos. Señalar la cruz verde sobre la pieza.
 
@@ -142,7 +152,7 @@ Con seis marcadores de posición conocida calculamos la homografía con OpenCV, 
 
 En 100 posiciones al azar, el error de detección es de 0,31 milímetros de media y 0,55 como máximo. En 50 tareas completas, la punta queda a 0,33 milímetros de la pieza verdadera y todas pasan el criterio de 5 milímetros. La cámara, la pose y el ruido son supuestos nuestros: con una cámara real habría más error.
 
-## 15. Demostración en simulación
+## 16. Demostración en simulación
 
 Voz: Meléndez. Unos 2 minutos, que incluyen el video.
 
@@ -154,13 +164,13 @@ Al final, con el PD la pieza cae a 21,9 milímetros de B. Con el PID más la red
 
 Respaldo, si el video no abre: ejecutar `demo_pick_and_place` en MATLAB Online (ver `MANUAL-MATLAB.md`, sección 9). Es la versión con PD más gravedad contra el par calculado de la fase 2. La salida esperada es la pieza a 5,8 milímetros de B con PD más gravedad y a 1,9 milímetros con el par calculado. La red y el PID solo están en Python; hay que decirlo.
 
-## 16. Conclusiones
+## 17. Conclusiones
 
 Voz: Mancilla. Unos 50 segundos.
 
 Cuatro ideas para cerrar. El modelo dinámico en forma cerrada coincide con el álgebra del artículo, que usa dos centros de masa para un mismo eslabón. El par calculado con wn de 40 sigue la trayectoria, con 4,4 milímetros de error máximo en la planta nominal. Las redes ayudan: la inversa reduce iteraciones y fallas de DLS, y la de residuo lleva el error de 56,6 a 0,95 milímetros. Y con 100 robots distintos, solo los controladores con integral llegan al 100 por ciento.
 
-El límite: una red identificada es de su robot y hay que reentrenarla si el robot cambia. Gracias. Quedamos atentos a las preguntas.
+El límite: una red identificada es de su robot y hay que reentrenarla si el robot cambia; reentrenarla con robots sorteados, sin darle la rigidez, no lo resolvió. Gracias. Quedamos atentos a las preguntas.
 
 ## Si preguntan
 
@@ -175,6 +185,8 @@ Cualquiera del grupo.
 **¿Por qué el residuo y no el modelo completo?** El modelo físico ya está y es correcto en lo que sabe. Lo que falta es pequeño y difícil de modelar: fricción, desajuste de resorte y amortiguador, y la carga. Una red pequeña aprende esa diferencia con muy poco error, de 0,005 a 0,008 newton metro en trayectorias nuevas, y conserva la estructura física.
 
 **¿Qué pasa si cambia la rigidez?** La red no lo tolera. Un más o menos 20 por ciento en k son unos 0,3 newton metro que nadie compensa, y el error sube de 0,2 a 13 milímetros. Es serio porque el robot del artículo es de rigidez variable. La integral lo absorbe; la red hay que reidentificarla.
+
+**¿Y si se reentrena la red con robots sorteados?** Lo probamos con 40 robots: el éxito casi no cambia (27 contra 24 por ciento sin integral, 100 con integral) y sobre el robot identificado empeora. Sus entradas no distinguen un robot de otro y solo aprende la corrección media. Con 40 robots, además, memoriza: la validación sube desde la primera época.
 
 **¿Por qué la acción integral?** Anula el error permanente de un desajuste lento, como el de rigidez o fricción. Con los polos en menos wn no hay sobrepico, y deja de integrar cuando el motor satura, para evitar el windup. Es lo que lleva el éxito de 24 a 100 por ciento.
 
